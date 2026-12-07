@@ -68,3 +68,18 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 - **Decision:** Product renamed from PATHWAY 360 to **ProofPass — Study Abroad Counsellor Desk** (brand + audience descriptor). Rovo agent: **ProofPass Copilot**. Dev site: `proofpass-dev`.
 - **Rationale:** "Proof" = evidence (core differentiator), "Pass" = boarding pass (journey to departure); descriptor tells judges instantly who it is for.
 - **Check before final:** search Atlassian Marketplace and Devpost for an existing "ProofPass" app; avoid third-party trademarks.
+
+## D-009 (Dec 8, 2026) — Privacy-by-design for Forge storage
+- **Owner:** Venkat Pathuri
+- **Decision:** Forge storage (engine records) must never contain names, emails, accountIds or any other personal data. Cases are referenced only by JSM request key (e.g. ADV-1). Personal data stays in JSM. The Developer Console answer "stores personal data: No" must stay true.
+- **Applies to:** Forge storage, Confluence dossiers, logs.
+- **Reversibility:** a reversal would need a new decision, a privacy policy update and a console update.
+
+## D-010 (Dec 8, 2026) — Build tracking
+- **Owner:** Venkat Pathuri
+- **Decision:** Lightweight Jira project **P360** ("ProofPass Build", company-managed Kanban) driven by Claude Code via REST (`tools/p360.mjs`). No Rovo MCP for tracking.
+- **Note:** the Kanban workflow has Backlog / Selected for Development / In Progress / Done. It has no In Review or Blocked; labels are used until the owner adds statuses.
+
+## D-011 (Dec 8, 2026) — rovo:mcp and Marketplace deferred
+- **Owner:** Venkat Pathuri
+- **Decision:** `rovo:mcp` is deferred until the core golden flow is done. No Marketplace vendor account for now (Marketplace bonus not targeted).
