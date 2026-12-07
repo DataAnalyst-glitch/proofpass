@@ -7,9 +7,8 @@
 // Organisation-shared visibility is intentionally NOT accepted.
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
-import { canViewCase, isValidIssueKey } from '../domain/access.js';
+import { getCaseView, DENIED } from '../domain/case-view.js';
 
-const DENIED = { visible: false };
 const MAX_PARTICIPANT_PAGES = 10;
 
 const fetchJson = async (path) => {
@@ -18,38 +17,35 @@ const fetchJson = async (path) => {
   return response.json();
 };
 
-const fetchParticipantIds = async (requestKey) => {
-  const ids = [];
-  let start = 0;
-  for (let page = 0; page < MAX_PARTICIPANT_PAGES; page += 1) {
-    const data = await fetchJson(route`/rest/servicedeskapi/request/${requestKey}/participant?start=${start}&limit=50`);
-    const values = Array.isArray(data?.values) ? data.values : [];
-    ids.push(...values.map((u) => u?.accountId));
-    if (data?.isLastPage !== false || values.length === 0) return ids;
-    start += values.length;
-  }
-  return ids;
+const jsm = {
+  getReporterAccountId: async (requestKey) =>
+    (await fetchJson(route`/rest/servicedeskapi/request/${requestKey}`))?.reporter?.accountId,
+  getParticipantAccountIds: async (requestKey) => {
+    const ids = [];
+    let start = 0;
+    for (let page = 0; page < MAX_PARTICIPANT_PAGES; page += 1) {
+      const data = await fetchJson(
+        route`/rest/servicedeskapi/request/${requestKey}/participant?start=${start}&limit=50`,
+      );
+      const values = Array.isArray(data?.values) ? data.values : [];
+      ids.push(...values.map((u) => u?.accountId));
+      if (data?.isLastPage !== false || values.length === 0) return ids;
+      start += values.length;
+    }
+    return ids;
+  },
 };
 
 const resolver = new Resolver();
 
 resolver.define('getCaseView', async ({ context }) => {
   try {
-    const viewerAccountId = context?.accountId;
-    const requestKey = context?.extension?.request?.key;
-    if (!isValidIssueKey(requestKey)) return DENIED;
-
-    const request = await fetchJson(route`/rest/servicedeskapi/request/${requestKey}`);
-    const allowed = canViewCase({
-      viewerAccountId,
-      reporterAccountId: request?.reporter?.accountId,
-      participantAccountIds: await fetchParticipantIds(requestKey),
-    });
-    if (!allowed) {
-      console.warn('getCaseView: access denied');
-      return DENIED;
-    }
-    return { visible: true, requestKey, message: 'ProofPass: your case view (PHASE 0 SPIKE)' };
+    const result = await getCaseView(
+      { viewerAccountId: context?.accountId, requestKey: context?.extension?.request?.key },
+      jsm,
+    );
+    if (!result.visible) console.warn('getCaseView: access denied or unavailable');
+    return result;
   } catch (error) {
     console.error('getCaseView failed:', error instanceof Error ? error.message : 'Unknown error');
     return DENIED;
