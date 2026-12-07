@@ -1,0 +1,29 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# Secrets / env
+.env
+.env.*
+*.pem
+*.key
+
+# Forge local files
+.forge/
+**/.forge/
+.forge-cache/
+app/**/build/
+app/**/static/**/build/
+dist/
+coverage/
+
+# Claude local settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
