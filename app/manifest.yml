@@ -29,9 +29,27 @@ permissions:
   scopes:
     - read:jira-work
     - read:servicedesk-request
+    - storage:app
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+  external:
+    fetch:
+      backend:
+        - remote: home-affairs-official
+remotes:
+  - key: home-affairs-official
+    baseUrl: https://immi.homeaffairs.gov.au
+    operations:
+      - fetch
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/d6096dee-2356-4cb9-8dd5-cf091e5756f5
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
