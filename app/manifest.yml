@@ -1,17 +1,34 @@
 modules:
   jiraServiceManagement:queuePage:
-    - key: proofpass-hello-world-queue-page
-      resource: main
+    - key: proofpass-todays-desk
+      resource: desk
       resolver:
-        function: resolver
+        function: desk-resolver
+      render: native
+      title: Today's Desk
+  jiraServiceManagement:portalRequestDetailPanel:
+    - key: proofpass-portal-case-panel
+      resource: portal
+      resolver:
+        function: portal-resolver
       render: native
       title: ProofPass
+      unlicensedAccess:
+        - customer
   function:
-    - key: resolver
-      handler: index.handler
+    - key: desk-resolver
+      handler: index.deskHandler
+    - key: portal-resolver
+      handler: index.portalHandler
 resources:
-  - key: main
-    path: src/frontend/index.jsx
+  - key: desk
+    path: src/frontend/desk.jsx
+  - key: portal
+    path: src/frontend/portal.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:servicedesk-request
 app:
   runtime:
     name: nodejs24.x
