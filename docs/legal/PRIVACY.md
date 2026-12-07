@@ -3,6 +3,7 @@
 **Effective date:** 8 December 2026
 **Developer:** Venkat Pathuri
 **Contact:** see the Devpost submission
+**Public copy:** https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568
 
 ProofPass is an Atlassian Forge app that helps study-abroad counsellors manage student cases in Jira Service Management (JSM), Jira and Confluence. This policy explains what data the app handles and where it goes.
 
