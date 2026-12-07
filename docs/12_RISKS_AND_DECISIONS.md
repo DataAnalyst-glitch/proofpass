@@ -83,3 +83,11 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 ## D-011 (Dec 8, 2026) — rovo:mcp and Marketplace deferred
 - **Owner:** Venkat Pathuri
 - **Decision:** `rovo:mcp` is deferred until the core golden flow is done. No Marketplace vendor account for now (Marketplace bonus not targeted).
+
+## D-012 (Dec 8, 2026) — Owner decisions after Phase 0 Part 2A
+- **Owner:** Venkat Pathuri
+- **P360 statuses:** keep the Kanban workflow; use labels `in-review` / `blocked` (no workflow change).
+- **ARCHIVED SNAPSHOT (S1):** https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500, subject to a Phase 1 content check against S2 (P360-15 kept).
+- **Rovo:** enabled on pvenkat; owner is site admin with Rovo Studio access.
+- **First Rovo actions (Phase 0):** three GET actions — official sources, case snapshot, student-update draft. "Find priority cases" moves to Phase 1 (needs the engine).
+- **Approvals:** qa-verifier + security-reviewer runs approved; `forge deploy --approve MAJOR_VERSION_RULE` approved for the **development** environment only.
