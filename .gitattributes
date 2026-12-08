@@ -1,0 +1,2 @@
+app/packs/** text eol=lf
+app/src/packs/*.pack.js text eol=lf
