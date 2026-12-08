@@ -225,11 +225,11 @@ export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
       ruleTitle: ch.ruleTitle,
       effectiveFrom: ch.effectiveFrom,
       lastConfirmedOnLivePage: ch.lastConfirmedAt,
-      reviewState: 'awaiting counsellor review',
+      reviewState: desk.changes.find((c) => c.changeId === ch.changeId)?.reviewState === 'reviewed' ? 'reviewed by counsellors' : 'awaiting counsellor review',
       needsCounsellorConfirmation: Boolean(any?.needsCounsellorConfirmation),
       affectedCount: affected.length,
       cannotTellCount: unknown.length,
-      affectedCases: affected.map(({ c, i }) => ({ requestKey: c.requestKey, why: i.matchedConditions })),
+      affectedCases: affected.map(({ c, i }) => ({ requestKey: c.requestKey, why: i.matchedConditions, review: i.review?.stateText ?? 'Needs a decision' })),
       cannotTellCases: unknown.map(({ c, i }) => ({ requestKey: c.requestKey, missing: i.missingFacts })),
       evidence: any ? evidenceRef(any.evidence) : null,
     };
@@ -271,9 +271,45 @@ export const explainCaseOutput = (desk, requestKey) => {
       needsCounsellorConfirmation: i.needsCounsellorConfirmation,
       whyConfirmationNeeded: i.needsCounsellorConfirmation ? i.confirmationReason : null,
       whatToCheck: i.reviewInstruction,
+      counsellorReview: i.matched === true ? i.review?.stateText ?? 'Needs a decision' : null,
       evidence: evidenceRef(i.evidence),
     })),
     checklistToReVerify: c.checklist.filter((x) => x.displayStatus === 're_verify').map((x) => ({ item: x.title, reason: x.reVerifyReason, officialSource: x.evidence.url })),
     note: 'ProofPass flags cases for counsellor review. It does not decide outcomes.',
+  };
+};
+
+// ---------- Phase 2 Part 1: Decision Receipts (P360-37) ----------
+export const NOTHING_SENT =
+  'Nothing has been sent to the student. ProofPass records counsellor decisions as internal notes only; student-visible updates need counsellor approval and are not part of this release.';
+const STATUS_TEXT = { current: 'current', superseded: 'superseded: needs re-review' };
+
+export const caseReceiptsOutput = (desk, requestKey) => {
+  const c = desk.cases.find((x) => x.requestKey === requestKey);
+  if (!c) return { requestKey, found: false, reason: 'This case has no ProofPass data yet.', sentToStudent: false, studentUpdates: NOTHING_SENT };
+  return {
+    requestKey,
+    labels: c.sampleData ? ['SAMPLE DATA'] : [],
+    sentToStudent: false,
+    studentUpdates: NOTHING_SENT,
+    receiptsReadable: c.receiptsStatus === 'ok',
+    decisions: c.receipts.map((r) => ({
+      receiptId: r.receiptId,
+      ruleTitle: r.ruleTitle,
+      officialVersion: r.ruleVersion,
+      decision: r.decisionText,
+      reason: r.reasonText,
+      counsellorNote: r.note,
+      engineReCheck: r.reEvaluation ? `${r.reEvaluation.before} -> ${r.reEvaluation.after}` : null,
+      matchedCaseFacts: r.matchedConditions,
+      decidedAt: r.decidedAt,
+      status: STATUS_TEXT[r.status],
+      whySuperseded: r.supersededReason,
+      followUpTask: r.followUpTask,
+      recordedAs: 'internal note on the request (not visible to the student)',
+      evidence: r.evidence.map((e) => ({ label: e.label, url: e.url, lastConfirmedAt: e.lastConfirmedAt ?? null, archivedAt: e.archivedAt ?? null })),
+    })),
+    stillNeedsDecision: c.impacts.filter((i) => i.review?.needsDecision).map((i) => ({ ruleTitle: i.ruleTitle, state: i.review.stateText })),
+    note: 'Decisions are made by counsellors. ProofPass records them; it never decides outcomes.',
   };
 };

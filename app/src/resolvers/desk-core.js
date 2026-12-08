@@ -7,6 +7,7 @@ import { buildDesk } from '../domain/desk-model.js';
 import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } from '../domain/dossier.js';
 import { runLiveCheck, loadEngineState } from './live-check.js';
 import { toCaseRecords, saveCaseFacts, saveChecklistItem } from './impact-core.js';
+import { decideImpact, AGGREGATE_KEY } from './review-core.js';
 
 export const WRITE_LIMIT = Object.freeze({ name: 'case-write', limit: 20, windowMs: 60 * 1000 });
 export const DOSSIER_LIMIT = Object.freeze({ name: 'dossier-write', limit: 3, windowMs: 60 * 1000 });
@@ -37,8 +38,8 @@ export const makeDeskHandlers = (deps) => {
   const desk = async (projectKey) => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
     const cases = toCaseRecords(await jira.searchCases(projectKey));
-    const out = buildDesk({ pack, changes, sourceStates, cases, now: now() });
-    log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} atRisk=${out.metrics.casesAtRisk} reVerify=${out.metrics.itemsToReVerify}`);
+    const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: (await kvs.get(AGGREGATE_KEY(pack.packId))) ?? null });
+    log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} needingReview=${out.metrics.casesNeedingReview} reviewed=${out.metrics.ruleChangesReviewed} reVerify=${out.metrics.itemsToReVerify}`);
     return out;
   };
 
@@ -73,6 +74,15 @@ export const makeDeskHandlers = (deps) => {
       if (limitedOut) return limitedOut;
       const r = await saveChecklistItem({ pack, projectKey, requestKey: payload.requestKey, itemId: payload.itemId, status: payload.status, now, getProperty: jira.getProperty, putProperty: jira.putProperty });
       log(`saveChecklistItem ${r.saved ? 'saved' : 'refused'}`);
+      return r;
+    }),
+
+    // Review flow (Phase 2 Part 1): Confirm / Correct / Reject one impact. Agent-only, rate-limited.
+    decideImpact: agentOnly('decideImpact', async ({ payload, projectKey }) => {
+      const limitedOut = await limited(WRITE_LIMIT);
+      if (limitedOut) return limitedOut;
+      const r = await decideImpact({ pack, projectKey, payload, kvs, now, log, jira });
+      if (!r.saved && !r.alreadyDecided) log(`decideImpact refused${r.code ? ` (${r.code})` : ''}`);
       return r;
     }),
 

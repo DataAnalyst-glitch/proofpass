@@ -4,7 +4,7 @@ import { makeDeskHandlers, scheduledCheck, WRITE_LIMIT } from '../desk-core.js';
 import { NOT_AGENT, AGENT_PERMISSION } from '../../domain/guard.js';
 import { pack, samples, memKvs, clock, okFetch, blockedFetch, searchResponse, HOURS } from './helpers.js';
 
-const HANDLERS = ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier'];
+const HANDLERS = ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact'];
 const ctx = (key = 'ADV') => ({ extension: { project: { key } } });
 
 const setup = ({ agent = true, fetchPage = okFetch(), permThrows = false } = {}) => {
@@ -62,7 +62,7 @@ test('getDesk (agent): ranked cases from the last confirmed engine state, no fet
   assert.equal(out.cases[0].requestKey, 'ADV-5');
   assert.equal(out.metrics.ruleChangesAwaitingReview, 5);
   assert.equal(s.fetchPage.calls.length, 0);
-  assert.match(s.logs.at(-1), /^getDesk pack=AU-500 changes=5 cases=10 atRisk=6 reVerify=5$/);
+  assert.match(s.logs.at(-1), /^getDesk pack=AU-500 changes=5 cases=10 needingReview=6 reviewed=0 reVerify=5$/);
 });
 
 test('checkNow: one attempt per source, then refused inside the 6 h cooldown (no fetch)', async () => {

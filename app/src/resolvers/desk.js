@@ -9,7 +9,8 @@ import { ALLOWED_HOST, isBlockedResponse } from '../domain/sources.js';
 import { buildCasesJql } from '../domain/desk.js';
 import { makeDeskHandlers, scheduledCheck } from './desk-core.js';
 import { USER_AGENT } from './live-check.js';
-import { CASE_PROPERTY, MAX_CASES } from './impact-core.js';
+import { CASE_PROPERTY, RECEIPTS_PROPERTY, MAX_CASES } from './impact-core.js';
+import { FOLLOW_UP_PROJECT } from '../domain/receipts.js';
 import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
 const FETCH_TIMEOUT_MS = 15000;
@@ -41,7 +42,7 @@ export const jiraAsUser = {
   },
   searchCases: async (projectKey) => {
     const jql = buildCasesJql(projectKey);
-    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_CASES}&fields=status&properties=${CASE_PROPERTY}`);
+    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_CASES}&fields=status&properties=${CASE_PROPERTY},${RECEIPTS_PROPERTY}`);
     if (!r.ok) throw new Error(`Jira search failed (HTTP ${r.status})`);
     return r.json;
   },
@@ -52,6 +53,33 @@ export const jiraAsUser = {
   putProperty: async (key, value) => {
     const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, { method: 'PUT', body: JSON.stringify(value) });
     return { ok: r.ok, status: r.status };
+  },
+  // Phase 2 Part 1 (write:jira-work, D-027): receipts property, PPW follow-up task, link, INTERNAL comment.
+  getIssueProperty: async (key, prop) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${prop}`);
+    return { ok: r.ok, status: r.status, value: r.json?.value ?? null };
+  },
+  putIssueProperty: async (key, prop, value) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${prop}`, { method: 'PUT', body: JSON.stringify(value) });
+    return { ok: r.ok, status: r.status };
+  },
+  findTasksByLabel: async (label) => {
+    if (!/^ppkey-[0-9a-f]{12}$/.test(label)) throw new Error('invalid idempotency label');
+    const jql = `project = "${FOLLOW_UP_PROJECT}" AND labels = "${label}" ORDER BY created ASC`;
+    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=5&fields=created`);
+    return r.ok ? (r.json?.issues ?? []).map((i) => ({ key: i.key })) : [];
+  },
+  createIssue: async ({ fields, properties }) => {
+    const r = await jiraJson(route`/rest/api/3/issue`, { method: 'POST', body: JSON.stringify({ fields, properties }) });
+    return { ok: r.ok, status: r.status, key: r.json?.key ?? null };
+  },
+  linkIssues: async (requestKey, taskKey) => {
+    const r = await jiraJson(route`/rest/api/3/issueLink`, { method: 'POST', body: JSON.stringify({ type: { name: 'Relates' }, inwardIssue: { key: requestKey }, outwardIssue: { key: taskKey } }) });
+    return { ok: r.ok, status: r.status };
+  },
+  addComment: async (key, body) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}/comment`, { method: 'POST', body: JSON.stringify(body) });
+    return { ok: r.ok, status: r.status, id: r.json?.id ?? null };
   },
 };
 
@@ -94,7 +122,7 @@ const baseDeps = () => ({
 
 const handlers = makeDeskHandlers({ ...baseDeps(), jira: jiraAsUser, confluence });
 const resolver = new Resolver();
-for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier']) resolver.define(name, handlers[name]);
+for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact']) resolver.define(name, handlers[name]);
 export const handler = resolver.getDefinitions();
 
 // scheduledTrigger (daily): no user, no Jira; respects the same cooldown.

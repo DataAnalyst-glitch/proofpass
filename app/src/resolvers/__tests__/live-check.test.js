@@ -8,7 +8,7 @@ import { pack, PAGES, memKvs, clock, okFetch, blockedFetch, timeoutFetch, fetchC
 const run = (over) => runLiveCheck({ pack, allowedHost: 'immi.homeaffairs.gov.au', log: () => {}, ...over });
 
 test('honest User-Agent: product + version + contact, no browser impersonation (D-019)', () => {
-  assert.equal(USER_AGENT, `ProofPass/${APP_VERSION} (+contact@example.com)`);
+  assert.equal(USER_AGENT, `ProofPass/${APP_VERSION} (+https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568)`);
   assert.doesNotMatch(USER_AGENT, /Mozilla|Chrome|Safari|Gecko|Edge/i);
   const desk = readFileSync(path.join(appDir, 'src', 'resolvers', 'desk.js'), 'utf8');
   assert.match(desk, /'User-Agent': USER_AGENT/);

@@ -14,7 +14,7 @@ export const PAGES = { [pack.sources[0].url]: pageFor(snapshotText('AU500-S1-liv
 
 export const memKvs = () => {
   const m = new Map();
-  return { m, get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), set: async (k, v) => { m.set(k, structuredClone(v)); } };
+  return { m, get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); } };
 };
 
 // Controllable clock: now() returns the current ISO time; advance(ms) moves it.
@@ -37,7 +37,7 @@ export const blockedFetch = () => fetchCounter(async () => ({ ok: false, status:
 export const timeoutFetch = () => fetchCounter(async () => { throw new Error('timeout after 15000 ms'); });
 
 export const searchResponse = (cases) => ({
-  issues: cases.map((c) => ({ key: c.requestKey, fields: { summary: 'SAMPLE DATA – secret summary' }, properties: c.facts ? { [CASE_PROPERTY]: c.facts } : {} })),
+  issues: cases.map((c) => ({ key: c.requestKey, fields: { summary: 'SAMPLE DATA – secret summary' }, properties: { ...(c.facts ? { [CASE_PROPERTY]: c.facts } : {}), ...(c.receipts ? { 'proofpass.receipts': c.receipts } : {}) } })),
 });
 
 export const HOURS = 60 * 60 * 1000;

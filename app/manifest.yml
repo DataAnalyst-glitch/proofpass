@@ -31,6 +31,7 @@ modules:
         - draft-student-update
         - get-affected-cases
         - explain-case-impact
+        - get-case-receipts
   action:
     - key: get-official-sources
       name: Get official sources
@@ -92,6 +93,17 @@ modules:
           type: string
           required: true
           description: The JSM request key of the case, for example ADV-5.
+    - key: get-case-receipts
+      name: Get case decision receipts
+      function: act-case-receipts
+      actionVerb: GET
+      description: Counsellors only. Decision Receipts for one case (e.g. ADV-5) - what the counsellor decided and why, evidence, follow-up task, superseded decisions, and whether anything was sent to the student.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: The JSM request key of the case, for example ADV-5.
   scheduledTrigger:
     - key: proofpass-daily-source-check
       function: daily-source-check
@@ -111,6 +123,8 @@ modules:
       handler: index.getAffectedCases
     - key: act-explain-impact
       handler: index.explainCaseImpact
+    - key: act-case-receipts
+      handler: index.getCaseReceipts
     - key: daily-source-check
       handler: index.dailySourceCheck
 resources:
@@ -124,6 +138,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:issue.property:jira
+    - write:jira-work
     - read:servicedesk-request
     - storage:app
     - read:space:confluence

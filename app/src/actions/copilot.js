@@ -23,3 +23,4 @@ export const getCaseSnapshot = actions.getCaseSnapshot;
 export const draftStudentUpdateAction = actions.draftStudentUpdate;
 export const getAffectedCases = actions.getAffectedCases;
 export const explainCaseImpact = actions.explainCaseImpact;
+export const getCaseReceipts = actions.getCaseReceipts;

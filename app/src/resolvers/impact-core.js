@@ -8,6 +8,7 @@
 import { validateCase, validateChecklistRecord, migrateLegacyFacts, applyChecklistUpdate, extractSearchableText, sha256Hex, MAX_HTML_CHARS } from '../engine/index.js';
 
 export const CASE_PROPERTY = 'proofpass.case';
+export const RECEIPTS_PROPERTY = 'proofpass.receipts';
 export const MAX_CASES = 50;
 export const KEY = /^([A-Z][A-Z0-9_]{1,9})-[1-9][0-9]{0,8}$/;
 
@@ -33,7 +34,7 @@ export const toCaseRecords = (searchResponse) =>
   (Array.isArray(searchResponse?.issues) ? searchResponse.issues : [])
     .filter((i) => KEY.test(String(i?.key ?? '')))
     .slice(0, MAX_CASES)
-    .map((i) => ({ requestKey: i.key, facts: i?.properties?.[CASE_PROPERTY] ?? null }));
+    .map((i) => ({ requestKey: i.key, facts: i?.properties?.[CASE_PROPERTY] ?? null, receipts: i?.properties?.[RECEIPTS_PROPERTY] ?? null }));
 
 const checkKey = (requestKey, projectKey) => {
   const m = KEY.exec(String(requestKey ?? ''));

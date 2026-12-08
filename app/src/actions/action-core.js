@@ -3,7 +3,7 @@
 // - Case access is checked by reading the issue AS THE CALLING USER: not visible -> refused (R4).
 // - Inputs from the LLM are never trusted for authorization; keys are validated.
 // - Every output passes the PII guard before it is returned (R4, D-009).
-import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, PACK_PROJECT_KEY } from '../domain/copilot.js';
+import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, caseReceiptsOutput, PACK_PROJECT_KEY } from '../domain/copilot.js';
 import { requireAgent } from '../domain/guard.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { loadEngineState } from '../resolvers/live-check.js';
@@ -78,6 +78,14 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
       const issue = await jira.getIssue(requestKey).catch(() => null);
       if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
       return explainCaseOutput(await deskFor(), requestKey);
+    }, opts),
+    getCaseReceipts: safely('get-case-receipts', async (payload) => {
+      const requestKey = pickRequestKey(payload);
+      if (!CASE_KEY.test(requestKey)) return REFUSED(requestKey);
+      if (!(await isAgent())) return NOT_AGENT;
+      const issue = await jira.getIssue(requestKey).catch(() => null);
+      if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
+      return caseReceiptsOutput(await deskFor(), requestKey);
     }, opts),
   };
 };

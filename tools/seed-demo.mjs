@@ -6,6 +6,13 @@
 //
 // Usage: node tools/seed-demo.mjs            (seed + read-back verification)
 //        node tools/seed-demo.mjs --verify   (read-back only, writes nothing)
+//        node tools/seed-demo.mjs --reset-review          (DRY RUN: lists what a review reset would remove)
+//        node tools/seed-demo.mjs --reset-review --apply  (removes ONLY ProofPass-created SAMPLE review data)
+// --reset-review scope (Phase 2 Part 1): on the SAMPLE cases (proofpass.case label SAMPLE DATA) only:
+//   the proofpass.receipts property when every receipt in it is labelled SAMPLE DATA; comments carrying the
+//   comment property proofpass.receipt with sample=true; PPW issues labelled proofpass + SAMPLE_DATA whose
+//   proofpass.task property has sample=true and a SAMPLE request key. Then the SAMPLE case facts are restored.
+//   Everything else is listed as kept and never touched. The PPW project itself is kept.
 
 const SITE = (process.env.DEMO_SITE || 'https://one-atlas-zugj.atlassian.net').replace(/\/$/, '');
 if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
@@ -13,6 +20,12 @@ if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
   process.exit(1);
 }
 const VERIFY_ONLY = process.argv.includes('--verify');
+const RESET_REVIEW = process.argv.includes('--reset-review');
+const APPLY = process.argv.includes('--apply');
+// The follow-up project is created on the PRIMARY demo site only (owner instruction: never on pvenkat).
+const PPW = { key: 'PPW', name: 'ProofPass Work' };
+const PPW_SITE = 'https://one-atlas-zugj.atlassian.net';
+const PPW_TEMPLATES = ['com.pyxis.greenhopper.jira:gh-simplified-agility-kanban', 'com.pyxis.greenhopper.jira:gh-simplified-agility-scrum'];
 const PROJECT = { key: 'ADV', name: 'ProofPass Advisory' };
 const SPACE = { key: 'PPDOS', name: 'ProofPass Dossiers – SAMPLE DATA' };
 // Test customers are +aliases of the owner's own FORGE_EMAIL, built at run time so no address is committed to Git.
@@ -230,6 +243,80 @@ const ensureCaseFacts = async (key, facts) => {
   console.log(`+ ${key} ${CASE_PROPERTY} ${got.ok ? 'updated' : 'set'}`);
 };
 
+// Phase 2 Part 1: team-managed follow-up project for confirmed reviews (idempotent; demo site only).
+const ensurePpwProject = async (leadAccountId) => {
+  if (SITE !== PPW_SITE) { console.log(`= ${PPW.key} not created on ${SITE} (demo site only)`); return null; }
+  const got = await call('GET', `/rest/api/3/project/${PPW.key}`);
+  if (got.ok) { console.log(`= project ${PPW.key} exists (id ${got.data.id}, style ${got.data.style ?? 'unknown'})`); return got.data; }
+  if (VERIFY_ONLY) { console.log(`! project ${PPW.key} missing`); return null; }
+  let last;
+  for (const projectTemplateKey of PPW_TEMPLATES) {
+    last = await call('POST', '/rest/api/3/project', {
+      key: PPW.key, name: PPW.name, projectTypeKey: 'software', projectTemplateKey, leadAccountId, assigneeType: 'UNASSIGNED',
+      description: 'SAMPLE DATA – ProofPass follow-up tasks created when a counsellor confirms a review. Contains no real personal data.',
+    });
+    if (last.ok) { created.push(`project ${PPW.key}`); console.log(`+ project ${PPW.key} created (id ${last.data.id}, template ${projectTemplateKey})`); return { id: String(last.data.id) }; }
+    console.log(`  template ${projectTemplateKey} -> HTTP ${last.status} ${safeErr(last.data)}`);
+  }
+  die(`could not create project ${PPW.key}: HTTP ${last?.status} ${safeErr(last?.data)}`);
+};
+
+// ---------- --reset-review (scoped; dry run unless --apply) ----------
+const RECEIPT_ID = /^rcpt-[0-9a-f]{16}$/;
+const resetReview = async () => {
+  const sampleKeys = new Set();
+  const plan = { receipts: [], comments: [], tasks: [], kept: [] };
+  for (const c of SAMPLES.cases) {
+    const key = c.requestKey;
+    const facts = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
+    if (!facts.ok || facts.data?.value?.label !== 'SAMPLE DATA') { plan.kept.push(`${key}: not a SAMPLE case on this site, untouched`); continue; }
+    sampleKeys.add(key);
+    const rec = await call('GET', `/rest/api/3/issue/${key}/properties/proofpass.receipts`);
+    if (rec.ok) {
+      const receipts = Array.isArray(rec.data?.value?.receipts) ? rec.data.value.receipts : null;
+      if (receipts && receipts.every((r) => r?.label === 'SAMPLE DATA' && RECEIPT_ID.test(r?.receiptId ?? ''))) plan.receipts.push({ key, count: receipts.length });
+      else plan.kept.push(`${key}: proofpass.receipts has non-SAMPLE content, kept`);
+    }
+    let startAt = 0;
+    let kept = 0;
+    for (;;) {
+      const page = await must('GET', `/rest/api/3/issue/${key}/comment?startAt=${startAt}&maxResults=100&expand=properties`);
+      for (const cm of page.comments ?? []) {
+        const prop = (cm.properties ?? []).find((p) => p.key === 'proofpass.receipt')?.value;
+        if (prop?.sample === true && RECEIPT_ID.test(prop?.receiptId ?? '')) plan.comments.push({ key, id: cm.id, receiptId: prop.receiptId });
+        else kept += 1;
+      }
+      startAt += (page.comments ?? []).length;
+      if (!page.comments?.length || startAt >= (page.total ?? 0)) break;
+    }
+    if (kept) plan.kept.push(`${key}: ${kept} other comment(s) kept`);
+  }
+  const ppw = await call('GET', `/rest/api/3/project/${PPW.key}`);
+  if (ppw.ok) {
+    const all = await must('GET', `/rest/api/3/search/jql?jql=${encodeURIComponent(`project = "${PPW.key}" ORDER BY key ASC`)}&maxResults=100&fields=labels&properties=proofpass.task`);
+    for (const i of all.issues ?? []) {
+      const t = i.properties?.['proofpass.task'];
+      const labels = i.fields?.labels ?? [];
+      if (labels.includes('proofpass') && labels.includes('SAMPLE_DATA') && t?.sample === true && sampleKeys.has(t?.requestKey)) plan.tasks.push({ key: i.key, requestKey: t.requestKey, ruleId: t.ruleId });
+      else plan.kept.push(`${i.key}: not a ProofPass SAMPLE task, kept`);
+    }
+  } else plan.kept.push(`project ${PPW.key} not found on this site`);
+
+  console.log(`\n--- reset-review ${APPLY ? 'APPLY' : 'DRY RUN (nothing deleted; add --apply)'} on ${SITE} ---`);
+  for (const r of plan.receipts) console.log(`- property proofpass.receipts on ${r.key} (${r.count} SAMPLE receipt(s))`);
+  for (const c of plan.comments) console.log(`- internal comment ${c.id} on ${c.key} (receipt ${c.receiptId})`);
+  for (const t of plan.tasks) console.log(`- PPW task ${t.key} (for ${t.requestKey}, ${t.ruleId})`);
+  for (const k of plan.kept) console.log(`  kept: ${k}`);
+  console.log(`would remove: ${plan.receipts.length} receipt properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks`);
+  if (!APPLY) return plan;
+  for (const c of plan.comments) await must('DELETE', `/rest/api/3/issue/${c.key}/comment/${c.id}`);
+  for (const r of plan.receipts) await must('DELETE', `/rest/api/3/issue/${r.key}/properties/proofpass.receipts`);
+  for (const t of plan.tasks) await must('DELETE', `/rest/api/3/issue/${t.key}`);
+  for (const c of SAMPLES.cases) if (sampleKeys.has(c.requestKey)) await ensureCaseFacts(c.requestKey, c.facts);
+  console.log(`removed: ${plan.receipts.length} receipt properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks; SAMPLE case facts restored`);
+  return plan;
+};
+
 const printExpected = () => {
   const short = (id) => id.split('-').slice(0, 2).join('-');
   const rules = PACK.rules.map((r) => r.ruleId);
@@ -273,7 +360,8 @@ const verify = async (sdId, accountIds) => {
 
 // ---------- main ----------
 const me = await must('GET', '/rest/api/3/myself');
-console.log(`site ${SITE} (${VERIFY_ONLY ? 'verify only' : 'seed'})`);
+console.log(`site ${SITE} (${RESET_REVIEW ? 'reset-review' : VERIFY_ONLY ? 'verify only' : 'seed'})`);
+if (RESET_REVIEW) { await resetReview(); process.exit(0); }
 const project = await ensureProject(me.accountId);
 const sd = await findServiceDesk();
 console.log(`= service desk id ${sd.id} for ${PROJECT.key}`);
@@ -293,6 +381,7 @@ for (const c of SAMPLES.cases) {
   await ensureCaseFacts(c.requestKey, c.facts);
 }
 const spaceId = await ensureSpace();
+await ensurePpwProject(me.accountId);
 const v = await verify(sd.id, accountIds);
 
 const appId = 'd6096dee-2356-4cb9-8dd5-cf091e5756f5';

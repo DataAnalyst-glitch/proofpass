@@ -7,14 +7,14 @@ import { AGENT_PERMISSION } from '../../domain/guard.js';
 import { runLiveCheck } from '../../resolvers/live-check.js';
 import { pack, samples, memKvs, clock, okFetch, blockedFetch, searchResponse, appDir, HOURS } from '../../resolvers/__tests__/helpers.js';
 
-const setup = async ({ agent = true, confirmed = true, visible = (k) => k !== 'ADV-9' } = {}) => {
+const setup = async ({ agent = true, confirmed = true, visible = (k) => k !== 'ADV-9', receipts = {} } = {}) => {
   const kvs = memKvs();
   const now = clock();
   if (confirmed) await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now });
   const calls = { search: 0, issue: [] };
   const jira = {
     getMyPermissions: async () => ({ permissions: { [AGENT_PERMISSION]: { havePermission: agent }, BROWSE_PROJECTS: { havePermission: true } } }),
-    searchCases: async () => { calls.search += 1; return searchResponse(samples.cases); },
+    searchCases: async () => { calls.search += 1; return searchResponse(samples.cases.map((c) => ({ ...c, receipts: receipts[c.requestKey] ?? null }))); },
     getIssue: async (k) => { calls.issue.push(k); return visible(k) ? { ok: true, status: 'Waiting for support', projectKey: 'ADV', summary: 'SAMPLE DATA – Sample case' } : { ok: false, status: 404 }; },
   };
   const errors = [];
@@ -156,12 +156,71 @@ test('P360-19 wrapper: PII guard blocks, errors are generic, logs carry no data'
   assert.equal(pickRequestKey(null), '');
 });
 
-test('manifest declares the two new GET actions on the agent, plus the daily scheduled check', () => {
+test('manifest declares the GET actions on the agent, the daily scheduled check, and exactly the allowed scopes (D-027)', () => {
   const m = readFileSync(path.join(appDir, 'manifest.yml'), 'utf8');
-  for (const k of ['get-affected-cases', 'explain-case-impact']) {
+  for (const k of ['get-affected-cases', 'explain-case-impact', 'get-case-receipts']) {
     assert.match(m, new RegExp(`- key: ${k}\\n\\s+name: [^\\n]+\\n\\s+function: [a-z-]+\\n\\s+actionVerb: GET`));
     assert.match(m, new RegExp(`actions:[\\s\\S]*- ${k}`));
   }
   assert.match(m, /scheduledTrigger:\n\s+- key: [a-z-]+\n\s+function: daily-source-check\n\s+interval: day/);
-  assert.doesNotMatch(m, /write:jira-work|manage:jira/);
+  const scopes = m.split('scopes:')[1].split('external:')[0].match(/- ([a-z:.-]+)/g).map((x) => x.slice(2));
+  assert.deepEqual(scopes, ['read:jira-work', 'write:issue.property:jira', 'write:jira-work', 'read:servicedesk-request', 'storage:app', 'read:space:confluence', 'read:page:confluence', 'write:page:confluence']);
+  assert.doesNotMatch(m, /manage:jira|write:servicedesk-request/);
+});
+
+// ---- Golden P17 / P18 (Phase 2 Part 1): decision receipts; nothing student-visible ----
+const receiptsWith = async (decisions) => {
+  const { buildReceipt, emptyReceipts, appendReceipt } = await import('../../engine/index.js');
+  const { loadEngineState } = await import('../../resolvers/live-check.js');
+  const kvs = memKvs();
+  await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now: clock() });
+  const { changes } = await loadEngineState({ pack, kvs });
+  const out = {};
+  for (const d of decisions) {
+    const c = samples.cases.find((x) => x.requestKey === d.requestKey);
+    const change = changes.find((x) => x.ruleId === d.ruleId);
+    const rule = pack.rules.find((r) => r.ruleId === d.ruleId);
+    const impact = { matched: true, matchedConditions: rule.appliesWhen.all ?? [rule.appliesWhen] };
+    const r = buildReceipt({ pack, change, impact, requestKey: d.requestKey, decision: d.decision, reasonCode: d.reasonCode ?? null, note: d.note ?? null, decidedAt: '2026-12-09T05:00:00.000Z', facts: c.facts, sample: true, followUpTask: d.task ?? null });
+    out[d.requestKey] = appendReceipt(out[d.requestKey] ?? emptyReceipts(), r);
+  }
+  return out;
+};
+
+test('P17 get-case-receipts ADV-5: the counsellor decision with reason/note, evidence, task; remaining reviews; no PII', async () => {
+  const receipts = await receiptsWith([
+    { requestKey: 'ADV-5', ruleId: 'AU500-R1-ONSHORE-LODGEMENT', decision: 'confirmed', note: 'Lodgement plan reviewed with the student', task: 'PPW-3' },
+    { requestKey: 'ADV-5', ruleId: 'AU500-R4-INCLUDE-FAMILY', decision: 'rejected', reasonCode: 'already_handled' },
+  ]);
+  const { a } = await setup({ receipts });
+  const out = await a.getCaseReceipts({ requestKey: 'ADV-5' });
+  assert.equal(out.sentToStudent, false);
+  assert.deepEqual(out.labels, ['SAMPLE DATA']);
+  assert.deepEqual(out.decisions.map((d) => [d.ruleTitle, d.decision, d.reason, d.counsellorNote, d.status, d.followUpTask]).sort(), [
+    ['Review inclusion of family members in the application', 'Rejected: the counsellor dismissed the proposal', 'Already handled', null, 'current', null],
+    ['Review lodgement location for an application made in Australia', 'Confirmed: the counsellor accepted the review proposal', null, 'Lodgement plan reviewed with the student', 'current', 'PPW-3'],
+  ]);
+  assert.equal(out.decisions[0].recordedAs, 'internal note on the request (not visible to the student)');
+  assert.deepEqual(out.stillNeedsDecision.map((x) => x.ruleTitle), [
+    'Review further Student visa application by a current Student visa holder in Australia',
+    'Review plans for family members to join later as subsequent entrants',
+  ]);
+  assert.equal(out.decisions.find((d) => d.followUpTask).evidence[0].label, 'OFFICIAL SOURCE');
+  assert.doesNotMatch(JSON.stringify(out), /AU500-R|accountId|@/);
+  // no receipts yet -> an honest empty list, never invented
+  const empty = await (await setup()).a.getCaseReceipts({ requestKey: 'ADV-5' });
+  assert.deepEqual(empty.decisions, []);
+  assert.equal(empty.stillNeedsDecision.length, 4);
+});
+
+test('P18 get-case-receipts ADV-2: nothing sent to the student, even after a confirmed decision; agent-only; visibility', async () => {
+  const receipts = await receiptsWith([{ requestKey: 'ADV-2', ruleId: 'AU500-R1-ONSHORE-LODGEMENT', decision: 'confirmed', task: 'PPW-1' }]);
+  const { a } = await setup({ receipts });
+  const out = await a.getCaseReceipts({ requestKey: 'ADV-2' });
+  assert.equal(out.sentToStudent, false);
+  assert.match(out.studentUpdates, /^Nothing has been sent to the student\./);
+  assert.equal(out.decisions.length, 1);
+  assert.equal((await (await setup({ agent: false })).a.getCaseReceipts({ requestKey: 'ADV-2' })).refused, true);
+  assert.equal((await a.getCaseReceipts({ requestKey: 'ADV-9' })).refused, true, 'not visible to the caller');
+  assert.equal((await a.getCaseReceipts({ requestKey: 'OTHER-1' })).refused, true);
 });

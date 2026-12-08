@@ -7,7 +7,8 @@ import { pack, samples, memKvs, clock, okFetch, blockedFetch, HOURS } from '../.
 // HAND-WRITTEN before the model ran (see docs/phase1/PHASE1_PART2_REPORT.md §ranking):
 // affected-by-unreviewed-change count desc > re_verify count desc > intake soonest > missing facts desc > key.
 const EXPECTED_ORDER = ['ADV-5', 'ADV-2', 'ADV-4', 'ADV-10', 'ADV-3', 'ADV-6', 'ADV-7', 'ADV-1', 'ADV-9', 'ADV-8'];
-const EXPECTED_METRICS = { casesAtRisk: 6, ruleChangesAwaitingReview: 5, itemsToReVerify: 5 };
+// D-024: 'Cases needing review'. No decisions yet: 0 of 5 rule changes reviewed, no median yet.
+const EXPECTED_METRICS = { casesNeedingReview: 6, ruleChangesReviewed: 0, ruleChangesTotal: 5, ruleChangesAwaitingReview: 5, itemsToReVerify: 5, decisionsRecorded: 0, medianReviewMs: null };
 
 const confirmedState = async () => {
   const kvs = memKvs();
@@ -80,7 +81,9 @@ test('impact rows carry plain-language conditions, both evidence quotes with lab
   assert.equal(r1.evidence.archived.archivedAt, '2026-09-15T08:35:37Z');
   assert.equal(r1.evidence.live.label, 'OFFICIAL SOURCE');
   assert.match(r1.evidence.live.quote, /^From 2 October 2026, most Student visa applications must be lodged outside Australia/);
-  assert.equal(r1.change.reviewState, 'awaiting_review');
+  assert.equal(r1.review.state, 'open');
+  assert.equal(r1.review.needsDecision, true);
+  assert.equal(r1.review.stateText, 'Needs a decision');
   const r5 = adv5.impacts.find((i) => i.ruleId === 'AU500-R5-SUBSEQUENT-ENTRANT');
   assert.equal(r5.needsCounsellorConfirmation, true);
   assert.deepEqual(r5.matchedConditions, ['Family members planning to join later is yes']);
@@ -117,7 +120,7 @@ test('sources panel: last confirmed, cooldown, fallback label after a failed liv
 
 test('never checked / migrated from Part 1 / never confirmed labels; empty project', async () => {
   const empty = buildDesk({ pack, changes: [], sourceStates: {}, cases: [], now: '2026-12-08T00:00:00.000Z' });
-  assert.deepEqual(empty.metrics, { casesAtRisk: 0, ruleChangesAwaitingReview: 0, itemsToReVerify: 0 });
+  assert.deepEqual(empty.metrics, { casesNeedingReview: 0, ruleChangesReviewed: 0, ruleChangesTotal: 0, ruleChangesAwaitingReview: 0, itemsToReVerify: 0, decisionsRecorded: 0, medianReviewMs: null });
   assert.equal(empty.sources[0].fallbackLabel, 'Not checked yet');
   assert.equal(empty.sources[0].status, 'never_checked');
   const migrated = buildDesk({ pack, changes: [], sourceStates: { 'AU500-S1': { lastConfirmedAt: '2026-12-08T01:56:32.000Z', derivedFromChanges: true } }, cases: [], now: '2026-12-08T03:00:00.000Z' });

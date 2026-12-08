@@ -2,7 +2,7 @@
 
 **Effective date:** 8 December 2026
 **Developer:** Venkat Pathuri
-**Contact:** see the Devpost submission
+**Contact:** see the public ProofPass privacy policy page: https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568
 **Public copy:** https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568
 
 ProofPass is an Atlassian Forge app that helps study-abroad counsellors manage student cases in Jira Service Management (JSM), Jira and Confluence. This policy explains what data the app handles and where it goes.
@@ -45,4 +45,4 @@ Forge records app logs that the developer can view to fix problems. ProofPass is
 ProofPass relies on the security of the Atlassian Forge platform and requests only the minimum permissions it needs. ProofPass itself holds no independent security or privacy certifications.
 
 ## 10. Your choices and contact
-Site admins can uninstall ProofPass at any time. For questions or requests about this policy, email **the contact listed in the Devpost submission**. If this policy changes, we will update the effective date above.
+Site admins can uninstall ProofPass at any time. For questions or requests about this policy, use the contact details on the public policy page (https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568). If this policy changes, we will update the effective date above.

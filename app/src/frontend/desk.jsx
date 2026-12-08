@@ -25,6 +25,7 @@ import ForgeReconciler, {
   TabPanel,
   Tabs,
   Text,
+  TextArea,
   Textfield,
   xcss,
 } from '@forge/react';
@@ -38,6 +39,25 @@ const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verifi
 const STATUS_APPEARANCE = { not_started: 'default', collected: 'inprogress', verified_by_counsellor: 'success', re_verify: 'moved' };
 const RESULT = { true: ['Needs counsellor review', 'removed'], unknown: ['Cannot tell yet', 'inprogress'], false: ['Not matched', 'default'] };
 const STATUS_OPTIONS = ['not_started', 'collected', 'verified_by_counsellor'].map((v) => ({ label: STATUS_TEXT[v], value: v }));
+const REVIEW_APPEARANCE = { open: 'removed', confirmed: 'success', dismissed: 'default', awaiting_info: 'inprogress', reopened: 'removed', superseded: 'removed' };
+const DECISION_OPTIONS = [
+  { label: 'Confirm: accept the review proposal', value: 'confirmed' },
+  { label: 'Correct: the proposal needs correcting', value: 'corrected' },
+  { label: 'Reject: dismiss the proposal', value: 'rejected' },
+];
+const REASON_OPTIONS = {
+  corrected: [
+    { label: 'A case fact was wrong (update it below)', value: 'fact_wrong' },
+    { label: 'The rule change does not apply to this case', value: 'rule_not_applicable' },
+    { label: 'More information is needed first', value: 'needs_more_info' },
+  ],
+  rejected: [
+    { label: 'The rule change does not apply to this case', value: 'rule_not_applicable' },
+    { label: 'Already handled', value: 'already_handled' },
+    { label: 'Other (explain in the note)', value: 'other' },
+  ],
+};
+const hours = (ms) => (ms === null || ms === undefined ? 'No decisions yet' : ms < 3600000 ? `${Math.max(1, Math.round(ms / 60000))} min` : `${(ms / 3600000).toFixed(1)} h`);
 const day = (iso) => (iso ? String(iso).slice(0, 10) : 'date not recorded');
 const utc = (iso) => (iso ? `${String(iso).slice(0, 16).replace('T', ' ')} UTC` : '-');
 
@@ -119,7 +139,119 @@ const Evidence = ({ impact }) => (
   </Inline>
 );
 
-const Impacts = ({ c }) => {
+const decisionMessage = (r) => {
+  if (r.alreadyDecided) return `Already ${r.receipt.decision}. Nothing new was created${r.taskKey ? `; the follow-up task stays ${r.taskKey}` : ''}.`;
+  const what = { confirmed: 'Confirmed', corrected: 'Correction recorded', rejected: 'Rejected' }[r.receipt.decision];
+  return `${what}. Decision Receipt ${r.receipt.receiptId} saved and added as an internal note (not visible to the student)${r.taskKey ? `. Follow-up task ${r.taskKey}${r.taskCreated ? ' created' : ' already existed'}` : ''}.${r.warning ? ` ${r.warning}` : ''}`;
+};
+
+const ReviewPanel = ({ c, i, schema, onDecide, saving }) => {
+  const [decision, setDecision] = useState(null);
+  const [reason, setReason] = useState(null);
+  const [note, setNote] = useState('');
+  const [facts, setFacts] = useState(() => Object.fromEntries(i.ruleFacts.map((f) => [f, c.facts[f]])));
+  const r = i.review;
+  const id = `${c.requestKey}-${i.ruleId}`;
+  const factWrong = decision === 'corrected' && reason === 'fact_wrong';
+  const ready = decision === 'confirmed' || (decision && reason && (reason !== 'other' || note.trim()));
+  const submit = () => {
+    const payload = { requestKey: c.requestKey, changeId: i.change.changeId, decision, reasonCode: decision === 'confirmed' ? null : reason, note: note.trim() || null };
+    if (factWrong) payload.facts = facts;
+    onDecide(payload);
+  };
+  return (
+    <Stack space="space.100">
+      <Inline space="space.100" shouldWrap alignBlock="center">
+        <Lozenge appearance={REVIEW_APPEARANCE[r.state]} maxWidth={360}>{r.stateText}</Lozenge>
+        {r.followUpTask && <Link href={`/browse/${r.followUpTask}`}>{`Follow-up task ${r.followUpTask}`}</Link>}
+      </Inline>
+      {r.supersededReason && (
+        <SectionMessage appearance="warning" title="Decision superseded: needs re-review">
+          <Text>{r.supersededReason}</Text>
+        </SectionMessage>
+      )}
+      {r.state === 'confirmed' && (
+        <Inline>
+          <Button isDisabled={saving} onClick={() => onDecide({ requestKey: c.requestKey, changeId: i.change.changeId, decision: 'confirmed', reasonCode: null, note: null })}>
+            Confirm again
+          </Button>
+        </Inline>
+      )}
+      {r.canDecide && (
+        <Stack space="space.100">
+          <Text>Nothing is sent to the student. A follow-up Jira task is created only when you confirm.</Text>
+          <Label labelFor={`decision-${id}`}>Your decision</Label>
+          <Select inputId={`decision-${id}`} options={DECISION_OPTIONS} value={DECISION_OPTIONS.find((o) => o.value === decision) ?? null} onChange={(o) => { setDecision(o?.value ?? null); setReason(null); }} />
+          {decision && decision !== 'confirmed' && (
+            <Stack space="space.050">
+              <Label labelFor={`reason-${id}`}>Reason (required)</Label>
+              <Select inputId={`reason-${id}`} options={REASON_OPTIONS[decision]} value={REASON_OPTIONS[decision].find((o) => o.value === reason) ?? null} onChange={(o) => setReason(o?.value ?? null)} />
+            </Stack>
+          )}
+          {factWrong &&
+            schema.filter((f) => i.ruleFacts.includes(f.name)).map((f) => (
+              <Stack key={f.name} space="space.050">
+                <Label labelFor={`fix-${id}-${f.name}`}>{`Corrected: ${f.label}`}</Label>
+                <Select inputId={`fix-${id}-${f.name}`} options={factOptions(f)} value={toOption(f, facts[f.name])} onChange={(o) => o && setFacts({ ...facts, [f.name]: fromOption(f, o.value) })} />
+              </Stack>
+            ))}
+          {decision && (
+            <Stack space="space.050">
+              <Label labelFor={`note-${id}`}>{reason === 'other' ? 'Note (required, max 280 characters, no personal data)' : 'Note (optional, max 280 characters, no personal data)'}</Label>
+              <TextArea id={`note-${id}`} value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
+            </Stack>
+          )}
+          <Inline>
+            <Button appearance="primary" isDisabled={saving || !ready} onClick={submit}>
+              {decision === 'confirmed' ? 'Confirm' : decision === 'corrected' ? 'Record correction' : decision === 'rejected' ? 'Reject' : 'Choose a decision'}
+            </Button>
+          </Inline>
+        </Stack>
+      )}
+    </Stack>
+  );
+};
+
+const Receipts = ({ c }) => {
+  if (c.receiptsStatus !== 'ok') {
+    return (
+      <SectionMessage appearance="error">
+        <Text>The stored receipts on this request are not valid. ProofPass will not change them.</Text>
+      </SectionMessage>
+    );
+  }
+  if (c.receipts.length === 0) return <EmptyState header="No decisions yet" description="Each Confirm, Correct or Reject creates a Decision Receipt here and an internal note on the request." />;
+  return (
+    <Stack space="space.300">
+      <Text>Decision Receipts are stored on the request and added as internal notes. Nothing here is visible to the student.</Text>
+      {c.receipts.map((r) => (
+        <Stack key={r.receiptId} space="space.075">
+          <Inline space="space.100" shouldWrap alignBlock="center">
+            <Strong>{r.decisionText}</Strong>
+            <Lozenge appearance={r.status === 'current' ? 'success' : 'removed'}>{r.status === 'current' ? 'Current' : 'Superseded: needs re-review'}</Lozenge>
+            {r.label && <Lozenge appearance="new">{r.label}</Lozenge>}
+          </Inline>
+          <Text>{`${r.ruleTitle} · official version ${r.ruleVersion} · decided ${utc(r.decidedAt)} · engine ${r.engineVersion} · ${r.receiptId}`}</Text>
+          {r.supersededReason && <Text>{`Why superseded: ${r.supersededReason}`}</Text>}
+          {r.reasonText && <Text>{`Reason: ${r.reasonText}`}</Text>}
+          {r.reEvaluation && <Text>{`Engine re-check after the correction: ${r.reEvaluation.before} → ${r.reEvaluation.after}`}</Text>}
+          {r.note && <Text>{`Note: ${r.note}`}</Text>}
+          {r.matchedConditions.length > 0 && <Text>{`Matched case facts: ${r.matchedConditions.join('; ')}`}</Text>}
+          <Inline space="space.200" shouldWrap>
+            {r.evidence.map((e) => (
+              <Link key={e.label} href={e.url} openNewTab>
+                {`${e.label} (${e.lastConfirmedAt ? `last confirmed ${utc(e.lastConfirmedAt)}` : `archived ${day(e.archivedAt)}`}, quote ${e.quoteHash.slice(0, 12)})`}
+              </Link>
+            ))}
+            {r.followUpTask && <Link href={`/browse/${r.followUpTask}`}>{`Follow-up task ${r.followUpTask}`}</Link>}
+          </Inline>
+        </Stack>
+      ))}
+    </Stack>
+  );
+};
+
+const Impacts = ({ c, schema, onDecide, saving }) => {
   if (c.impacts.length === 0) {
     return <EmptyState header="No rule change matched" description="No confirmed rule change matches the recorded case facts." />;
   }
@@ -133,7 +265,7 @@ const Impacts = ({ c }) => {
             <Inline space="space.100" shouldWrap>
               <Lozenge appearance={appearance}>{text}</Lozenge>
               {i.needsCounsellorConfirmation && <Lozenge appearance="new">Needs counsellor confirmation</Lozenge>}
-              <Lozenge appearance="default" maxWidth={320}>{`Rule change from ${i.change.effectiveFrom} · awaiting review`}</Lozenge>
+              <Lozenge appearance="default" maxWidth={320}>{`Rule change from ${i.change.effectiveFrom} · official version ${i.change.ruleVersion}`}</Lozenge>
             </Inline>
             {i.matchedConditions.length > 0 && (
               <Text>
@@ -161,6 +293,7 @@ const Impacts = ({ c }) => {
               </SectionMessage>
             )}
             <Evidence impact={i} />
+            {i.matched === true && <ReviewPanel c={c} i={i} schema={schema} onDecide={onDecide} saving={saving} />}
           </Stack>
         );
       })}
@@ -294,9 +427,10 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
   const run = async (name, payload, okText) => {
+    if (saving) return; // one request at a time (double-click guard; the server is idempotent as well)
     setSaving(true);
     const r = await invoke(name, payload);
-    setResult(r?.error || r?.refused ? r : { ok: okText });
+    setResult(r?.error || r?.refused ? r : { ok: typeof okText === 'function' ? okText(r) : okText });
     if (!r?.error && !r?.refused) await onReload();
     setSaving(false);
   };
@@ -323,10 +457,11 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
               <Tab>{`Rule changes (${c.impacts.length})`}</Tab>
               <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to re-verify)`}</Tab>
               <Tab>Case facts</Tab>
+              <Tab>{`Receipts (${c.receipts.length})`}</Tab>
             </TabList>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <Impacts c={c} />
+                <Impacts c={c} schema={desk.factSchema} saving={saving} onDecide={(payload) => run('decideImpact', payload, decisionMessage)} />
               </Box>
             </TabPanel>
             <TabPanel>
@@ -337,6 +472,11 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
             <TabPanel>
               <Box paddingBlock="space.200">
                 <FactsForm c={c} schema={desk.factSchema} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved. Impact recalculated.')} />
+              </Box>
+            </TabPanel>
+            <TabPanel>
+              <Box paddingBlock="space.200">
+                <Receipts c={c} />
               </Box>
             </TabPanel>
           </Tabs>
@@ -461,14 +601,14 @@ const App = () => {
       </Stack>
 
       <Inline space="space.200" shouldWrap>
-        <Metric value={desk.metrics.casesAtRisk} label="Cases at risk" />
-        <Metric value={desk.metrics.ruleChangesAwaitingReview} label="Rule changes awaiting review" />
-        <Metric value={desk.metrics.itemsToReVerify} label="Items to re-verify" />
+        <Metric value={desk.metrics.casesNeedingReview} label="Cases needing review" />
+        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" />
+        <Metric value={hours(desk.metrics.medianReviewMs)} label={`Median review time (${desk.metrics.decisionsRecorded} decisions)`} />
       </Inline>
 
       <Stack space="space.100">
         <Heading size="medium">Cases, most urgent first</Heading>
-        <Text>Ranked by: affected by an unreviewed rule change, then items to re-verify, then soonest intake, then missing case facts.</Text>
+        <Text>Ranked by: rule changes still needing a decision (including superseded decisions), then items to re-verify, then soonest intake, then missing case facts.</Text>
         <DynamicTable
           label="Cases ranked by urgency"
           head={caseHead}
@@ -501,7 +641,7 @@ const App = () => {
             <Text>No rule change has been confirmed on the live official page yet.</Text>
           </SectionMessage>
         ) : (
-          <Text>{`Rule changes confirmed on the live page: ${desk.changes.length}, all awaiting counsellor review (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}).`}</Text>
+          <Text>{`Rule changes confirmed on the live page: ${desk.changes.length} (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}); ${desk.metrics.ruleChangesReviewed} fully reviewed by counsellors.`}</Text>
         )}
         <ErrorMessage result={dossier} />
         {dossier && !dossier.error && !dossier.refused && (

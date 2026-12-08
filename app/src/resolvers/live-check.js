@@ -9,9 +9,9 @@ import { evaluatePackEvidence, detectChanges, mergeChangeEvent, ruleVersionRecor
 import { checkSource } from './impact-core.js';
 import { cooldownState, COOLDOWN_MS } from '../domain/guard.js';
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 // Honest User-Agent (D-019): identifies ProofPass and a contact address; never impersonates a browser.
-export const USER_AGENT = `ProofPass/${APP_VERSION} (+contact@example.com)`;
+export const USER_AGENT = `ProofPass/${APP_VERSION} (+https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568)`;
 
 export const sourceStateKey = (packId, sourceId) => `srcstate:${packId}:${sourceId}`;
 export const changeKvsKey = (changeId) => `change:${changeId}`;
