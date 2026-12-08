@@ -1,7 +1,7 @@
 {
   "label": "SAMPLE DATA",
   "pack": "AU-500",
-  "note": "Synthetic demo cases. No real people. Expected results are written by hand BEFORE running the engine.",
+  "note": "Synthetic demo cases. No real people. Expected results (impact and checklist display status) are written by hand BEFORE running the engine. D-020: includesFamily split into includesFamilyNow / familyJoinLater.",
   "cases": [
     {
       "requestKey": "ADV-1",
@@ -9,11 +9,29 @@
         "pack": "AU-500",
         "applicationLocation": "offshore",
         "currentVisa": "none",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-02",
         "coeStatus": "issued",
         "englishTestStatus": "result-received",
-        "label": "SAMPLE DATA"
+        "label": "SAMPLE DATA",
+        "checklist": {
+          "coe": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-11-20T03:00:00.000Z",
+            "verifiedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "english-test": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-11-20T03:00:00.000Z",
+            "verifiedAt": "2026-11-20T03:00:00.000Z"
+          },
+          "health-insurance": {
+            "status": "collected",
+            "updatedAt": "2026-11-21T03:00:00.000Z",
+            "verifiedAt": null
+          }
+        }
       },
       "expected": {
         "matched": false,
@@ -23,6 +41,11 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
+        },
+        "checklist": {
+          "coe": "verified_by_counsellor",
+          "english-test": "verified_by_counsellor",
+          "health-insurance": "collected"
         }
       },
       "why": "Offshore, no family: not matched"
@@ -33,11 +56,24 @@
         "pack": "AU-500",
         "applicationLocation": "onshore",
         "currentVisa": "student-500",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-02",
         "coeStatus": "requested",
         "englishTestStatus": "result-received",
-        "label": "SAMPLE DATA"
+        "label": "SAMPLE DATA",
+        "checklist": {
+          "coe": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-09-22T03:00:00.000Z",
+            "verifiedAt": "2026-09-22T03:00:00.000Z"
+          },
+          "financial-capacity": {
+            "status": "collected",
+            "updatedAt": "2026-11-02T03:00:00.000Z",
+            "verifiedAt": null
+          }
+        }
       },
       "expected": {
         "matched": true,
@@ -47,6 +83,10 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
+        },
+        "checklist": {
+          "coe": "re_verify",
+          "financial-capacity": "collected"
         }
       },
       "why": "Onshore further Student visa"
@@ -57,7 +97,8 @@
         "pack": "AU-500",
         "applicationLocation": "offshore",
         "currentVisa": "none",
-        "includesFamily": true,
+        "includesFamilyNow": false,
+        "familyJoinLater": true,
         "intakeMonth": "2027-07",
         "coeStatus": "issued",
         "englishTestStatus": "booked",
@@ -69,11 +110,12 @@
           "AU500-R1-ONSHORE-LODGEMENT": false,
           "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
           "AU500-R3-CURRENT-VISA-LIST": false,
-          "AU500-R4-INCLUDE-FAMILY": true,
+          "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": true
-        }
+        },
+        "checklist": {}
       },
-      "why": "Offshore with family"
+      "why": "Offshore, family to join later only (D-020): R5 only"
     },
     {
       "requestKey": "ADV-4",
@@ -81,11 +123,19 @@
         "pack": "AU-500",
         "applicationLocation": "onshore",
         "currentVisa": "other",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-02",
         "coeStatus": "not-started",
         "englishTestStatus": "booked",
-        "label": "SAMPLE DATA"
+        "label": "SAMPLE DATA",
+        "checklist": {
+          "health-insurance": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-09-25T03:00:00.000Z",
+            "verifiedAt": "2026-09-25T03:00:00.000Z"
+          }
+        }
       },
       "expected": {
         "matched": true,
@@ -95,6 +145,9 @@
           "AU500-R3-CURRENT-VISA-LIST": true,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
+        },
+        "checklist": {
+          "health-insurance": "re_verify"
         }
       },
       "why": "Onshore holding another visa"
@@ -105,11 +158,29 @@
         "pack": "AU-500",
         "applicationLocation": "onshore",
         "currentVisa": "student-500",
-        "includesFamily": true,
+        "includesFamilyNow": true,
+        "familyJoinLater": true,
         "intakeMonth": "2027-07",
         "coeStatus": "requested",
         "englishTestStatus": "result-received",
-        "label": "SAMPLE DATA"
+        "label": "SAMPLE DATA",
+        "checklist": {
+          "coe": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-09-20T03:00:00.000Z",
+            "verifiedAt": "2026-09-20T03:00:00.000Z"
+          },
+          "genuine-student": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-09-20T03:00:00.000Z",
+            "verifiedAt": "2026-09-20T03:00:00.000Z"
+          },
+          "english-test": {
+            "status": "collected",
+            "updatedAt": "2026-09-20T03:00:00.000Z",
+            "verifiedAt": null
+          }
+        }
       },
       "expected": {
         "matched": true,
@@ -119,6 +190,11 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": true,
           "AU500-R5-SUBSEQUENT-ENTRANT": true
+        },
+        "checklist": {
+          "coe": "re_verify",
+          "genuine-student": "re_verify",
+          "english-test": "collected"
         }
       },
       "why": "Onshore further Student visa with family"
@@ -129,11 +205,19 @@
         "pack": "AU-500",
         "applicationLocation": "offshore",
         "currentVisa": "none",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-07",
         "coeStatus": "requested",
         "englishTestStatus": "not-booked",
-        "label": "SAMPLE DATA"
+        "label": "SAMPLE DATA",
+        "checklist": {
+          "coe": {
+            "status": "verified_by_counsellor",
+            "updatedAt": "2026-09-18T03:00:00.000Z",
+            "verifiedAt": "2026-09-18T03:00:00.000Z"
+          }
+        }
       },
       "expected": {
         "matched": false,
@@ -143,6 +227,9 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
+        },
+        "checklist": {
+          "coe": "re_verify"
         }
       },
       "why": "Offshore, no family: not matched"
@@ -153,7 +240,8 @@
         "pack": "AU-500",
         "applicationLocation": "unknown",
         "currentVisa": "none",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-02",
         "coeStatus": "not-started",
         "englishTestStatus": "not-booked",
@@ -167,7 +255,8 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
-        }
+        },
+        "checklist": {}
       },
       "why": "Location unknown"
     },
@@ -177,7 +266,8 @@
         "pack": "AU-500",
         "applicationLocation": "offshore",
         "currentVisa": "unknown",
-        "includesFamily": null,
+        "includesFamilyNow": null,
+        "familyJoinLater": null,
         "intakeMonth": null,
         "coeStatus": "unknown",
         "englishTestStatus": "unknown",
@@ -191,7 +281,8 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": "unknown",
           "AU500-R5-SUBSEQUENT-ENTRANT": "unknown"
-        }
+        },
+        "checklist": {}
       },
       "why": "Family plans unknown"
     },
@@ -201,7 +292,8 @@
         "pack": "AU-500",
         "applicationLocation": "offshore",
         "currentVisa": "other",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-02",
         "coeStatus": "issued",
         "englishTestStatus": "not-required",
@@ -215,7 +307,8 @@
           "AU500-R3-CURRENT-VISA-LIST": false,
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
-        }
+        },
+        "checklist": {}
       },
       "why": "Offshore holding another visa: not matched"
     },
@@ -225,7 +318,8 @@
         "pack": "AU-500",
         "applicationLocation": "onshore",
         "currentVisa": "unknown",
-        "includesFamily": false,
+        "includesFamilyNow": false,
+        "familyJoinLater": false,
         "intakeMonth": "2027-07",
         "coeStatus": "requested",
         "englishTestStatus": "booked",
@@ -239,7 +333,8 @@
           "AU500-R3-CURRENT-VISA-LIST": "unknown",
           "AU500-R4-INCLUDE-FAMILY": false,
           "AU500-R5-SUBSEQUENT-ENTRANT": false
-        }
+        },
+        "checklist": {}
       },
       "why": "Onshore, current visa unknown"
     }

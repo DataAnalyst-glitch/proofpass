@@ -3,7 +3,7 @@
 // result depends on it (never guessed). The engine decides; AI may only explain the result.
 // Wording is review-oriented only: never eligibility or outcome language.
 import { evaluate, UNKNOWN } from './conditions.js';
-import { validateCase } from './case.js';
+import { validateCase, migrateLegacyFacts } from './case.js';
 
 export const MESSAGES = Object.freeze({
   true: 'Affected by a rule change - needs counsellor review',
@@ -29,7 +29,7 @@ export const mapImpact = ({ changeEvent, rule, caseRecord, pack }) => {
     const missing = [...new Set(collectFacts(rule.appliesWhen))];
     return { ...base, matched: UNKNOWN, matchedConditions: [], missingFacts: missing, caseFactsStatus: 'missing', message: MESSAGES.unknown };
   }
-  const v = validateCase(facts, { packId: pack.packId, caseSchema: pack.caseSchema });
+  const v = validateCase(migrateLegacyFacts(facts, pack.caseSchema).value, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? null });
   if (!v.ok) {
     return { ...base, matched: UNKNOWN, matchedConditions: [], missingFacts: [], caseFactsStatus: 'invalid', errorCount: v.errors.length, message: MESSAGES.invalid };
   }

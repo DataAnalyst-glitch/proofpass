@@ -55,8 +55,9 @@ test('sample cases are SAMPLE DATA and valid against the case schema', () => {
   assert.equal(samples.label, 'SAMPLE DATA');
   assert.equal(samples.cases.length, 10);
   for (const c of samples.cases) {
-    const v = validateCase(c.facts, { packId: pack.packId, caseSchema: pack.caseSchema });
+    const v = validateCase(c.facts, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist });
     assert.ok(v.ok, `${c.requestKey}: ${v.errors.join()}`);
+    assert.ok(!('includesFamily' in c.facts), 'D-020: legacy fact migrated');
     assert.equal(c.facts.label, 'SAMPLE DATA');
   }
 });
@@ -78,4 +79,26 @@ test('offline engine run over the stored live snapshot equals the hand-written e
     assert.equal(got.matched, c.expected.matched, `${c.requestKey} case-level`);
     for (const r of got.results) assert.equal(r.matched, c.expected.rules[r.ruleId], `${c.requestKey} ${r.ruleId}`);
   }
+});
+
+test('D-020: R4 uses includesFamilyNow, R5 uses familyJoinLater; legacy includesFamily maps without guessing', () => {
+  const r = (id) => pack.rules.find((x) => x.ruleId === id).appliesWhen;
+  assert.deepEqual(r('AU500-R4-INCLUDE-FAMILY'), { fact: 'includesFamilyNow', op: 'eq', value: true });
+  assert.deepEqual(r('AU500-R5-SUBSEQUENT-ENTRANT'), { fact: 'familyJoinLater', op: 'eq', value: true });
+  assert.ok(!('includesFamily' in pack.caseSchema.facts));
+  const m = pack.caseSchema.legacyFacts.includesFamily.map;
+  assert.deepEqual(m.false, { includesFamilyNow: false, familyJoinLater: false });
+  assert.deepEqual(m.true, { includesFamilyNow: null, familyJoinLater: null });
+  assert.deepEqual(m.null, { includesFamilyNow: null, familyJoinLater: null });
+});
+
+test('checklist items: S1 only, live OFFICIAL SOURCE quote each, no document/figure fields, review-only wording', () => {
+  assert.deepEqual(pack.checklist.map((i) => i.itemId), ['coe', 'english-test', 'financial-capacity', 'health-insurance', 'genuine-student', 'health-exams']);
+  for (const i of pack.checklist) {
+    assert.equal(i.sourceId, 'AU500-S1');
+    assert.equal(i.evidence.label, 'OFFICIAL SOURCE');
+    assert.ok(containsQuote(snapshotText('AU500-S1-live'), i.evidence.quote), i.itemId);
+    assert.deepEqual(Object.keys(i).sort(), ['evidence', 'guidance', 'itemId', 'sourceId', 'title']);
+  }
+  assert.doesNotMatch(JSON.stringify(pack.checklist.map((i) => [i.title, i.guidance])), /(ineligible|eligible for|will be (granted|refused)|your chances|probability)/i);
 });

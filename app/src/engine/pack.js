@@ -114,6 +114,37 @@ export const validatePack = (pack) => {
     if (Array.isArray(r.corroboration)) r.corroboration.forEach((ev, j) => errors.push(...validateEvidence(ev, `${p}.corroboration[${j}]`, snapshotsById)));
   }
   if (ruleIds.size === 0) errors.push('rules: at least one rule required');
+
+  // Evidence checklist (optional): items backed by a LIVE official quote from a pack source.
+  if (pack.checklist !== undefined) {
+    if (!Array.isArray(pack.checklist)) errors.push('checklist: array required');
+    else {
+      const itemIds = new Set();
+      for (const [i, c] of pack.checklist.entries()) {
+        const p = `checklist[${i}]`;
+        if (!ID.test(c?.itemId ?? '') || itemIds.has(c.itemId)) errors.push(`${p}.itemId: unique id required`);
+        itemIds.add(c?.itemId);
+        if (typeof c?.title !== 'string' || !c.title) errors.push(`${p}.title: required`);
+        if (!sourceIds.has(c?.sourceId)) errors.push(`${p}.sourceId: unknown source`);
+        errors.push(...validateEvidence(c?.evidence, `${p}.evidence`, snapshotsById));
+        const snap = snapshotsById.get(c?.evidence?.snapshotId);
+        if (snap && snap.sourceId !== c.sourceId) errors.push(`${p}.evidence: snapshot is for another source`);
+        if (snap && snap.label === 'ARCHIVED SNAPSHOT') errors.push(`${p}.evidence: must be a live official source`);
+      }
+    }
+  }
+
+  // Legacy fact migrations (optional): every target must be a nullable/known fact value.
+  for (const [oldName, def] of Object.entries(pack.caseSchema?.legacyFacts ?? {})) {
+    if (Object.hasOwn(facts, oldName)) errors.push(`caseSchema.legacyFacts.${oldName}: still a current fact`);
+    for (const [from, targets] of Object.entries(def?.map ?? {})) {
+      for (const [k, v] of Object.entries(targets ?? {})) {
+        const fd = facts[k];
+        const ok = fd && (fd.type === 'enum' ? fd.values.includes(v) : v === null ? fd.nullable : fd.type === 'boolean' ? typeof v === 'boolean' : typeof v === 'string');
+        if (!ok) errors.push(`caseSchema.legacyFacts.${oldName}.map.${from}.${k}: not a valid value of a current fact`);
+      }
+    }
+  }
   return errors;
 };
 
@@ -123,6 +154,7 @@ export const allEvidence = (pack) => [
     ...r.versions.map((v) => ({ where: `${r.ruleId}/${v.versionId}`, ...v.evidence })),
     ...(r.corroboration ?? []).map((ev, j) => ({ where: `${r.ruleId}/corroboration[${j}]`, ...ev })),
   ]),
+  ...(pack.checklist ?? []).map((c) => ({ where: `checklist ${c.itemId}`, ...c.evidence })),
 ];
 
 export const ruleFacts = (rule) => factsUsed(rule.appliesWhen);

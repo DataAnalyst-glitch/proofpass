@@ -1,0 +1,99 @@
+// Today's Desk resolver handlers. No Forge imports: Jira, Confluence, fetch, KVS and clock are injected
+// (resolvers/desk.js wires the real ones), so every handler is unit-tested (P360-19).
+// Every handler first checks, SERVER-SIDE, that the caller is a licensed agent of the service project the
+// page is opened in (P360-17). Fails closed. The project key comes from the invocation context only.
+import { requireAgent, rateLimit, NOT_AGENT } from '../domain/guard.js';
+import { buildDesk } from '../domain/desk-model.js';
+import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } from '../domain/dossier.js';
+import { runLiveCheck, loadEngineState } from './live-check.js';
+import { toCaseRecords, saveCaseFacts, saveChecklistItem } from './impact-core.js';
+
+export const WRITE_LIMIT = Object.freeze({ name: 'case-write', limit: 20, windowMs: 60 * 1000 });
+export const DOSSIER_LIMIT = Object.freeze({ name: 'dossier-write', limit: 3, windowMs: 60 * 1000 });
+
+const errorMessage = (e) => (e instanceof Error ? e.message.slice(0, 200) : 'Unknown error');
+
+// deps: { pack, kvs, now, log, fetchPage, allowedHost,
+//   jira: { getMyPermissions(projectKey, perms), searchCases(projectKey), getProperty(key), putProperty(key, value) },
+//   confluence: { findSpace(key), findPage(spaceId, title), createPage(spaceId, title, body), updatePage(id, title, body, version) } }
+export const makeDeskHandlers = (deps) => {
+  const { pack, kvs, now, log = () => {}, jira } = deps;
+
+  const agentOnly = (name, fn) => async ({ payload, context } = {}) => {
+    const projectKey = context?.extension?.project?.key;
+    const gate = await requireAgent({ projectKey, getMyPermissions: jira.getMyPermissions });
+    if (!gate.ok) {
+      log(`${name}: refused (${gate.reason})`);
+      return NOT_AGENT;
+    }
+    try {
+      return await fn({ payload: payload ?? {}, projectKey });
+    } catch (error) {
+      log(`${name} failed: ${errorMessage(error)}`);
+      return { error: 'ProofPass could not complete this request. No data was changed.' };
+    }
+  };
+
+  const desk = async (projectKey) => {
+    const { changes, sourceStates } = await loadEngineState({ pack, kvs });
+    const cases = toCaseRecords(await jira.searchCases(projectKey));
+    const out = buildDesk({ pack, changes, sourceStates, cases, now: now() });
+    log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} atRisk=${out.metrics.casesAtRisk} reVerify=${out.metrics.itemsToReVerify}`);
+    return out;
+  };
+
+  const limited = async (limit) => {
+    const r = await rateLimit({ kvs, ...limit, now });
+    return r.ok ? null : { error: `Too many changes in a short time. Try again in ${r.retryAfterSeconds} s.`, code: 'rate_limited', retryAfterSeconds: r.retryAfterSeconds };
+  };
+
+  return {
+    getDesk: agentOnly('getDesk', async ({ projectKey }) => desk(projectKey)),
+
+    // Manual "Check now" (D-019): agents only, only outside the per-source cooldown, one attempt per source.
+    checkNow: agentOnly('checkNow', async ({ projectKey }) => {
+      const run = await runLiveCheck({ pack, fetchPage: deps.fetchPage, allowedHost: deps.allowedHost, kvs, now, log, trigger: 'manual' });
+      if (run.attempted === 0) {
+        const next = run.results.map((r) => r.nextAllowedAt).filter(Boolean).sort()[0] ?? null;
+        return { refused: true, code: 'cooldown', nextAllowedAt: next, message: 'Official sources were checked recently. The next live check is allowed after the cooldown.' };
+      }
+      return { check: run.results, desk: await desk(projectKey) };
+    }),
+
+    saveCaseFacts: agentOnly('saveCaseFacts', async ({ payload, projectKey }) => {
+      const limitedOut = await limited(WRITE_LIMIT);
+      if (limitedOut) return limitedOut;
+      const r = await saveCaseFacts({ pack, projectKey, requestKey: payload.requestKey, facts: payload.facts, getProperty: jira.getProperty, putProperty: jira.putProperty });
+      log(`saveCaseFacts ${r.saved ? 'saved' : 'refused'}`);
+      return r.saved ? { saved: true, requestKey: r.requestKey } : { error: r.error, errorCount: r.errors?.length ?? 0 };
+    }),
+
+    saveChecklistItem: agentOnly('saveChecklistItem', async ({ payload, projectKey }) => {
+      const limitedOut = await limited(WRITE_LIMIT);
+      if (limitedOut) return limitedOut;
+      const r = await saveChecklistItem({ pack, projectKey, requestKey: payload.requestKey, itemId: payload.itemId, status: payload.status, now, getProperty: jira.getProperty, putProperty: jira.putProperty });
+      log(`saveChecklistItem ${r.saved ? 'saved' : 'refused'}`);
+      return r;
+    }),
+
+    writeDossier: agentOnly('writeDossier', async () => {
+      const limitedOut = await limited(DOSSIER_LIMIT);
+      if (limitedOut) return limitedOut;
+      const { changes, sourceStates } = await loadEngineState({ pack, kvs });
+      const body = buildDossierBody({ pack, sourceStates, changes });
+      const c = deps.confluence;
+      const space = await c.findSpace(DOSSIER_SPACE_KEY);
+      if (!space?.id) return { error: `Confluence space ${DOSSIER_SPACE_KEY} not found or not visible` };
+      const existing = await c.findPage(space.id, DOSSIER_TITLE);
+      const plan = planDossierWrite(existing, body);
+      let page = existing;
+      if (plan.action === 'create') page = await c.createPage(space.id, DOSSIER_TITLE, body);
+      else if (plan.action === 'update') page = await c.updatePage(plan.pageId, DOSSIER_TITLE, body, plan.nextVersion);
+      log(`writeDossier ${plan.action}`);
+      return { action: plan.action, pageId: String(page.id), version: page?.version?.number ?? plan.version ?? plan.nextVersion ?? 1, url: page?.url ?? null };
+    }),
+  };
+};
+
+// Scheduled trigger (once a day, D-019): same pipeline, same cooldown, no Jira access, no user context.
+export const scheduledCheck = (deps) => runLiveCheck({ ...deps, trigger: 'scheduled' });

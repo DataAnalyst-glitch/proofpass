@@ -1,250 +1,526 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
+  Box,
   Button,
   ButtonGroup,
   DynamicTable,
+  EmptyState,
   Heading,
+  Inline,
+  Label,
   Link,
   Lozenge,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  ModalTransition,
   SectionMessage,
+  Select,
+  Spinner,
   Stack,
+  Strong,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
   Text,
+  Textfield,
+  xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
-const requestHead = {
+// Display only: every value (impact, rank, chips, checklist status) is computed server-side.
+const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
+const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
+
+const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Re-verify' };
+const STATUS_APPEARANCE = { not_started: 'default', collected: 'inprogress', verified_by_counsellor: 'success', re_verify: 'moved' };
+const RESULT = { true: ['Needs counsellor review', 'removed'], unknown: ['Cannot tell yet', 'inprogress'], false: ['Not matched', 'default'] };
+const STATUS_OPTIONS = ['not_started', 'collected', 'verified_by_counsellor'].map((v) => ({ label: STATUS_TEXT[v], value: v }));
+const day = (iso) => (iso ? String(iso).slice(0, 10) : 'date not recorded');
+const utc = (iso) => (iso ? `${String(iso).slice(0, 16).replace('T', ' ')} UTC` : '-');
+
+const ErrorMessage = ({ result }) =>
+  result?.error ? (
+    <SectionMessage appearance="error" title="Something went wrong">
+      <Text>{result.error}</Text>
+    </SectionMessage>
+  ) : null;
+
+const Metric = ({ value, label }) => (
+  <Box xcss={tile}>
+    <Stack space="space.050">
+      <Heading size="large">{String(value)}</Heading>
+      <Text>{label}</Text>
+    </Stack>
+  </Box>
+);
+
+const Chips = ({ chips }) => (
+  <Inline space="space.050" shouldWrap>
+    {chips.map((c) => (
+      <Lozenge key={c.kind + c.text} appearance={c.appearance}>
+        {c.text}
+      </Lozenge>
+    ))}
+  </Inline>
+);
+
+const caseHead = {
   cells: [
-    { key: 'key', content: 'Key' },
-    { key: 'summary', content: 'Summary' },
-    { key: 'status', content: 'Status' },
+    { key: 'rank', content: '#' },
+    { key: 'key', content: 'Case' },
+    { key: 'intake', content: 'Intake' },
+    { key: 'why', content: 'Why ranked' },
+    { key: 'actions', content: 'Actions' },
   ],
 };
 
 const sourceHead = {
   cells: [
-    { key: 'source', content: 'Source' },
-    { key: 'status', content: 'HTTP status' },
-    { key: 'hash', content: 'SHA-256 (first 12)' },
-    { key: 'fetched', content: 'Fetched at (UTC)' },
-    { key: 'stable', content: 'Same as previous check' },
+    { key: 'source', content: 'Official source' },
+    { key: 'status', content: 'Status' },
+    { key: 'confirmed', content: 'Last confirmed' },
+    { key: 'cooldown', content: 'Next live check' },
   ],
 };
 
-const impactHead = {
+const checklistHead = {
   cells: [
-    { key: 'key', content: 'Request' },
-    { key: 'matched', content: 'Matched' },
-    { key: 'why', content: 'Why (conditions)' },
-    { key: 'missing', content: 'Missing facts' },
-    { key: 'rule', content: 'Rule + evidence' },
+    { key: 'item', content: 'Evidence item' },
+    { key: 'status', content: 'Status' },
+    { key: 'source', content: 'Official wording' },
+    { key: 'set', content: 'Set status' },
   ],
 };
 
-const matchedLozenge = (m) => {
-  if (m === true) return <Lozenge appearance="moved">Needs counsellor review</Lozenge>;
-  if (m === 'unknown') return <Lozenge appearance="inprogress">Cannot tell yet</Lozenge>;
-  return <Lozenge appearance="default">Not matched</Lozenge>;
-};
+// ---------- case modal ----------
+const Evidence = ({ impact }) => (
+  <Inline space="space.200" alignBlock="start" shouldWrap>
+    <Box xcss={quoteBox}>
+      <Stack space="space.050">
+        <Lozenge appearance="default">{`${impact.evidence.archived.label} (archived ${day(impact.evidence.archived.archivedAt)})`}</Lozenge>
+        <Text>“{impact.evidence.archived.quote}”</Text>
+        <Link href={impact.evidence.archived.url} openNewTab>
+          Open archived page
+        </Link>
+      </Stack>
+    </Box>
+    <Box xcss={quoteBox}>
+      <Stack space="space.050">
+        <Lozenge appearance="new">{`${impact.evidence.live.label} (from ${impact.evidence.live.effectiveFrom ?? 'date not stated'})`}</Lozenge>
+        <Text>“{impact.evidence.live.quote}”</Text>
+        <Link href={impact.evidence.live.url} openNewTab>
+          Open official page
+        </Link>
+      </Stack>
+    </Box>
+  </Inline>
+);
 
-const ruleCell = (r) => {
-  if (!r.ruleId) return <Text>-</Text>;
+const Impacts = ({ c }) => {
+  if (c.impacts.length === 0) {
+    return <EmptyState header="No rule change matched" description="No confirmed rule change matches the recorded case facts." />;
+  }
   return (
-    <Stack space="space.050">
-      <Text>
-        {r.ruleId}: {r.ruleTitle}
-      </Text>
-      {r.needsCounsellorConfirmation && <Lozenge appearance="removed">Needs counsellor confirmation</Lozenge>}
-      {r.evidence && (
-        <Text>
-          <Link href={r.evidence.liveUrl} openNewTab>
-            {r.evidence.liveLabel} (from {r.evidence.effectiveFrom ?? 'date not stated'})
-          </Link>
-          {' · '}
-          <Link href={r.evidence.archivedUrl} openNewTab>
-            {r.evidence.archivedLabel} (archived {String(r.evidence.archivedAt ?? 'date not recorded').slice(0, 10)})
-          </Link>
-        </Text>
-      )}
+    <Stack space="space.300">
+      {c.impacts.map((i) => {
+        const [text, appearance] = RESULT[String(i.matched)];
+        return (
+          <Stack key={i.ruleId} space="space.100">
+            <Heading size="small">{i.ruleTitle}</Heading>
+            <Inline space="space.100" shouldWrap>
+              <Lozenge appearance={appearance}>{text}</Lozenge>
+              {i.needsCounsellorConfirmation && <Lozenge appearance="new">Needs counsellor confirmation</Lozenge>}
+              <Lozenge appearance="default">{`Rule change from ${i.change.effectiveFrom} · awaiting review`}</Lozenge>
+            </Inline>
+            {i.matchedConditions.length > 0 && (
+              <Text>
+                <Strong>Why:</Strong> {i.matchedConditions.join(' and ')}
+              </Text>
+            )}
+            {i.missingFacts.length > 0 && (
+              <Text>
+                <Strong>Missing case facts:</Strong> {i.missingFacts.join(', ')}. Record them in Case facts.
+              </Text>
+            )}
+            {i.needsCounsellorConfirmation && i.confirmationReason && (
+              <Text>
+                <Strong>Why confirmation is needed:</Strong> {i.confirmationReason}
+              </Text>
+            )}
+            {i.reviewInstruction && (
+              <Text>
+                <Strong>What to check:</Strong> {i.reviewInstruction}
+              </Text>
+            )}
+            {i.change.liveWordingMissing && (
+              <SectionMessage appearance="warning">
+                <Text>The official wording was not found at the last successful check. The last confirmed result is shown.</Text>
+              </SectionMessage>
+            )}
+            <Evidence impact={i} />
+          </Stack>
+        );
+      })}
     </Stack>
   );
 };
 
-const stableLabel = (r) => {
-  if (r.unchangedSincePrevious === undefined) return '-';
-  if (!r.previousSha256) return 'first check';
-  return r.unchangedSincePrevious ? 'yes' : 'CHANGED';
-};
-
-const App = () => {
-  const [result, setResult] = useState(null);
-  const [sources, setSources] = useState(null);
-  const [checking, setChecking] = useState(false);
-  const [dossier, setDossier] = useState(null);
-  const [writing, setWriting] = useState(false);
-  const [impact, setImpact] = useState(null);
-  const [impactRunning, setImpactRunning] = useState(false);
-
-  useEffect(() => {
-    invoke('getRecentRequests').then(setResult);
-    invoke('getSources').then(setSources);
-  }, []);
-
-  const checkSources = async () => {
-    setChecking(true);
-    setSources(await invoke('checkSources'));
-    setChecking(false);
-  };
-
-  const runImpact = async () => {
-    setImpactRunning(true);
-    setImpact(await invoke('runImpactCheck'));
-    setImpactRunning(false);
-  };
-
-  const impactRows = (impact?.rows ?? []).map((r, i) => ({
-    key: `${r.requestKey}-${r.ruleId ?? 'none'}-${i}`,
+const Checklist = ({ c, onSave, saving }) => {
+  const rows = c.checklist.map((i) => ({
+    key: i.itemId,
     cells: [
-      { key: 'key', content: r.requestKey },
-      { key: 'matched', content: matchedLozenge(r.matched) },
-      { key: 'why', content: r.why },
-      { key: 'missing', content: r.missingFacts.length ? r.missingFacts.join(', ') : '-' },
-      { key: 'rule', content: ruleCell(r) },
+      {
+        key: 'item',
+        content: (
+          <Stack space="space.050">
+            <Text>
+              <Strong>{i.title}</Strong>
+            </Text>
+            {i.guidance && <Text>{i.guidance}</Text>}
+          </Stack>
+        ),
+      },
+      {
+        key: 'status',
+        content: (
+          <Stack space="space.050">
+            <Lozenge appearance={STATUS_APPEARANCE[i.displayStatus]}>{STATUS_TEXT[i.displayStatus]}</Lozenge>
+            {i.verifiedAt && <Text>{`Verified ${day(i.verifiedAt)}`}</Text>}
+            {i.reVerifyReason && <Text>{i.reVerifyReason}</Text>}
+          </Stack>
+        ),
+      },
+      {
+        key: 'source',
+        content: (
+          <Stack space="space.050">
+            <Text>“{i.evidence.quote}”</Text>
+            <Link href={i.evidence.url} openNewTab>
+              {`${i.evidence.label} (${i.sourceId})`}
+            </Link>
+          </Stack>
+        ),
+      },
+      {
+        key: 'set',
+        content: (
+          <Stack space="space.050">
+            <Label labelFor={`status-${i.itemId}`}>{`Status for ${i.title}`}</Label>
+            <Select
+              inputId={`status-${i.itemId}`}
+              options={STATUS_OPTIONS}
+              value={STATUS_OPTIONS.find((o) => o.value === i.status)}
+              isDisabled={saving || c.factsStatus !== 'ok'}
+              onChange={(o) => o && onSave(i.itemId, o.value)}
+            />
+          </Stack>
+        ),
+      },
     ],
   }));
+  return (
+    <Stack space="space.150">
+      <Text>
+        Status only. ProofPass stores no files and no document contents; any file stays as a Jira attachment on the request. A verified item turns
+        to Re-verify when its official source changes after the verified date.
+      </Text>
+      {c.factsStatus !== 'ok' && (
+        <SectionMessage appearance="information">
+          <Text>Save the case facts first; the checklist is stored with them.</Text>
+        </SectionMessage>
+      )}
+      <DynamicTable label={`Evidence checklist for ${c.requestKey}`} head={checklistHead} rows={rows} emptyView={<Text>This pack has no checklist items.</Text>} />
+    </Stack>
+  );
+};
 
+const factOptions = (f) => {
+  if (f.type === 'boolean') return [{ label: 'Yes', value: 'true' }, { label: 'No', value: 'false' }, { label: 'Not recorded yet', value: 'null' }];
+  return f.values.map((v) => ({ label: f.valueLabels?.[v] ?? v, value: v }));
+};
+const toOption = (f, v) => factOptions(f).find((o) => o.value === (f.type === 'boolean' ? String(v) : v));
+const fromOption = (f, value) => (f.type === 'boolean' ? (value === 'null' ? null : value === 'true') : value);
+
+const FactsForm = ({ c, schema, onSave, saving }) => {
+  const [draft, setDraft] = useState(() => {
+    const d = {};
+    for (const f of schema) d[f.name] = c.facts[f.name] ?? (f.type === 'enum' ? 'unknown' : null);
+    return d;
+  });
+  const [monthError, setMonthError] = useState(false);
+  const save = () => {
+    const month = draft.intakeMonth;
+    if (month !== null && month !== '' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { setMonthError(true); return; }
+    setMonthError(false);
+    const facts = {};
+    for (const f of schema) facts[f.name] = f.type === 'month' ? (draft[f.name] ? draft[f.name] : null) : draft[f.name];
+    onSave(facts);
+  };
+  return (
+    <Stack space="space.150">
+      <Text>Enum values only. No names, documents, figures or identity data are collected.</Text>
+      {schema.map((f) => (
+        <Stack key={f.name} space="space.050">
+          <Label labelFor={`fact-${f.name}`}>{f.label}</Label>
+          {f.type === 'month' ? (
+            <Textfield
+              id={`fact-${f.name}`}
+              placeholder="YYYY-MM (leave empty if not known)"
+              value={draft[f.name] ?? ''}
+              isInvalid={monthError}
+              onChange={(e) => setDraft({ ...draft, [f.name]: e.target.value })}
+            />
+          ) : (
+            <Select inputId={`fact-${f.name}`} options={factOptions(f)} value={toOption(f, draft[f.name])} onChange={(o) => o && setDraft({ ...draft, [f.name]: fromOption(f, o.value) })} />
+          )}
+        </Stack>
+      ))}
+      {monthError && (
+        <SectionMessage appearance="error">
+          <Text>Planned intake month must be YYYY-MM, or empty.</Text>
+        </SectionMessage>
+      )}
+      <Button appearance="primary" onClick={save} isDisabled={saving}>
+        Save case facts
+      </Button>
+    </Stack>
+  );
+};
+
+const CaseModal = ({ c, desk, onClose, onReload }) => {
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState(null);
+  const run = async (name, payload, okText) => {
+    setSaving(true);
+    const r = await invoke(name, payload);
+    setResult(r?.error || r?.refused ? r : { ok: okText });
+    if (!r?.error && !r?.refused) await onReload();
+    setSaving(false);
+  };
+  return (
+    <Modal onClose={onClose} width="x-large">
+      <ModalHeader>
+        <ModalTitle>{`${c.requestKey} · rank ${c.rank}`}</ModalTitle>
+      </ModalHeader>
+      <ModalBody>
+        <Stack space="space.200">
+          <Inline space="space.100" shouldWrap>
+            {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+            <Chips chips={c.chips} />
+          </Inline>
+          {result?.ok && (
+            <SectionMessage appearance="success">
+              <Text>{result.ok}</Text>
+            </SectionMessage>
+          )}
+          <ErrorMessage result={result} />
+          {saving && <Spinner label="Saving" />}
+          <Tabs id={`case-${c.requestKey}`}>
+            <TabList>
+              <Tab>{`Rule changes (${c.impacts.length})`}</Tab>
+              <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to re-verify)`}</Tab>
+              <Tab>Case facts</Tab>
+            </TabList>
+            <TabPanel>
+              <Box paddingBlock="space.200">
+                <Impacts c={c} />
+              </Box>
+            </TabPanel>
+            <TabPanel>
+              <Box paddingBlock="space.200">
+                <Checklist c={c} saving={saving} onSave={(itemId, status) => run('saveChecklistItem', { requestKey: c.requestKey, itemId, status }, 'Checklist status saved.')} />
+              </Box>
+            </TabPanel>
+            <TabPanel>
+              <Box paddingBlock="space.200">
+                <FactsForm c={c} schema={desk.factSchema} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved. Impact recalculated.')} />
+              </Box>
+            </TabPanel>
+          </Tabs>
+        </Stack>
+      </ModalBody>
+      <ModalFooter>
+        <Link href={`/browse/${c.requestKey}`}>{`Open ${c.requestKey} in Jira Service Management`}</Link>
+        <Button appearance="subtle" onClick={onClose}>
+          Close
+        </Button>
+      </ModalFooter>
+    </Modal>
+  );
+};
+
+// ---------- page ----------
+const App = () => {
+  const [desk, setDesk] = useState(null);
+  const [openKey, setOpenKey] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState(null);
+  const [dossier, setDossier] = useState(null);
+  const [writing, setWriting] = useState(false);
+
+  const load = async () => setDesk(await invoke('getDesk'));
+  useEffect(() => {
+    load();
+  }, []);
+
+  const checkNow = async () => {
+    setChecking(true);
+    const r = await invoke('checkNow');
+    setCheckResult(r);
+    if (r?.desk) setDesk(r.desk);
+    setChecking(false);
+  };
   const writeDossier = async () => {
     setWriting(true);
     setDossier(await invoke('writeDossier'));
     setWriting(false);
   };
 
-  const rows = (result?.rows ?? []).map((r) => ({
-    key: r.key,
+  if (desk === null) {
+    return <EmptyState header="Loading Today's Desk" description="Reading cases and the last confirmed official sources." isLoading />;
+  }
+  if (desk.error) {
+    return (
+      <Stack space="space.200">
+        <Heading size="large">Today's Desk</Heading>
+        <ErrorMessage result={desk} />
+        <Button onClick={() => { setDesk(null); load(); }}>Try again</Button>
+      </Stack>
+    );
+  }
+
+  const open = desk.cases.find((c) => c.requestKey === openKey) ?? null;
+  const anySample = desk.cases.some((c) => c.sampleData);
+  const rows = desk.cases.map((c) => ({
+    key: c.requestKey,
     cells: [
-      { key: 'key', content: r.key },
-      { key: 'summary', content: r.summary },
-      { key: 'status', content: r.status },
+      { key: 'rank', content: String(c.rank) },
+      {
+        key: 'key',
+        content: (
+          <Stack space="space.050">
+            <Text>
+              <Strong>{c.requestKey}</Strong>
+            </Text>
+            {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+          </Stack>
+        ),
+      },
+      { key: 'intake', content: c.facts.intakeMonth ?? 'Not recorded' },
+      { key: 'why', content: <Chips chips={c.chips} /> },
+      {
+        key: 'actions',
+        content: (
+          <Inline space="space.100" alignBlock="center">
+            <Button onClick={() => setOpenKey(c.requestKey)}>{`Review ${c.requestKey}`}</Button>
+            <Link href={`/browse/${c.requestKey}`}>Open case</Link>
+          </Inline>
+        ),
+      },
     ],
   }));
-
-  const sourceRows = (sources?.results ?? []).map((r) => ({
-    key: r.sourceId,
+  const sourceRows = desk.sources.map((s) => ({
+    key: s.sourceId,
     cells: [
-      { key: 'source', content: r.sourceId },
-      { key: 'status', content: r.httpStatus === null ? `error: ${r.error}` : String(r.httpStatus) },
-      { key: 'hash', content: r.sha256 ? r.sha256.slice(0, 12) : '-' },
-      { key: 'fetched', content: r.fetchedAt },
-      { key: 'stable', content: stableLabel(r) },
+      {
+        key: 'source',
+        content: (
+          <Stack space="space.050">
+            <Link href={s.url} openNewTab>
+              {s.title}
+            </Link>
+            <Text>{`${s.label} · ${s.sourceId}${s.fingerprint ? ` · fingerprint ${s.fingerprint}` : ''}`}</Text>
+          </Stack>
+        ),
+      },
+      {
+        key: 'status',
+        content: (
+          <Lozenge appearance={s.status === 'confirmed' ? 'success' : s.status === 'live_check_failed' ? 'moved' : 'default'}>
+            {s.status === 'confirmed' ? 'Confirmed' : s.status === 'live_check_failed' ? 'Live check failed' : 'Not checked yet'}
+          </Lozenge>
+        ),
+      },
+      { key: 'confirmed', content: s.fallbackLabel },
+      { key: 'cooldown', content: s.cooldown.inCooldown ? `After ${utc(s.cooldown.nextAllowedAt)}` : 'Available now' },
     ],
   }));
-
-  const blocked = (sources?.results ?? []).some((r) => r.blocked);
 
   return (
-    <Stack space="space.200">
-      <Lozenge appearance="moved">PHASE 0 SPIKE</Lozenge>
-      <Heading size="medium">Today's Desk — 5 most recent requests</Heading>
-      {result?.error && (
-        <SectionMessage appearance="error">
-          <Text>{result.error}</Text>
-        </SectionMessage>
-      )}
-      <DynamicTable
-        label="Five most recent requests"
-        head={requestHead}
-        rows={rows}
-        isLoading={result === null}
-        emptyView={<Text>No requests found in this project.</Text>}
-      />
+    <Stack space="space.300">
+      <Stack space="space.100">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Heading size="large">Today's Desk</Heading>
+          {anySample && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+        </Inline>
+        <Text>{`${desk.packTitle} · pack ${desk.packVersion}. A flagged case needs counsellor review; ProofPass never decides outcomes.`}</Text>
+      </Stack>
 
-      <Lozenge appearance="new">PHASE 1 PREVIEW</Lozenge>
-      <Heading size="small">Rule-change impact check (debug view)</Heading>
-      <Text>
-        Compares the ARCHIVED SNAPSHOT (15 Sep 2026) with the live official page, then matches each case's recorded facts.
-        Cases are SAMPLE DATA. A match means "affected by a rule change — needs counsellor review", never an outcome.
-      </Text>
-      <Button appearance="primary" onClick={runImpact} isDisabled={impactRunning}>
-        Run impact check
-      </Button>
-      {impact?.error && (
-        <SectionMessage appearance="error">
-          <Text>{impact.error}</Text>
-        </SectionMessage>
-      )}
-      {impact && !impact.error && (
-        <SectionMessage appearance={impact.unconfirmed.length ? 'warning' : 'information'}>
-          <Text>
-            Pack {impact.packId} v{impact.packVersion}, checked {impact.checkedAt}. Rule changes confirmed on the live page:{' '}
-            {impact.changes.length}; unconfirmed: {impact.unconfirmed.length}. Cases: {impact.counts.cases}, needing review:{' '}
-            {impact.counts.matched}, cannot tell yet: {impact.counts.unknown}.
-          </Text>
-          <Text>
-            Live source checks:{' '}
-            {impact.sources
-              .map((s) => `${s.sourceId} ${s.ok ? `OK (HTTP ${s.httpStatus}, ${s.sha256})` : `FAILED (${s.httpStatus ?? 'no HTTP status'}: ${s.error})`}`)
-              .join('; ')}
-          </Text>
-          {impact.unconfirmed.length > 0 && (
+      <Inline space="space.200" shouldWrap>
+        <Metric value={desk.metrics.casesAtRisk} label="Cases at risk" />
+        <Metric value={desk.metrics.ruleChangesAwaitingReview} label="Rule changes awaiting review" />
+        <Metric value={desk.metrics.itemsToReVerify} label="Items to re-verify" />
+      </Inline>
+
+      <Stack space="space.100">
+        <Heading size="medium">Cases, most urgent first</Heading>
+        <Text>Ranked by: affected by an unreviewed rule change, then items to re-verify, then soonest intake, then missing case facts.</Text>
+        <DynamicTable
+          label="Cases ranked by urgency"
+          head={caseHead}
+          rows={rows}
+          emptyView={<EmptyState header="No cases yet" description="Requests in this service project appear here once created." />}
+        />
+      </Stack>
+
+      <Stack space="space.100">
+        <Heading size="medium">Official sources</Heading>
+        <Text>Checked once a day and at most every 6 hours per source. If a live check fails, the last confirmed result is used and labelled.</Text>
+        <ButtonGroup label="Official source actions">
+          <Button appearance="primary" onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>
+            {desk.checkNowAllowed ? 'Check now' : 'Check now (cooling down)'}
+          </Button>
+          <Button onClick={writeDossier} isDisabled={writing}>
+            Update Confluence dossier
+          </Button>
+        </ButtonGroup>
+        {checking && <Spinner label="Checking official sources" />}
+        {checkResult?.refused && (
+          <SectionMessage appearance="information">
+            <Text>{`${checkResult.message ?? 'Not allowed right now.'}${checkResult.nextAllowedAt ? ` Next check after ${utc(checkResult.nextAllowedAt)}.` : ''}`}</Text>
+          </SectionMessage>
+        )}
+        <ErrorMessage result={checkResult} />
+        <DynamicTable label="Official sources" head={sourceHead} rows={sourceRows} emptyView={<Text>No sources in this pack.</Text>} />
+        {desk.changes.length === 0 ? (
+          <SectionMessage appearance="information">
+            <Text>No rule change has been confirmed on the live official page yet.</Text>
+          </SectionMessage>
+        ) : (
+          <Text>{`Rule changes confirmed on the live page: ${desk.changes.length}, all awaiting counsellor review (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}).`}</Text>
+        )}
+        <ErrorMessage result={dossier} />
+        {dossier && !dossier.error && !dossier.refused && (
+          <SectionMessage appearance="success">
             <Text>
-              Unconfirmed (not shown as changes): {impact.unconfirmed.map((u) => `${u.ruleId} (${u.evidenceState})`).join(', ')}
+              {dossier.action === 'noop'
+                ? `Dossier unchanged (version ${dossier.version}): no source fingerprint or status changed.`
+                : `Dossier ${dossier.action === 'create' ? 'created' : 'updated'} (version ${dossier.version}).`}
             </Text>
-          )}
-        </SectionMessage>
-      )}
-      <DynamicTable
-        label="Rule-change impact per case (PHASE 1 PREVIEW)"
-        head={impactHead}
-        rows={impactRows}
-        isLoading={impactRunning}
-        emptyView={<Text>Press Run impact check.</Text>}
-      />
-
-      <Heading size="small">Official sources — AU Student visa (500)</Heading>
-      <ButtonGroup label="Official source actions">
-        <Button appearance="primary" onClick={checkSources} isDisabled={checking}>
-          Check official sources (PHASE 0 SPIKE)
-        </Button>
-        <Button onClick={writeDossier} isDisabled={writing}>
-          Write Confluence dossier (PHASE 0 SPIKE)
-        </Button>
-      </ButtonGroup>
-      {sources?.error && (
-        <SectionMessage appearance="error">
-          <Text>{sources.error}</Text>
-        </SectionMessage>
-      )}
-      {blocked && (
-        <SectionMessage appearance="warning">
-          <Text>An official source blocked or challenged the request. Not retried.</Text>
-        </SectionMessage>
-      )}
-      <DynamicTable
-        label="Official source checks"
-        head={sourceHead}
-        rows={sourceRows}
-        isLoading={checking || sources === null}
-        emptyView={<Text>No source checks yet.</Text>}
-      />
-      {dossier?.error && (
-        <SectionMessage appearance="error">
-          <Text>{dossier.error}</Text>
-        </SectionMessage>
-      )}
-      {dossier && !dossier.error && (
-        <SectionMessage appearance="success">
-          <Text>
-            Dossier {dossier.action} — page {dossier.pageId}, version {String(dossier.version)}, sources included:{' '}
-            {String(dossier.sourcesIncluded)}
-          </Text>
-          {dossier.url && (
-            <Text>
+            {dossier.url && (
               <Link href={dossier.url} openNewTab>
                 Open dossier page
               </Link>
-            </Text>
-          )}
-        </SectionMessage>
-      )}
+            )}
+          </SectionMessage>
+        )}
+      </Stack>
+
+      <ModalTransition>{open && <CaseModal key={open.requestKey} c={open} desk={desk} onClose={() => setOpenKey(null)} onReload={load} />}</ModalTransition>
     </Stack>
   );
 };

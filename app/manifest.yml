@@ -21,14 +21,16 @@ modules:
       description: Counsellor assistant. Explains official AU Student visa (500) source status with citations and drafts student updates for counsellor approval. No outcome predictions or legal advice.
       prompt: resource:agent-resource;copilot-prompt.txt
       conversationStarters:
+        - Which cases are affected by the 2 October 2026 Student visa rule change?
+        - Why is ADV-5 flagged on Today's Desk?
         - Which official AU Student visa (500) sources do we track, and are they up to date?
-        - Give me the case snapshot for ADV-1
         - Draft a student update for ADV-1 about the official source check
-        - Simplify that draft into plain English for the student
       actions:
         - get-official-sources
         - get-case-snapshot
         - draft-student-update
+        - get-affected-cases
+        - explain-case-impact
   action:
     - key: get-official-sources
       name: Get official sources
@@ -68,6 +70,32 @@ modules:
           type: string
           required: true
           description: One of source-update, document-checklist, next-steps, general.
+    - key: get-affected-cases
+      name: Get affected cases
+      function: act-affected-cases
+      actionVerb: GET
+      description: Counsellors only. Confirmed official rule changes and which cases need counsellor review or cannot be told yet, with matched case facts in plain words and official evidence. Request keys only, no personal data.
+      inputs:
+        effectiveFrom:
+          title: Rule change date
+          type: string
+          required: false
+          description: Optional date the rule change took effect, as YYYY-MM-DD, for example 2026-10-02.
+    - key: explain-case-impact
+      name: Explain case impact
+      function: act-explain-impact
+      actionVerb: GET
+      description: Counsellors only. Why one case (JSM request key, e.g. ADV-5) is flagged on Today's Desk - matched facts, missing facts, official evidence and checklist items to re-verify. Refuses if the caller cannot view it.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: The JSM request key of the case, for example ADV-5.
+  scheduledTrigger:
+    - key: proofpass-daily-source-check
+      function: daily-source-check
+      interval: day
   function:
     - key: desk-resolver
       handler: index.deskHandler
@@ -79,6 +107,12 @@ modules:
       handler: index.getCaseSnapshot
     - key: act-draft-update
       handler: index.draftStudentUpdateAction
+    - key: act-affected-cases
+      handler: index.getAffectedCases
+    - key: act-explain-impact
+      handler: index.explainCaseImpact
+    - key: daily-source-check
+      handler: index.dailySourceCheck
 resources:
   - key: desk
     path: src/frontend/desk.jsx

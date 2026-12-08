@@ -5,14 +5,18 @@
 // caseSchema.facts[name] := { type: 'enum', values: string[] }        ('unknown' allowed if listed)
 //                         | { type: 'boolean', nullable: true|false }  (null = unknown)
 //                         | { type: 'month', nullable: true|false }    ('YYYY-MM', null = unknown)
-// Record := { pack, label?, <every fact in schema> }. Any other key is rejected (privacy by not collecting).
+// Record := { pack, label?, checklist?, <every fact in schema> }. Any other key is rejected (privacy by not collecting).
+// checklist (optional) := { [itemId from pack.checklist]: { status, updatedAt, verifiedAt } } - statuses only, never
+// document contents (validated by checklist.js).
 
 export const ALLOWED_LABELS = Object.freeze(['SAMPLE DATA']);
-const ENVELOPE_KEYS = ['pack', 'label'];
+import { validateChecklistRecord } from './checklist.js';
+
+const ENVELOPE_KEYS = ['pack', 'label', 'checklist'];
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 // Keys that could carry personal or identity data. Rejected with an explicit reason.
 const PII_KEY = /name|email|mail|phone|mobile|address|dob|birth|passport|account|bank|money|amount|fund|salary|income|nationality|gender|photo|signature|tfn|ssn/i;
-export const MAX_RECORD_BYTES = 2048;
+export const MAX_RECORD_BYTES = 4096;
 export const MAX_KEYS = 32;
 
 export const validateFactSchema = (caseSchema) => {
@@ -42,7 +46,8 @@ const checkFact = (name, def, v) => {
 };
 
 // Returns { ok, errors[], value } where value is a clean copy containing only allowed keys.
-export const validateCase = (record, { packId, caseSchema }) => {
+// opts.checklistItems: the pack's checklist items (required to accept a `checklist` key).
+export const validateCase = (record, { packId, caseSchema, checklistItems = null }) => {
   if (record === null || typeof record !== 'object' || Array.isArray(record)) return { ok: false, errors: ['case: must be an object'], value: null };
   // Size/key-count limits first, so a huge invalid payload is refused before any per-key work.
   const keyCount = Object.keys(record).length;
@@ -59,6 +64,10 @@ export const validateCase = (record, { packId, caseSchema }) => {
   if ('label' in record && record.label !== null && !ALLOWED_LABELS.includes(record.label)) {
     errors.push(`label: must be one of ${ALLOWED_LABELS.join('|')} or null`);
   }
+  if ('checklist' in record) {
+    if (!Array.isArray(checklistItems)) errors.push('checklist: not supported by this pack');
+    else errors.push(...validateChecklistRecord(record.checklist, checklistItems));
+  }
   for (const [name, def] of Object.entries(facts)) {
     if (!(name in record)) { errors.push(`${name}: required (use the unknown value if not known)`); continue; }
     const e = checkFact(name, def, record[name]);
@@ -67,6 +76,7 @@ export const validateCase = (record, { packId, caseSchema }) => {
   if (errors.length) return { ok: false, errors, value: null };
   const value = { pack: record.pack, ...('label' in record ? { label: record.label } : {}) };
   for (const name of Object.keys(facts)) value[name] = record[name];
+  if ('checklist' in record) value.checklist = structuredClone(record.checklist);
   return { ok: true, errors: [], value };
 };
 
@@ -75,4 +85,24 @@ export const unknownCase = ({ packId, caseSchema }) => {
   const value = { pack: packId };
   for (const [name, def] of Object.entries(caseSchema.facts)) value[name] = def.type === 'enum' ? 'unknown' : null;
   return value;
+};
+
+// Legacy fact migration declared by the pack (caseSchema.legacyFacts), e.g. one fact split into two.
+// legacyFacts[oldName] := { map: { [String(oldValue)]: { newFact: value, ... } } }. A value that is not in
+// the map is left alone (the record then fails validation as an unknown field: never guessed).
+// New facts already present in the record win over migrated values. Returns { value, migrated[] }.
+export const migrateLegacyFacts = (record, caseSchema) => {
+  const legacy = caseSchema?.legacyFacts;
+  if (!legacy || record === null || typeof record !== 'object' || Array.isArray(record)) return { value: record, migrated: [] };
+  const value = { ...record };
+  const migrated = [];
+  for (const [oldName, def] of Object.entries(legacy)) {
+    if (!Object.hasOwn(value, oldName)) continue;
+    const mapped = def?.map?.[String(value[oldName])];
+    if (!mapped) continue;
+    delete value[oldName];
+    for (const [k, v] of Object.entries(mapped)) if (!Object.hasOwn(value, k)) value[k] = v;
+    migrated.push(oldName);
+  }
+  return { value, migrated };
 };

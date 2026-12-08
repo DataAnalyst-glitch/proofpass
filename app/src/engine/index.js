@@ -6,3 +6,5 @@ export * from './pack.js';
 export * from './evidence.js';
 export * from './changes.js';
 export * from './impact.js';
+export * from './checklist.js';
+export * from './explain.js';

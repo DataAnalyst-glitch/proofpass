@@ -1,13 +1,13 @@
 {
   "name": "proofpass",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "main": "index.js",
   "license": "MIT",
   "private": true,
   "scripts": {
     "lint": "eslint src/**/*",
-    "test": "node ../tools/build-pack.mjs packs/au-500.json --check && node --test src/domain/__tests__/ src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/engine/*.js --test-coverage-include=src/resolvers/impact-core.js src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/"
+    "test": "node ../tools/build-pack.mjs packs/au-500.json --check && node --test src/domain/__tests__/ src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/ src/actions/__tests__/",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/engine/*.js --test-coverage-include=src/resolvers/impact-core.js --test-coverage-include=src/resolvers/live-check.js --test-coverage-include=src/resolvers/desk-core.js --test-coverage-include=src/domain/*.js --test-coverage-include=src/actions/action-core.js src/domain/__tests__/ src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/ src/actions/__tests__/"
   },
   "devDependencies": {
     "eslint": "^8.56.0",

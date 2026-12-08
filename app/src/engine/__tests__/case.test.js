@@ -65,8 +65,8 @@ test('rejects non-nullable null', () => {
 });
 
 test('rejects oversized records', () => {
-  const schema = { facts: { big: { type: 'enum', values: ['x'.repeat(3000)] } } };
-  const r = validateCase({ pack: 'P', big: 'x'.repeat(3000) }, { packId: 'P', caseSchema: schema });
+  const schema = { facts: { big: { type: 'enum', values: ['x'.repeat(5000)] } } };
+  const r = validateCase({ pack: 'P', big: 'x'.repeat(5000) }, { packId: 'P', caseSchema: schema });
   assert.equal(r.ok, false);
   assert.match(r.errors.join(), /too large/);
 });

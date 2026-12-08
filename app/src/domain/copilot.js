@@ -47,7 +47,7 @@ const citation = (source, record, now) => ({
   url: source.url,
   fetchedAt: record?.fetchedAt ?? null,
   lastCheckedAt: lastCheckedAt(record),
-  hashShort: record?.sha256 ? String(record.sha256).slice(0, 12) : null,
+  hashShort: record?.sha256 && record.hashKnown !== false ? String(record.sha256).slice(0, 12) : null,
   stale: isStale(record, now),
   staleReason: staleReason(record, now),
 });
@@ -73,7 +73,7 @@ export const officialSourcesOutput = (records, now = new Date()) => {
         url: s.url,
         httpStatus: Number.isInteger(r?.httpStatus) ? r.httpStatus : null,
         fetchedAt: r?.fetchedAt ?? null,
-        hashShort: r?.sha256 ? String(r.sha256).slice(0, 12) : null,
+        hashShort: r?.sha256 && r.hashKnown !== false ? String(r.sha256).slice(0, 12) : null,
         lastCheckedAt: lastCheckedAt(r),
         stale: isStale(r, now),
         staleReason: staleReason(r, now),
@@ -165,4 +165,115 @@ export const findPii = (value, path = '$') => {
     hits.push(path);
   }
   return hits;
+};
+
+// ---------- Phase 1 Part 2: D-019 source state + impact explanations (P360-20, P360-29) ----------
+// A D-019 source state -> the record shape used above. The LAST CONFIRMED result is what counts;
+// a failed latest attempt is reported separately (liveCheckFailed + reason), never hidden.
+export const fromSourceState = (st) => {
+  if (!st) return null;
+  const failed = Boolean(st.lastAttempt && !st.lastAttempt.ok);
+  const extra = {
+    lastConfirmedAt: st.lastConfirmedAt ?? null,
+    lastAttemptAt: st.lastAttemptAt ?? null,
+    liveCheckFailed: failed,
+    liveCheckFailure: failed ? st.lastAttempt.reason : null,
+  };
+  if (st.lastConfirmedAt) return { sourceId: st.sourceId, fetchedAt: st.lastConfirmedAt, httpStatus: 200, sha256: st.lastConfirmedSha256 ?? 'confirmed', error: null, ...extra, hashKnown: Boolean(st.lastConfirmedSha256) };
+  if (st.lastAttemptAt) return { sourceId: st.sourceId, fetchedAt: st.lastAttemptAt, httpStatus: st.lastAttempt?.httpStatus ?? null, sha256: null, error: st.lastAttempt?.reason ?? 'failed', ...extra };
+  return null;
+};
+
+export const sourcesFromStates = (sourceStates, now = new Date()) => {
+  const records = Object.values(sourceStates ?? {}).map(fromSourceState).filter(Boolean);
+  const out = officialSourcesOutput(records, now);
+  const byIdMap = byId(records);
+  out.sources = out.sources.map((s) => {
+    const r = byIdMap.get(s.sourceId);
+    return {
+      ...s,
+      lastConfirmedAt: r?.lastConfirmedAt ?? null,
+      liveCheckFailed: Boolean(r?.liveCheckFailed),
+      liveCheckFailure: r?.liveCheckFailure ?? null,
+    };
+  });
+  return out;
+};
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const RESULT_TEXT = { true: 'needs counsellor review', unknown: 'cannot tell yet (case facts missing)', false: 'not matched' };
+const sampleLabels = (cases) => (cases.some((c) => c.sampleData) ? ['SAMPLE DATA'] : []);
+const evidenceRef = (e) => ({
+  before: { label: e.archived.label, url: e.archived.url, archivedOn: String(e.archived.archivedAt ?? '').slice(0, 10) || null, quote: e.archived.quote },
+  now: { label: e.live.label, url: e.live.url, effectiveFrom: e.live.effectiveFrom, quote: e.live.quote },
+});
+
+// desk: output of buildDesk. effectiveFrom (optional, YYYY-MM-DD) filters rule changes by their start date.
+export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
+  if (effectiveFrom !== undefined && effectiveFrom !== null && effectiveFrom !== '' && !DATE.test(effectiveFrom)) {
+    return { error: 'Use a date like 2026-10-02.' };
+  }
+  const wanted = effectiveFrom ? desk.changes.filter((c) => c.effectiveFrom === effectiveFrom) : desk.changes;
+  const changes = wanted.map((ch) => {
+    const keyNum = (k) => Number(k.split('-')[1]);
+    const hits = desk.cases.flatMap((c) => c.impacts.filter((i) => i.ruleId === ch.ruleId).map((i) => ({ c, i })))
+      .sort((x, y) => keyNum(x.c.requestKey) - keyNum(y.c.requestKey));
+    const affected = hits.filter(({ i }) => i.matched === true);
+    const unknown = hits.filter(({ i }) => i.matched === 'unknown');
+    const any = hits[0]?.i;
+    return {
+      ruleTitle: ch.ruleTitle,
+      effectiveFrom: ch.effectiveFrom,
+      lastConfirmedOnLivePage: ch.lastConfirmedAt,
+      reviewState: 'awaiting counsellor review',
+      needsCounsellorConfirmation: Boolean(any?.needsCounsellorConfirmation),
+      affectedCount: affected.length,
+      cannotTellCount: unknown.length,
+      affectedCases: affected.map(({ c, i }) => ({ requestKey: c.requestKey, why: i.matchedConditions })),
+      cannotTellCases: unknown.map(({ c, i }) => ({ requestKey: c.requestKey, missing: i.missingFacts })),
+      evidence: any ? evidenceRef(any.evidence) : null,
+    };
+  });
+  const keys = (pred) => [...new Set(desk.cases.filter(pred).map((c) => c.requestKey))];
+  const ruleIds = new Set(wanted.map((c) => c.ruleId));
+  return {
+    pack: desk.packId,
+    labels: sampleLabels(desk.cases),
+    filter: effectiveFrom ? { effectiveFrom } : null,
+    totals: {
+      casesChecked: desk.cases.length,
+      ruleChanges: changes.length,
+      casesNeedingReview: keys((c) => c.impacts.some((i) => ruleIds.has(i.ruleId) && i.matched === true)).length,
+      casesCannotTellYet: keys((c) => !c.impacts.some((i) => ruleIds.has(i.ruleId) && i.matched === true) && c.impacts.some((i) => ruleIds.has(i.ruleId) && i.matched === 'unknown')).length,
+    },
+    changes,
+    note: 'A match means the case needs counsellor review. It is not a decision or an outcome.',
+  };
+};
+
+export const explainCaseOutput = (desk, requestKey) => {
+  const c = desk.cases.find((x) => x.requestKey === requestKey);
+  if (!c) return { requestKey, found: false, reason: 'This case has no ProofPass data yet.' };
+  return {
+    requestKey,
+    labels: c.sampleData ? ['SAMPLE DATA'] : [],
+    overall: RESULT_TEXT[String(c.matched)],
+    rank: c.rank,
+    whyRanked: c.chips.map((x) => x.text),
+    caseFacts: c.factsStatus === 'ok' ? desk.factSchema.map((f) => ({ fact: f.label, value: c.facts[f.name] === null || c.facts[f.name] === 'unknown' ? 'not recorded yet' : typeof c.facts[f.name] === 'boolean' ? (c.facts[f.name] ? 'yes' : 'no') : f.valueLabels?.[c.facts[f.name]] ?? String(c.facts[f.name]) })) : [],
+    factsStatus: c.factsStatus,
+    missingFacts: c.missingFacts,
+    ruleChanges: c.impacts.map((i) => ({
+      ruleTitle: i.ruleTitle,
+      result: RESULT_TEXT[String(i.matched)],
+      becauseCaseFacts: i.matchedConditions,
+      missingFacts: i.missingFacts,
+      needsCounsellorConfirmation: i.needsCounsellorConfirmation,
+      whyConfirmationNeeded: i.needsCounsellorConfirmation ? i.confirmationReason : null,
+      whatToCheck: i.reviewInstruction,
+      evidence: evidenceRef(i.evidence),
+    })),
+    checklistToReVerify: c.checklist.filter((x) => x.displayStatus === 're_verify').map((x) => ({ item: x.title, reason: x.reVerifyReason, officialSource: x.evidence.url })),
+    note: 'ProofPass flags cases for counsellor review. It does not decide outcomes.',
+  };
 };

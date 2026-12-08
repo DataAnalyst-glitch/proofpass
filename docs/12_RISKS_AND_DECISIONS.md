@@ -142,3 +142,25 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 | Risk | Severity | Mitigation / trigger |
 |---|---|---|
 | immi.homeaffairs.gov.au returns HTTP 403 to Forge egress after repeated checks (observed 02:02Z and 02:04Z, while local fetch was 200) | High (demo reliability) | Fails closed (check_failed, no change claimed). Part 2: cooldown (P360-17), show last confirmed ChangeEvents with `lastConfirmedAt` when the live check fails (P360-20), and keep demo clicks to one run. Owner decision pending (Phase 1 Part 1 report §12) |
+
+## D-019 (Dec 8, 2026) — Source-check resilience (owner decision, Phase 1 Part 2 brief; P360-20, P360-17)
+- **Owner:** Venkat Pathuri. **Context:** Home Affairs returned HTTP 403 to Forge egress after repeated checks (Phase 1 Part 1 §12).
+- **Decision:** per-source cooldown **6 h** from the last attempt (success or failure); one `scheduledTrigger` (`interval: day`); manual **Check now** only for agents and only outside the cooldown. On 403/challenge/timeout: one attempt, **no retry loop**, keep the **last confirmed** result and show "Last confirmed <time> · live check failed (<reason>)". Honest User-Agent `ProofPass/<version> (+contact@example.com)`; never impersonate a browser, never bypass protections. The engine keeps using the last confirmed ChangeEvents.
+- **Implementation:** `app/src/resolvers/live-check.js` (KVS `srcstate:<pack>:<source>` = lastAttemptAt/lastAttempt, lastConfirmedAt/lastConfirmedSha256, fingerprintChangedAt, checklist quote states; public data only). Desk loads never fetch. Migration: if no source state exists yet, "last confirmed" is derived from the Part 1 ChangeEvents (`lastConfirmedAt`) and labelled "(by the earlier impact check)". The contact address in the User-Agent was given by the owner for this purpose and is committed in code.
+- **Reversibility:** high (constants).
+
+## D-020 (Dec 8, 2026) — Split family fact (owner decision; P360-26)
+- **Decision:** `includesFamily` → `includesFamilyNow` (bool|null, used by R4) and `familyJoinLater` (bool|null, used by R5). Pack AU-500 v1.1.0. Stored legacy values migrate by a declared pack map, never guessed: `false` → both false; `true`/`null` → both unknown (true cannot say which). SAMPLE facts migrated; ADV-3 is now "join later only" (R5 only), ADV-5 both. Case-level expected results unchanged (5 needing review, 2 cannot tell yet).
+- **Supersedes:** D-018 item 3.
+
+## D-021 (Dec 8, 2026) — Beta scope `write:issue.property:jira` accepted (owner decision)
+- **Decision:** keep the granular Beta scope (least privilege) from D-015. P360-17 adds **no** new scope: `GET /rest/api/3/mypermissions` and JSM queue reads are covered by `read:jira-work` (checked with Forge MCP `get-api-required-scopes`, 2026-12-08).
+
+## D-022 (Dec 8, 2026) — Phase 1 Part 2 implementation choices (Claude Code; product-owner review requested)
+1. **Agent check (P360-17):** every desk resolver and the two impact Rovo actions require the caller's `SERVICEDESK_AGENT` **and** `BROWSE_PROJECTS` permission on the project (from `context.extension.project.key`; `ADV` for actions), via `mypermissions` as the user. Any error → refused. Probed live on both sites (admin: both true).
+2. **Rate limits:** case writes (facts + checklist) 20/min per installation; dossier writes 3/min. One KVS counter per action name, no account ids or case keys (D-009). Best effort (no atomic increment).
+3. **Checklist (P360-27):** 6 items from S1 live text (CoE, English test, financial capacity, OSHC, Genuine Student, health exams), each with a verbatim quote verified by build-pack. Statuses `not_started|collected|verified_by_counsellor` + server-time `verifiedAt` in `proofpass.case.checklist`. **Re-verify is derived, never written:** a verified item shows `re_verify` when (a) a confirmed rule change on its source took effect after the verified **date**, (b) a later successful live check saw the page fingerprint change after `verifiedAt`, or (c) its own quote was missing at the last successful check. The first successful Forge check is the fingerprint baseline (no change is claimed against the local pack snapshot).
+4. **Ranking (P360-28):** count of matched unreviewed changes desc → re_verify count desc → intake soonest (not recorded last) → missing facts desc → key. "Cases at risk" = affected by a change OR has a re-verify item. Phase 1 has no review flow, so every confirmed change is "awaiting review".
+5. **"Needs counsellor confirmation" chip** only when a **matched** rule carries it; an unknown result already shows "Cannot tell yet" (detail view still shows the flag).
+6. **Dossier (P360-15):** a content signature (pack version, source fingerprint + status, change evidence states) is written into the page; a new version is created only when it changes.
+7. **Phase 0 `checkSources`/`getSources`/`getRecentRequests`/`runImpactCheck` resolvers removed** with the PHASE 0/1 views; old `source:*` KVS records are left in place, unused.
