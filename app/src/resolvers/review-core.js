@@ -16,7 +16,17 @@ import {
 import { readStoredCase, saveCaseFacts, KEY } from './impact-core.js';
 import { loadEngineState } from './live-check.js';
 
-export const AGGREGATE_KEY = (packId) => `agg:review:${packId}`;
+// Anonymous review aggregates, split by data kind so that demo (SAMPLE) metrics can be reset on their own (D-031).
+// The pre-split key `agg:review:<pack>` only ever held SAMPLE demo decisions and is treated as SAMPLE.
+export const AGGREGATE_KEY = (packId, kind) => `agg:review:${packId}:${kind === 'live' ? 'live' : 'sample'}`;
+export const LEGACY_AGGREGATE_KEY = (packId) => `agg:review:${packId}`;
+export const loadAggregates = async (kvs, packId) => {
+  const parts = (await Promise.all([LEGACY_AGGREGATE_KEY(packId), AGGREGATE_KEY(packId, 'sample'), AGGREGATE_KEY(packId, 'live')].map((k) => kvs.get(k)))).filter(Boolean);
+  if (!parts.length) return null;
+  const counts = {};
+  for (const p of parts) for (const [k, v] of Object.entries(p.counts ?? {})) counts[k] = (counts[k] ?? 0) + v;
+  return { schema: 1, counts, durationsMs: parts.flatMap((p) => p.durationsMs ?? []) };
+};
 export const LOCK_TTL_S = 120;
 export const SIGNING_KEY = 'receipt-signing-key';
 const lockKey = (requestKey) => `lock:decide:${sha256Hex(requestKey).slice(0, 16)}`;
@@ -188,7 +198,8 @@ export const decideImpact = async ({ pack, projectKey, payload, kvs, now, log = 
     const comment = await jira.addComment(requestKey, receiptCommentBody(receipt));
 
     const start = Math.max(Date.parse(change.detectedAt), ...review.history.filter((h) => h.status === 'superseded').map((h) => Date.parse(h.receipt.decidedAt)));
-    await kvs.set(AGGREGATE_KEY(pack.packId), recordAggregate(await kvs.get(AGGREGATE_KEY(pack.packId)), { decision, durationMs: Date.parse(decidedAt) - start }));
+    const aggKey = AGGREGATE_KEY(pack.packId, sample ? 'sample' : 'live');
+    await kvs.set(aggKey, recordAggregate(await kvs.get(aggKey), { decision, durationMs: Date.parse(decidedAt) - start }));
     log(`decideImpact decision=${decision} reason=${reasonCode ?? 'none'} task=${task ? (task.created ? 'created' : 'reused') : 'none'} comment=${comment.ok ? 'ok' : `HTTP ${comment.status}`}`);
     return {
       saved: true,

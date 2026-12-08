@@ -131,7 +131,7 @@ test('case snapshot for a visible case: status, pack, labels, placeholder checkl
     status: 'To Do',
     pack: 'AU-500',
     labels: ['SAMPLE DATA'],
-    checklistState: 'Phase 1 – not yet available',
+    checklistState: "See the Checklist tab of this case in Today's Desk",
   });
   assert.deepEqual(findPii(out), []);
 });

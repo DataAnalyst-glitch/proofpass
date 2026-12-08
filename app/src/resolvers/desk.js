@@ -12,6 +12,7 @@ import { makeDeskHandlers, scheduledCheck } from './desk-core.js';
 import { USER_AGENT } from './live-check.js';
 import { CASE_PROPERTY, RECEIPTS_PROPERTY, MAX_CASES } from './impact-core.js';
 import { FOLLOW_UP_PROJECT } from '../domain/receipts.js';
+import { STUDENT_UPDATES_PROPERTY } from '../engine/student-updates.js';
 import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
 const FETCH_TIMEOUT_MS = 15000;
@@ -42,9 +43,14 @@ export const jiraAsUser = {
     if (!r.ok) throw new Error(`permission check HTTP ${r.status}`);
     return r.json;
   },
+  // Site admin (global ADMINISTER permission), for the demo-metrics reset (D-031). Fails closed.
+  isSiteAdmin: async () => {
+    const r = await jiraJson(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
+    return Boolean(r.ok && r.json?.permissions?.ADMINISTER?.havePermission === true);
+  },
   searchCases: async (projectKey) => {
     const jql = buildCasesJql(projectKey);
-    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_CASES}&fields=status&properties=${CASE_PROPERTY},${RECEIPTS_PROPERTY}`);
+    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_CASES}&fields=status&properties=${CASE_PROPERTY},${RECEIPTS_PROPERTY},${STUDENT_UPDATES_PROPERTY}`);
     if (!r.ok) throw new Error(`Jira search failed (HTTP ${r.status})`);
     return r.json;
   },
@@ -131,7 +137,7 @@ const baseDeps = () => ({
 
 const handlers = makeDeskHandlers({ ...baseDeps(), jira: jiraAsUser, confluence });
 const resolver = new Resolver();
-for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact']) resolver.define(name, handlers[name]);
+for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact', 'draftStudentUpdate', 'publishStudentUpdate', 'resetDemoMetrics']) resolver.define(name, handlers[name]);
 export const handler = resolver.getDefinitions();
 
 // scheduledTrigger (daily): no user, no Jira; respects the same cooldown.

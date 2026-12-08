@@ -92,7 +92,7 @@ test('Confirm (ADV-2 x R1): receipt in proofpass.receipts, ONE internal comment,
   assert.doesNotMatch(text, /eligib|approved|refus|chance|probab/i);
   // case facts untouched; KVS holds anonymous aggregates only
   assert.deepEqual(s.f.props.get('ADV-2|proofpass.case'), samples.cases[1].facts);
-  const agg = await s.kvs.get(AGGREGATE_KEY('AU-500'));
+  const agg = await s.kvs.get(AGGREGATE_KEY('AU-500', 'sample'));
   assert.deepEqual(agg.counts, { confirmed: 1, corrected: 0, rejected: 0 });
   assert.deepEqual(agg.durationsMs, [26 * HOURS]);
   assert.doesNotMatch(JSON.stringify([...s.kvs.m]), /ADV-\d|accountId|Checked the lodgement/);

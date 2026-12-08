@@ -1,3 +1,4 @@
+import { STUDENT_UPDATES_PROPERTY } from '../engine/student-updates.js';
 // Case + source helpers shared by the desk resolvers, the scheduled check and Rovo actions.
 // No Forge imports: Jira and fetch are injected so this is unit-testable.
 //
@@ -34,7 +35,7 @@ export const toCaseRecords = (searchResponse) =>
   (Array.isArray(searchResponse?.issues) ? searchResponse.issues : [])
     .filter((i) => KEY.test(String(i?.key ?? '')))
     .slice(0, MAX_CASES)
-    .map((i) => ({ requestKey: i.key, facts: i?.properties?.[CASE_PROPERTY] ?? null, receipts: i?.properties?.[RECEIPTS_PROPERTY] ?? null }));
+    .map((i) => ({ requestKey: i.key, facts: i?.properties?.[CASE_PROPERTY] ?? null, receipts: i?.properties?.[RECEIPTS_PROPERTY] ?? null, studentUpdates: i?.properties?.[STUDENT_UPDATES_PROPERTY] ?? null }));
 
 const checkKey = (requestKey, projectKey) => {
   const m = KEY.exec(String(requestKey ?? ''));

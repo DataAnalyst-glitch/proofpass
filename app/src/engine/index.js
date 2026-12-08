@@ -9,3 +9,4 @@ export * from './impact.js';
 export * from './checklist.js';
 export * from './explain.js';
 export * from './review.js';
+export * from './student-updates.js';

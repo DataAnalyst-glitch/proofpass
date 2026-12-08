@@ -42,7 +42,7 @@ export const blockedFetch = () => fetchCounter(async () => ({ ok: false, status:
 export const timeoutFetch = () => fetchCounter(async () => { throw new Error('timeout after 15000 ms'); });
 
 export const searchResponse = (cases) => ({
-  issues: cases.map((c) => ({ key: c.requestKey, fields: { summary: 'SAMPLE DATA – secret summary' }, properties: { ...(c.facts ? { [CASE_PROPERTY]: c.facts } : {}), ...(c.receipts ? { 'proofpass.receipts': c.receipts } : {}) } })),
+  issues: cases.map((c) => ({ key: c.requestKey, fields: { summary: 'SAMPLE DATA – secret summary' }, properties: { ...(c.facts ? { [CASE_PROPERTY]: c.facts } : {}), ...(c.receipts ? { 'proofpass.receipts': c.receipts } : {}), ...(c.studentUpdates ? { 'proofpass.studentUpdates': c.studentUpdates } : {}) } })),
 });
 
 export const HOURS = 60 * 60 * 1000;

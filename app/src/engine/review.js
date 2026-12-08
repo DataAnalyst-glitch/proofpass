@@ -22,7 +22,7 @@ export const MAX_DURATIONS = 500;
 const RECEIPT_ID = /^rcpt-[0-9a-f]{16}$/;
 const ISO = (s) => typeof s === 'string' && !Number.isNaN(Date.parse(s));
 // Personal data is not collected in notes: emails, phone numbers, long digit runs, passport-like ids.
-const PERSONAL = [
+export const PERSONAL = [
   /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, // email
   /\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/, // international phone
   /\d{8,}/, // long digit run
@@ -148,6 +148,11 @@ export const impactReview = ({ receipts, statusOf }) => {
 // Anyone with "Edit issues" can write issue properties; a signature makes a forged or edited receipt
 // detectable, so it can never mark an impact as reviewed or reach the desk/agent.
 const canonJson = (v) => JSON.stringify(canon(v));
+// Generic HMAC over a canonical JSON object without its `sig` field (receipts, student updates).
+export const objectSignature = (obj, key) => {
+  const { sig, ...body } = obj;
+  return createHmac('sha256', key).update(canonJson(body)).digest('hex').slice(0, 32);
+};
 export const receiptSignature = (receipt, key) => {
   const { sig, ...body } = receipt;
   return createHmac('sha256', key).update(canonJson(body)).digest('hex').slice(0, 32);

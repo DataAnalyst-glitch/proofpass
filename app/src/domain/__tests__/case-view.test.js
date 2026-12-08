@@ -39,11 +39,11 @@ test('non-participant (student2) on ADV-1 gets nothing', async () => {
 
 test('student2 sees their own case ADV-2', async () => {
   const result = await getCaseView({ viewerAccountId: STUDENT2, requestKey: 'ADV-2' }, fakeJsm());
-  assert.deepEqual(result, {
-    visible: true,
-    requestKey: 'ADV-2',
-    message: 'ProofPass: your case view (PHASE 0 SPIKE)',
-  });
+  assert.equal(result.visible, true);
+  assert.equal(result.requestKey, 'ADV-2');
+  assert.deepEqual(result.updates, []);
+  assert.match(result.emptyText, /^No updates from your counsellor yet/);
+  assert.equal(result.disclaimer, 'This is an update from your counsellor, not a visa decision.');
 });
 
 test('reporter of ADV-1 sees ADV-1', async () => {

@@ -3,7 +3,7 @@
 // Wording is review-only: never eligibility or outcome language.
 import {
   runImpact, UNKNOWN, checklistView, sourceEvidenceEvents, describeCondition, factLabel, migrateLegacyFacts, validateCase,
-  readReceiptsRecord, impactReview, receiptStatus, factsHash, ruleFactNames, medianMs, taskIdempotencyKey,
+  readReceiptsRecord, readUpdatesRecord, impactReview, receiptStatus, factsHash, ruleFactNames, medianMs, taskIdempotencyKey,
 } from '../engine/index.js';
 import { cooldownState } from './guard.js';
 import { receiptView, STATE_TEXT } from './receipts.js';
@@ -109,11 +109,12 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
 // cases[].receipts: raw `proofpass.receipts` property (or null). aggregates: anonymous review aggregates (KVS).
 // receiptKey: the installation's receipt signing key (null = no key yet, so any stored receipt is refused).
 export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggregates = null, receiptKey = null }) => {
+  const allowedHosts = pack.allowedHosts;
   const rules = new Map(pack.rules.map((r) => [r.ruleId, r]));
   const changeById = new Map(changes.map((c) => [c.changeId, c]));
   const changeByRule = new Map(changes.map((c) => [c.ruleId, c]));
   const events = sourceEvidenceEvents({ pack, changes, sourceStates });
-  const prepared = cases.map((c) => ({ requestKey: c.requestKey, raw: c.facts ?? null, receiptsRaw: c.receipts ?? null, ...cleanFacts(pack, c.facts) }));
+  const prepared = cases.map((c) => ({ requestKey: c.requestKey, raw: c.facts ?? null, receiptsRaw: c.receipts ?? null, updatesRaw: c.studentUpdates ?? null, ...cleanFacts(pack, c.facts) }));
   const impact = runImpact({ pack, changes, cases: prepared.map((c) => ({ requestKey: c.requestKey, facts: c.status === 'invalid' ? c.raw : c.facts })) });
 
   const views = impact.map((ic) => {
@@ -165,6 +166,8 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
       impacts: shown,
       checklist,
       receiptsStatus: rr.ok ? 'ok' : 'invalid',
+      // Published student updates (signed, validated); newest first. Only ProofPass-published updates appear.
+      studentUpdates: [...readUpdatesRecord(c.updatesRaw, { requestKey: ic.requestKey, key: receiptKey, allowedHosts }).value.updates].reverse(),
       receipts: [...receipts].sort((a, b) => b.decidedAt.localeCompare(a.decidedAt)).map((r) => receiptView(r, statusOf(r))),
     };
   });

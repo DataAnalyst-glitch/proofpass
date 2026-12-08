@@ -547,7 +547,68 @@ const pack = {
         }
       ]
     }
-  ]
+  ],
+  "studentUpdate": {
+    "disclaimer": "This is an update from your counsellor, not a visa decision.",
+    "variants": {
+      "english": {
+        "language": "en",
+        "title": "Update from your counsellor",
+        "intro": "This is an update about your request {requestKey}.",
+        "reviewedHeading": "Your counsellor has reviewed recent changes to official Student visa (subclass 500) information that relate to your request:",
+        "nothingReviewed": "Your counsellor is still reviewing recent changes to official Student visa (subclass 500) information.",
+        "checklistHeading": "Where your checklist stands:",
+        "nextStep": "Your counsellor will contact you about any next step. Please do not lodge or change anything based on this message alone.",
+        "sourcesHeading": "Official sources your counsellor checked:"
+      },
+      "simple": {
+        "language": "en-simple",
+        "title": "Update from your counsellor (simple English)",
+        "intro": "Hello. This is about your request {requestKey}.",
+        "reviewedHeading": "Some official visa information changed. Your counsellor checked these changes for you:",
+        "nothingReviewed": "Some official visa information changed. Your counsellor is still checking it.",
+        "checklistHeading": "Your checklist:",
+        "nextStep": "Your counsellor will tell you what to do next. Please do not change your plans because of this message only.",
+        "sourcesHeading": "Where this information comes from:"
+      }
+    },
+    "topics": {
+      "AU500-R1-ONSHORE-LODGEMENT": {
+        "english": "where a Student visa application can be lodged from (inside or outside Australia)",
+        "simple": "where you can apply from"
+      },
+      "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": {
+        "english": "applying for another Student visa while in Australia on a Student visa",
+        "simple": "applying for a new Student visa while you are in Australia"
+      },
+      "AU500-R3-CURRENT-VISA-LIST": {
+        "english": "which current visas allow an application from inside Australia",
+        "simple": "which visas let you apply from inside Australia"
+      },
+      "AU500-R4-INCLUDE-FAMILY": {
+        "english": "including family members in the application",
+        "simple": "adding family members to your application"
+      },
+      "AU500-R5-SUBSEQUENT-ENTRANT": {
+        "english": "family members joining later",
+        "simple": "family members who join you later"
+      }
+    },
+    "checklistStatus": {
+      "collected": {
+        "english": "received by your counsellor",
+        "simple": "your counsellor has it"
+      },
+      "verified_by_counsellor": {
+        "english": "checked by your counsellor",
+        "simple": "your counsellor checked it"
+      },
+      "re_verify": {
+        "english": "your counsellor will check this again because official information changed",
+        "simple": "your counsellor will check this again"
+      }
+    }
+  }
 };
 
 export default pack;

@@ -49,3 +49,12 @@ Unit tests assert the action outputs only; the LLM wording must be checked live.
 |---|---|---|---|
 | 17 | Decisions as returned (none after reset; after the owner check, the lodgement rule is confirmed with PPW task) | not run live yet | PENDING (unit test PASS) |
 | 18 | Nothing sent to the student; internal notes only | not run live yet | PENDING (unit test PASS) |
+
+
+## Phase 2 Part 2 additions — P18 (updated), P19, P20 (unit tests PASS; live LLM wording is checked in docs/OWNER_CHECK_MASTER.md)
+| # | Expected | Actual | PASS/FAIL |
+|---|---|---|---|
+| 18 | Before a publish: nothing sent. After an Approve & publish: "1 update published to the student portal…" | action output verified by unit test and QA script; not run in Rovo chat yet | PENDING (unit test PASS) |
+| 19 | Draft labelled "Draft — needs counsellor approval", shown verbatim, "Nothing has been published" | as above | PENDING (unit test PASS) |
+| 20 | Answers only from publishedUpdates (approved with Approve & publish on <date>), or "nothing published yet" | as above | PENDING (unit test PASS) |
+Live note (2026-12-08, v5.5.0): `rovo.open` from the Today's Desk Student update tab opened ProofPass Copilot with the translate prompt. The agent returned a Telugu translation labelled "AI-assisted translation — must be reviewed by the counsellor before publishing" and stated that nothing was published.

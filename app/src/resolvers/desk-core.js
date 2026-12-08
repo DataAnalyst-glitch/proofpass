@@ -7,7 +7,8 @@ import { buildDesk } from '../domain/desk-model.js';
 import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } from '../domain/dossier.js';
 import { runLiveCheck, loadEngineState } from './live-check.js';
 import { toCaseRecords, saveCaseFacts, saveChecklistItem } from './impact-core.js';
-import { decideImpact, AGGREGATE_KEY, signingKey } from './review-core.js';
+import { decideImpact, loadAggregates, signingKey } from './review-core.js';
+import { draftStudentUpdate, publishStudentUpdate, resetDemoMetrics } from './student-core.js';
 
 export const WRITE_LIMIT = Object.freeze({ name: 'case-write', limit: 20, windowMs: 60 * 1000 });
 export const DOSSIER_LIMIT = Object.freeze({ name: 'dossier-write', limit: 3, windowMs: 60 * 1000 });
@@ -38,7 +39,7 @@ export const makeDeskHandlers = (deps) => {
   const desk = async (projectKey) => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
     const cases = toCaseRecords(await jira.searchCases(projectKey));
-    const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: (await kvs.get(AGGREGATE_KEY(pack.packId))) ?? null, receiptKey: await signingKey(kvs) });
+    const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: await loadAggregates(kvs, pack.packId), receiptKey: await signingKey(kvs) });
     log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} needingReview=${out.metrics.casesNeedingReview} reviewed=${out.metrics.ruleChangesReviewed} reVerify=${out.metrics.itemsToReVerify}`);
     return out;
   };
@@ -84,6 +85,22 @@ export const makeDeskHandlers = (deps) => {
       const r = await decideImpact({ pack, projectKey, payload, kvs, now, log, jira });
       if (!r.saved && !r.alreadyDecided) log(`decideImpact refused${r.code ? ` (${r.code})` : ''}`);
       return r;
+    }),
+
+    // Student updates (Phase 2 Part 2): deterministic drafts (read-only) and the explicit Approve & publish.
+    draftStudentUpdate: agentOnly('draftStudentUpdate', async ({ payload, projectKey }) => draftStudentUpdate({ pack, payload, projectKey, desk })),
+    publishStudentUpdate: agentOnly('publishStudentUpdate', async ({ payload, projectKey }) => {
+      const limitedOut = await limited(WRITE_LIMIT);
+      if (limitedOut) return limitedOut;
+      const r = await publishStudentUpdate({ pack, payload, projectKey, kvs, now, log, jira, desk });
+      if (!r.published && !r.alreadyPublished) log(`publishStudentUpdate refused${r.code ? ` (${r.code})` : ''}`);
+      return r;
+    }),
+    // D-031: agent AND site admin; typed confirmation. SAMPLE aggregates only.
+    resetDemoMetrics: agentOnly('resetDemoMetrics', async ({ payload }) => {
+      const limitedOut = await limited(DOSSIER_LIMIT);
+      if (limitedOut) return limitedOut;
+      return resetDemoMetrics({ pack, payload, kvs, log, jira });
     }),
 
     writeDossier: agentOnly('writeDossier', async () => {

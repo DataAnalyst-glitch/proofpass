@@ -11,7 +11,8 @@
 // --reset-review scope (Phase 2 Part 1): on the SAMPLE cases (proofpass.case label SAMPLE DATA) only:
 //   the proofpass.receipts property when every receipt in it is labelled SAMPLE DATA for that case; comments whose
 //   proofpass.receipt property names one of those receipts and whose text is that receipt; PPW issues labelled proofpass + SAMPLE_DATA + its ppkey hash whose
-//   proofpass.task property has sample=true and a SAMPLE request key. Then the SAMPLE case facts are restored.
+//   proofpass.task property has sample=true and a SAMPLE request key; the proofpass.studentUpdates property when every
+//   update in it is a SAMPLE DATA update for that case. Then the SAMPLE case facts are restored.
 //   Everything else is listed as kept and never touched. The PPW project itself is kept. --apply runs on the demo site only.
 
 const SITE = (process.env.DEMO_SITE || 'https://one-atlas-zugj.atlassian.net').replace(/\/$/, '');
@@ -270,7 +271,7 @@ const resetReview = async () => {
   if (APPLY && SITE !== PPW_SITE) { console.error(`reset-review --apply is allowed only on ${PPW_SITE}`); process.exit(1); }
   const sampleKeys = new Set();
   const sampleReceiptIds = new Map(); // requestKey -> Set(receiptId) from that case's SAMPLE receipts
-  const plan = { receipts: [], comments: [], tasks: [], kept: [] };
+  const plan = { receipts: [], updates: [], comments: [], tasks: [], kept: [] };
   for (const c of SAMPLES.cases) {
     const key = c.requestKey;
     const facts = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
@@ -284,6 +285,13 @@ const resetReview = async () => {
         sampleReceiptIds.set(key, new Set(receipts.map((r) => r.receiptId)));
       }
       else plan.kept.push(`${key}: proofpass.receipts has non-SAMPLE content, kept`);
+    }
+    // Student updates (Phase 2 Part 2): removed only when EVERY update is a ProofPass SAMPLE update for this case.
+    const su = await call('GET', `/rest/api/3/issue/${key}/properties/proofpass.studentUpdates`);
+    if (su.ok) {
+      const ups = Array.isArray(su.data?.value?.updates) ? su.data.value.updates : null;
+      if (su.data?.value?.schema === 1 && ups && ups.every((u) => u?.label === 'SAMPLE DATA' && u?.requestKey === key && /^upd-[0-9a-f]{16}$/.test(u?.updateId ?? ''))) plan.updates.push({ key, count: ups.length });
+      else plan.kept.push(`${key}: proofpass.studentUpdates has non-SAMPLE content, kept`);
     }
     let startAt = 0;
     let kept = 0;
@@ -317,16 +325,19 @@ const resetReview = async () => {
 
   console.log(`\n--- reset-review ${APPLY ? 'APPLY' : 'DRY RUN (nothing deleted; add --apply)'} on ${SITE} ---`);
   for (const r of plan.receipts) console.log(`- property proofpass.receipts on ${r.key} (${r.count} SAMPLE receipt(s))`);
+  for (const u of plan.updates) console.log(`- property proofpass.studentUpdates on ${u.key} (${u.count} SAMPLE student update(s))`);
   for (const c of plan.comments) console.log(`- internal comment ${c.id} on ${c.key} (receipt ${c.receiptId})`);
   for (const t of plan.tasks) console.log(`- PPW task ${t.key} (for ${t.requestKey}, ${t.ruleId})`);
   for (const k of plan.kept) console.log(`  kept: ${k}`);
-  console.log(`would remove: ${plan.receipts.length} receipt properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks`);
+  console.log(`would remove: ${plan.receipts.length} receipt properties, ${plan.updates.length} student-update properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks`);
+  console.log(`note: demo review metrics live in Forge storage; reset them with "Reset demo metrics (Jira admin)" on the Today's Desk page (D-031).`);
   if (!APPLY) return plan;
   for (const c of plan.comments) await must('DELETE', `/rest/api/3/issue/${c.key}/comment/${c.id}`);
   for (const r of plan.receipts) await must('DELETE', `/rest/api/3/issue/${r.key}/properties/proofpass.receipts`);
+  for (const u of plan.updates) await must('DELETE', `/rest/api/3/issue/${u.key}/properties/proofpass.studentUpdates`);
   for (const t of plan.tasks) await must('DELETE', `/rest/api/3/issue/${t.key}?deleteSubtasks=false`);
   for (const c of SAMPLES.cases) if (sampleKeys.has(c.requestKey)) await ensureCaseFacts(c.requestKey, c.facts);
-  console.log(`removed: ${plan.receipts.length} receipt properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks; SAMPLE case facts restored`);
+  console.log(`removed: ${plan.receipts.length} receipt properties, ${plan.updates.length} student-update properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks; SAMPLE case facts restored`);
   return plan;
 };
 

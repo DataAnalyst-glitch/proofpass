@@ -104,7 +104,7 @@ export const caseSnapshot = async ({ requestKey }, jira) => {
     status: String(issue.status ?? 'Unknown'),
     pack: PACK,
     labels: String(issue.summary ?? '').startsWith('SAMPLE DATA') ? ['SAMPLE DATA'] : [],
-    checklistState: 'Phase 1 – not yet available',
+    checklistState: "See the Checklist tab of this case in Today's Desk",
   };
 };
 
@@ -281,7 +281,20 @@ export const explainCaseOutput = (desk, requestKey) => {
 
 // ---------- Phase 2 Part 1: Decision Receipts (P360-37) ----------
 export const NOTHING_SENT =
-  'Nothing has been sent to the student. ProofPass records counsellor decisions as internal notes only; student-visible updates need counsellor approval and are not part of this release.';
+  "Nothing has been sent to the student. Decisions are internal notes only. A student update reaches the student portal only after a counsellor uses 'Approve & publish' in Today's Desk, and no update has been published for this request.";
+const sentText = (n, last) =>
+  `${n} update${n === 1 ? '' : 's'} published to the student portal; the latest on ${String(last).slice(0, 10)}. Each one was approved by a counsellor with "Approve & publish" in Today's Desk. Nothing else has been sent.`;
+const publishedView = (u) => ({
+  publishedAt: u.publishedAt,
+  language: LANG_NAME[u.language] ?? u.language,
+  title: u.title,
+  approvedByCounsellor: true,
+  approvedVia: "Approve & publish in Today's Desk",
+  aiAssistedTranslation: Boolean(u.aiAssisted),
+  basedOnDecisions: u.receiptIds.length,
+  textShownToStudent: u.text,
+});
+const LANG_NAME = { en: 'English', 'en-simple': 'Simple English', te: 'Telugu (AI-assisted translation, reviewed by counsellor)' };
 const STATUS_TEXT = { current: 'current', superseded: 'superseded: needs re-review' };
 
 export const caseReceiptsOutput = (desk, requestKey) => {
@@ -290,8 +303,9 @@ export const caseReceiptsOutput = (desk, requestKey) => {
   return {
     requestKey,
     labels: c.sampleData ? ['SAMPLE DATA'] : [],
-    sentToStudent: false,
-    studentUpdates: NOTHING_SENT,
+    sentToStudent: c.studentUpdates.length > 0,
+    studentUpdates: c.studentUpdates.length ? sentText(c.studentUpdates.length, c.studentUpdates[0].publishedAt) : NOTHING_SENT,
+    publishedUpdates: c.studentUpdates.map(publishedView),
     receiptsReadable: c.receiptsStatus === 'ok',
     decisions: c.receipts.map((r) => ({
       receiptId: r.receiptId,

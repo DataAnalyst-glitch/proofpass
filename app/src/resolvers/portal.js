@@ -1,4 +1,4 @@
-// Student portal request panel resolver (PHASE 0 SPIKE).
+// Student portal request panel resolver: shows counsellor-published updates (Phase 2 Part 2).
 // Authorization is decided here, server-side, before any case data is returned:
 // - viewer = context.accountId from the Forge invocation context (not the payload)
 // - request key = context.extension.request.key (not the payload)
@@ -8,6 +8,10 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { getCaseView, DENIED } from '../domain/case-view.js';
+import { STUDENT_UPDATES_PROPERTY } from '../engine/index.js';
+import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
+import { kvs } from './desk.js';
+import { signingKey } from './review-core.js';
 
 const MAX_PARTICIPANT_PAGES = 10;
 
@@ -34,6 +38,13 @@ const jsm = {
     }
     return ids;
   },
+  // Read asApp AFTER the reporter/participant check; only signed updates are shown (see case-view.js).
+  getStudentUpdates: async (requestKey) => {
+    const response = await api.asApp().requestJira(route`/rest/api/3/issue/${requestKey}/properties/${STUDENT_UPDATES_PROPERTY}`, { headers: { Accept: 'application/json' } });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`property HTTP ${response.status}`);
+    return (await response.json())?.value ?? null;
+  },
 };
 
 const resolver = new Resolver();
@@ -43,8 +54,10 @@ resolver.define('getCaseView', async ({ context }) => {
     const result = await getCaseView(
       { viewerAccountId: context?.accountId, requestKey: context?.extension?.request?.key },
       jsm,
+      { key: await signingKey(kvs), allowedHosts: getPack(DEFAULT_PACK_ID).allowedHosts },
     );
     if (!result.visible) console.warn('getCaseView: access denied or unavailable');
+    else console.log(`getCaseView updates=${result.updates.length}`);
     return result;
   } catch (error) {
     console.error('getCaseView failed:', error instanceof Error ? error.message : 'Unknown error');

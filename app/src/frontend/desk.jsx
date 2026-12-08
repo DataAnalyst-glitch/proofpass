@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box,
   Button,
+  Checkbox,
   DynamicTable,
   EmptyState,
   Heading,
@@ -27,12 +28,15 @@ import ForgeReconciler, {
   Text,
   TextArea,
   Textfield,
+  Tooltip,
+  RadioGroup,
   xcss,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, rovo } from '@forge/bridge';
 
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
+const metricTile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', width: '300px' });
 const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
 
 const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Re-verify' };
@@ -68,14 +72,177 @@ const ErrorMessage = ({ result }) =>
     </SectionMessage>
   ) : null;
 
-const Metric = ({ value, label }) => (
-  <Box xcss={tile}>
-    <Stack space="space.050">
-      <Heading size="large">{String(value)}</Heading>
-      <Text>{label}</Text>
-    </Stack>
-  </Box>
+// Metric tile with a tooltip that explains how the number is calculated (also readable by screen readers).
+const Metric = ({ value, label, explain }) => (
+  <Tooltip content={explain}>
+    <Box xcss={metricTile}>
+      <Stack space="space.050">
+        <Heading size="large">{String(value)}</Heading>
+        <Text>{label}</Text>
+        <Text size="small">{explain}</Text>
+      </Stack>
+    </Box>
+  </Tooltip>
 );
+const METRIC_HELP = {
+  needing: 'Cases with at least one rule change still needing a counsellor decision (including superseded decisions) or a checklist item to re-verify.',
+  reviewed: 'Rule changes confirmed on the live official page for which no flagged case still needs a decision.',
+  median: 'Median time from the rule change being detected (or a decision being superseded) to the counsellor decision. Anonymous counts only.',
+};
+
+// ---------- student update (draft -> counsellor review -> Approve & publish) ----------
+const COPILOT = { type: 'forge', agentName: 'ProofPass Copilot', agentKey: 'proofpass-copilot' };
+const VARIANT_OPTIONS = [
+  { name: 'variant', label: 'English', value: 'english' },
+  { name: 'variant', label: 'Simple English', value: 'simple' },
+];
+const Lines = ({ text }) => (
+  <Stack space="space.0">
+    {String(text).split('\n').map((line, i) => <Text key={i}>{line || ' '}</Text>)}
+  </Stack>
+);
+
+const StudentUpdate = ({ c, onReload }) => {
+  const [draft, setDraft] = useState(null);
+  const [variant, setVariant] = useState('english');
+  const [telugu, setTelugu] = useState('');
+  const [reviewed, setReviewed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [rovoNote, setRovoNote] = useState(null);
+  const loadDraft = async () => setDraft(await invoke('draftStudentUpdate', { requestKey: c.requestKey }));
+  // Tab panels mount when the case window opens, so rebuild the draft whenever the case's decisions, checklist or
+  // published updates change: the counsellor must always see exactly the text that would be published.
+  const draftInputs = [c.requestKey, ...c.receipts.map((r) => `${r.receiptId}:${r.status}`), ...c.checklist.map((i) => i.displayStatus), c.studentUpdates.length].join('|');
+  useEffect(() => { setDraft(null); loadDraft(); }, [draftInputs]);
+
+  if (draft === null) return <Spinner label="Building the draft from the case's confirmed decisions" />;
+  if (draft.error || draft.refused) return <ErrorMessage result={draft.error ? draft : { error: draft.reason ?? 'Not allowed.' }} />;
+  const current = variant === 'simple' ? draft.simple : draft.english;
+
+  const openTranslation = async () => {
+    setRovoNote(null);
+    try {
+      if (!(await rovo.isEnabled())) { setRovoNote('Rovo is not enabled on this site. Paste a translation you prepared yourself, or publish the English text only.'); return; }
+      await rovo.open({ ...COPILOT, prompt: draft.translatePrompt });
+      setRovoNote('ProofPass Copilot opened with the translation request. Review its answer, then paste it below.');
+    } catch {
+      setRovoNote('Rovo chat could not be opened here. Paste a translation you prepared yourself, or publish the English text only.');
+    }
+  };
+  const publish = async () => {
+    if (busy) return;
+    setBusy(true);
+    const r = await invoke('publishStudentUpdate', {
+      requestKey: c.requestKey,
+      variant,
+      confirm: true,
+      ...(telugu.trim() && variant === 'english' ? { translation: { text: telugu, reviewed } } : {}),
+    });
+    setResult(r);
+    setConfirming(false);
+    setBusy(false);
+    if (r?.published) { setTelugu(''); setReviewed(false); await onReload(); await loadDraft(); }
+  };
+  const teluguBlocked = variant === 'english' && telugu.trim() && !reviewed;
+
+  return (
+    <Stack space="space.200">
+      <SectionMessage appearance="information">
+        <Text>Nothing here reaches the student until you choose Approve & publish and confirm. The text is built from the pack template, this case's current confirmed decisions, its checklist and the official sources.</Text>
+      </SectionMessage>
+      {result?.published && <SectionMessage appearance="success"><Text>{`Published to the student portal: ${result.updates.map((u) => u.title).join(' + ')}.`}</Text></SectionMessage>}
+      {result?.alreadyPublished && <SectionMessage appearance="information"><Text>Already published. Nothing new was sent.</Text></SectionMessage>}
+      <ErrorMessage result={result} />
+      <Label labelFor="variant">Version</Label>
+      <RadioGroup name="variant" options={VARIANT_OPTIONS} value={variant} onChange={(e) => { setVariant(e.target.value); setConfirming(false); }} />
+      <Box xcss={tile}>
+        <Stack space="space.100">
+          <Inline space="space.100"><Lozenge appearance="moved">{current.label}</Lozenge><Strong>{current.title}</Strong></Inline>
+          <Lines text={current.text} />
+        </Stack>
+      </Box>
+      {variant === 'english' && (
+        <Stack space="space.100">
+          <Heading size="small">Telugu version (optional)</Heading>
+          <Inline space="space.100" alignBlock="center">
+            <Button onClick={openTranslation}>Translate with ProofPass Copilot</Button>
+            {rovoNote && <Text>{rovoNote}</Text>}
+          </Inline>
+          <Label labelFor={`te-${c.requestKey}`}>AI-assisted translation — reviewed by counsellor</Label>
+          <TextArea key={`te-${c.requestKey}-${c.studentUpdates.length}`} id={`te-${c.requestKey}`} maxLength={4000} onChange={(e) => setTelugu(e.target.value)} placeholder="Paste the translation here after reviewing it against the English text." />
+          <Checkbox value="reviewed" label="I reviewed this translation against the English text" isChecked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
+        </Stack>
+      )}
+      {!confirming ? (
+        <Inline space="space.100">
+          <Button appearance="primary" onClick={() => setConfirming(true)} isDisabled={busy || Boolean(teluguBlocked)}>Approve & publish to student</Button>
+          {teluguBlocked && <Text>Tick the review box to publish the translation.</Text>}
+        </Inline>
+      ) : (
+        <SectionMessage appearance="warning" title="Publish to the student portal?">
+          <Text>{`The student on ${c.requestKey} will see the ${variant === 'simple' ? 'Simple English' : 'English'} text above${telugu.trim() && variant === 'english' ? ' and the reviewed Telugu translation' : ''} in their portal, with the official sources and the disclaimer. This cannot be unpublished from Today's Desk.`}</Text>
+          <Inline space="space.100">
+            <Button appearance="warning" onClick={publish} isDisabled={busy}>Yes, publish now</Button>
+            <Button appearance="subtle" onClick={() => setConfirming(false)}>Cancel</Button>
+          </Inline>
+        </SectionMessage>
+      )}
+      {busy && <Spinner label="Publishing" />}
+      <Heading size="small">{`Published to the student (${c.studentUpdates.length})`}</Heading>
+      {c.studentUpdates.length === 0 ? (
+        <Text>Nothing has been published to the student for this request.</Text>
+      ) : (
+        c.studentUpdates.map((u) => (
+          <Text key={u.updateId}>{`${day(u.publishedAt)} · ${u.title}${u.aiAssisted ? ' · AI-assisted translation, reviewed by counsellor' : ''}`}</Text>
+        ))
+      )}
+    </Stack>
+  );
+};
+
+// D-031: Jira admins (global ADMINISTER) can clear the SAMPLE (demo) review metrics. Typed confirmation; checked again on the server.
+// Uncontrolled inputs: a controlled value round-trips through the UI Kit bridge and drops fast keystrokes.
+const RESET_WORDS = 'RESET DEMO METRICS';
+const ResetMetrics = ({ onDone }) => {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    const r = await invoke('resetDemoMetrics', { confirm: typed });
+    setResult(r);
+    setBusy(false);
+    if (r?.reset) { setOpen(false); setTyped(''); await onDone(); }
+  };
+  return (
+    <Stack space="space.100">
+      <Inline><Button appearance="subtle" onClick={() => { setResult(null); setOpen(true); }}>Reset demo metrics (Jira admin)</Button></Inline>
+      {result?.reset && <SectionMessage appearance="success"><Text>{`Demo metrics reset (${result.removed} SAMPLE record(s) removed). Real metrics were not touched.`}</Text></SectionMessage>}
+      <ModalTransition>
+        {open && (
+          <Modal onClose={() => setOpen(false)}>
+            <ModalHeader><ModalTitle>Reset demo metrics?</ModalTitle></ModalHeader>
+            <ModalBody>
+              <Stack space="space.150">
+                <Text>This clears the anonymous review counts and review times recorded for SAMPLE DATA cases. Receipts, tasks and real (non-sample) metrics are not changed. Only Jira admins can do this.</Text>
+                <Label labelFor="reset-confirm">{`Type ${RESET_WORDS} to confirm`}</Label>
+                <Textfield id="reset-confirm" onChange={(e) => setTyped(e.target.value)} />
+                <ErrorMessage result={result} />
+              </Stack>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button appearance="danger" onClick={run} isDisabled={busy || typed !== RESET_WORDS}>Reset demo metrics</Button>
+            </ModalFooter>
+          </Modal>
+        )}
+      </ModalTransition>
+    </Stack>
+  );
+};
 
 const Chips = ({ chips }) => (
   <Inline space="space.050" shouldWrap>
@@ -458,6 +625,7 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
               <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to re-verify)`}</Tab>
               <Tab>Case facts</Tab>
               <Tab>{`Receipts (${c.receipts.length})`}</Tab>
+              <Tab>{`Student update (${c.studentUpdates.length} published)`}</Tab>
             </TabList>
             <TabPanel>
               <Box paddingBlock="space.200">
@@ -477,6 +645,11 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
             <TabPanel>
               <Box paddingBlock="space.200">
                 <Receipts c={c} />
+              </Box>
+            </TabPanel>
+            <TabPanel>
+              <Box paddingBlock="space.200">
+                <StudentUpdate c={c} onReload={onReload} />
               </Box>
             </TabPanel>
           </Tabs>
@@ -601,10 +774,11 @@ const App = () => {
       </Stack>
 
       <Inline space="space.200" shouldWrap>
-        <Metric value={desk.metrics.casesNeedingReview} label="Cases needing review" />
-        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" />
-        <Metric value={hours(desk.metrics.medianReviewMs)} label={`Median review time (${desk.metrics.decisionsRecorded} decisions)`} />
+        <Metric value={desk.metrics.casesNeedingReview} label="Cases needing review" explain={METRIC_HELP.needing} />
+        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" explain={METRIC_HELP.reviewed} />
+        <Metric value={hours(desk.metrics.medianReviewMs)} label={`Median review time (${desk.metrics.decisionsRecorded} decisions)`} explain={METRIC_HELP.median} />
       </Inline>
+      {anySample && <ResetMetrics onDone={load} />}
 
       <Stack space="space.100">
         <Heading size="medium">Cases, most urgent first</Heading>

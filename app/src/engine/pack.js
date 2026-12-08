@@ -145,6 +145,30 @@ export const validatePack = (pack) => {
       }
     }
   }
+  // Student update templates (optional): deterministic, plain-language, one topic line per rule.
+  if (pack.studentUpdate !== undefined) errors.push(...validateStudentUpdate(pack));
+  return errors;
+};
+
+export const STUDENT_DISCLAIMER = 'This is an update from your counsellor, not a visa decision.';
+const VARIANT_FIELDS = ['language', 'title', 'intro', 'reviewedHeading', 'nothingReviewed', 'checklistHeading', 'nextStep', 'sourcesHeading'];
+const shortText = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 300;
+const validateStudentUpdate = (pack) => {
+  const su = pack.studentUpdate;
+  const errors = [];
+  if (!su || typeof su !== 'object') return ['studentUpdate: object required'];
+  if (su.disclaimer !== STUDENT_DISCLAIMER) errors.push(`studentUpdate.disclaimer: must be exactly "${STUDENT_DISCLAIMER}"`);
+  for (const v of ['english', 'simple']) {
+    const t = su.variants?.[v];
+    for (const f of VARIANT_FIELDS) if (!shortText(t?.[f])) errors.push(`studentUpdate.variants.${v}.${f}: text required (max 300)`);
+    if (t && !t.intro?.includes('{requestKey}')) errors.push(`studentUpdate.variants.${v}.intro: must contain {requestKey}`);
+  }
+  for (const r of pack.rules ?? []) {
+    for (const v of ['english', 'simple']) if (!shortText(su.topics?.[r.ruleId]?.[v])) errors.push(`studentUpdate.topics.${r.ruleId}.${v}: text required`);
+  }
+  for (const st of ['collected', 'verified_by_counsellor', 're_verify']) {
+    for (const v of ['english', 'simple']) if (!shortText(su.checklistStatus?.[st]?.[v])) errors.push(`studentUpdate.checklistStatus.${st}.${v}: text required`);
+  }
   return errors;
 };
 

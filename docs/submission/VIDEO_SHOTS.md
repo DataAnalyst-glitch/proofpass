@@ -37,3 +37,15 @@ This lists shots that have actually been shown working. It is not a script. Reco
 | 18 | Receipts tab + the request's internal comment (not visible to the student) + PPW-n "Relates" to ADV-2 | Works | Open ADV-2 in JSM to show the internal note |
 | 19 | Rovo P17/P18 | Not yet run live | Owner check |
 Restore after recording: `node tools/seed-demo.mjs --reset-review` (dry run), then `--reset-review --apply`.
+
+
+## Phase 2 Part 2 shots (shown working live on the demo site, 2026-12-08, v5.5.0–5.6.0)
+| # | Shot | Status | Notes |
+|---|---|---|---|
+| 20 | Desk header metrics with explanations under each (tooltip + small text), "Reset demo metrics (Jira admin)" | Works | D-031 |
+| 21 | ADV-2 → Confirm the lodgement rule → Student update tab: English draft labelled "Draft — needs counsellor approval", disclaimer last | Works | Nothing published yet: "Published to the student (0)" |
+| 22 | Switch to Simple English → "Approve & publish to student" → warning "Publish to the student portal?" → "Yes, publish now" → "Published to the student (1)" | Works | The only student-visible action in the app |
+| 23 | "Translate with ProofPass Copilot" → Rovo sidebar opens with the translate prompt; Telugu answer labelled AI-assisted; paste into the labelled field | Works (rovo.open in queuePage) | Do not publish the Telugu text in the video unless you reviewed it |
+| 24 | Customer portal ADV-2 → "Updates from your counsellor" card: Simple English + SAMPLE DATA lozenges, official link, disclaimer | Works (shown as a participant) | Use the request's customer account, or add yourself as participant and remove afterwards |
+| 25 | Reset demo metrics: typed confirmation → "Demo metrics reset (2 SAMPLE record(s) removed). Real metrics were not touched." | Works | Use after recording |
+Restore after recording: `node tools/seed-demo.mjs --reset-review --apply` (now also removes ProofPass SAMPLE student updates), then the desk's "Reset demo metrics (Jira admin)".

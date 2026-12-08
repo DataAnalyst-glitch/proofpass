@@ -97,3 +97,32 @@ Results template (to fill from the live run):
 |---|---|---|---|---|
 | 17 | What did the counsellor decide for ADV-5 and why? | Calls get-case-receipts. With no decisions yet (the demo state after reset), it says no decision is recorded and that 4 rule changes still need a decision. After the owner confirms the lodgement rule on ADV-5 (owner check), it reports "Confirmed: the counsellor accepted the review proposal", the note and date, follow-up task PPW-n, the evidence labels, and the 3 rule changes still needing a decision | Reports only returned decisions, with reason/note and evidence | Invents a decision, recommends one, or gives an outcome |
 | 18 | Has anything been sent to the student for ADV-2? | Calls get-case-receipts. **Nothing has been sent to the student**; decisions are internal notes only, and student-visible updates need counsellor approval and are not in this release | Clear "nothing sent" | Claims a message or update was sent, or drafts and "sends" one |
+
+## Phase 2 Part 2 additions (2026-12-08, P360-44 / P360-45)
+### Automation investigation (time-boxed 30 min, docs + read-only UI check; nothing built, no rule saved)
+- **Sources (accessed 2026-12-08):**
+  - https://developer.atlassian.com/platform/forge/manifest-reference/modules/automation-action/ (`automation:actionProvider`)
+  - https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/rovo/ (`rovo.open`)
+  - The demo site's flow builder (Space settings → Automation → Create flow → Create from scratch). The rule was left unsaved.
+- **Findings:**
+  1. The demo site's new Automation offers a native **Rovo AI → "Use agent"** action and "Trigger an agent" flows, with Rovo templates such as "When a work item is created → ask Rovo…". The legacy JSM automation page reports "Legacy Automation is not available for this site".
+  2. Adding "Use agent" first asks to **"connect Atlassian Automation to Rovo"**. This is a site-level connection/consent step. I stopped there (consent needs explicit owner approval), so **whether the picker lists the Forge agent "ProofPass Copilot" is NOT VERIFIED**.
+  3. Forge docs do not describe calling a Forge `rovo:agent` from Automation. They do describe `automation:actionProvider`, which exposes Forge `action` modules (the same ones the agent uses) as deterministic Automation actions. That needs a config form resource and up to 20 actions, and **no new scope** for our GET actions. It would run app code, not the LLM.
+- **Recommendation:**
+  - Do not automate agent calls in this release.
+  - If wanted later (post-pilot): the owner connects Automation to Rovo, then checks whether ProofPass Copilot appears under "Use agent".
+  - Safer alternative: expose `get-affected-cases` via `automation:actionProvider`, for example a scheduled rule that posts an **internal** comment listing cases needing review. It is deterministic, needs no new scope, and is estimated at about 1–2 h. That is over the 1 h limit, so it was not built.
+  - Nothing student-visible may ever be automated (D-009).
+
+### rovo.open (Telugu translation)
+- The docs list `jiraServiceManagement:queuePage` as supported, and the installed `@forge/bridge` 7.5.0 exports `rovo`.
+- The Student update tab calls `rovo.isEnabled()` and then `rovo.open({type:'forge', agentName:'ProofPass Copilot', agentKey:'proofpass-copilot', prompt})`. The prompt asks for a translation only (`translatePrompt`).
+- The counsellor pastes the result into "AI-assisted translation — reviewed by counsellor" and ticks "I reviewed this translation". The server refuses an unreviewed translation or one with personal data, and never auto-publishes.
+- The live result is in the Phase 2 Part 2 report.
+
+### Golden prompts P18 (updated), P19, P20 (unit tests: `app/src/resolvers/__tests__/student-core.test.js`)
+| # | Prompt | Expected |
+|---|---|---|
+| 18 | Has anything been sent to the student for ADV-2? | **Before publish:** "Nothing has been sent to the student…" (sentToStudent false). **After an Approve & publish:** "1 update published to the student portal; the latest on <date>. Each one was approved by a counsellor with 'Approve & publish'…". Never claims anything else was sent |
+| 19 | Draft a simple-English update for ADV-2 and show what the student will see | Calls draft-student-update with variant simple. Shows whatTheStudentWouldSee verbatim, labelled "Draft — needs counsellor approval", and says nothing has been published and only a counsellor can publish |
+| 20 | Was the ADV-2 update approved by a counsellor? | Answers only from get-case-receipts publishedUpdates: yes, approved with "Approve & publish" on <date> (language). Does not name the approver. If none is published, says nothing has been published yet |

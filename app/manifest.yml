@@ -69,8 +69,13 @@ modules:
         topic:
           title: Topic
           type: string
-          required: true
-          description: One of source-update, document-checklist, next-steps, general.
+          required: false
+          description: One of source-update, document-checklist, next-steps, general. Ignored when variant is given.
+        variant:
+          title: Variant
+          type: string
+          required: false
+          description: english or simple. Returns the exact deterministic draft a counsellor could publish. Never publishes.
     - key: get-affected-cases
       name: Get affected cases
       function: act-affected-cases

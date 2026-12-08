@@ -92,7 +92,7 @@ test('saveChecklistItem refuses unknown item/status, missing or invalid facts, o
 
 test('toCaseRecords keeps key + property only; readStoredCase migrates or rejects', () => {
   const recs = toCaseRecords({ issues: [{ key: 'ADV-1', fields: { summary: 'secret' }, properties: { [CASE_PROPERTY]: { a: 1 } } }, { key: 'bad key' }, { key: 'ADV-2' }] });
-  assert.deepEqual(recs, [{ requestKey: 'ADV-1', facts: { a: 1 }, receipts: null }, { requestKey: 'ADV-2', facts: null, receipts: null }]);
+  assert.deepEqual(recs, [{ requestKey: 'ADV-1', facts: { a: 1 }, receipts: null, studentUpdates: null }, { requestKey: 'ADV-2', facts: null, receipts: null, studentUpdates: null }]);
   assert.equal(toCaseRecords(null).length, 0);
   assert.equal(readStoredCase(pack, null), null);
   assert.equal(readStoredCase(pack, { pack: 'AU-500' }), null);

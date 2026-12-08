@@ -219,3 +219,39 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
   - L-gap: a 5xx or unknown `createIssue` failure keeps the pending task marker, so the retry backs off.
   - Live 5.2.0 smoke test: the stale `ppwtask` marker pointing at deleted PPW-2 was rejected, PPW-3 was created, and the double-click was refused once.
 - **Accepted residual (LOW, N2):** a user with Edit Issues can delete or roll back whole signed receipts (the record itself is not signed). A deleted receipt reopens the impact for a new decision; it can never make an impact look reviewed. The internal comment remains as the audit trail. A signed record digest is a Phase 2 Part 2 candidate.
+
+## D-028.1 confirmed (owner, 2026-12-08)
+"No write before Confirm" = no task, no link, nothing student-visible before an explicit Confirm. Receipts and INTERNAL comments for every decision are correct.
+
+## D-030 — Jira label `SAMPLE_DATA` accepted (owner, 2026-12-08)
+
+## D-031 — Admin-only "Reset demo metrics" (owner, 2026-12-08; built in Phase 2 Part 2)
+- Review aggregates are now split by data kind:
+  - `agg:review:<pack>:sample`: decisions on SAMPLE DATA cases.
+  - `agg:review:<pack>:live`: decisions on real cases.
+  - The pre-split key `agg:review:<pack>` only ever held demo decisions and is treated as SAMPLE.
+  - The desk shows all of them merged.
+- The **"Reset demo metrics (Jira admin)"** desk action (shown only when SAMPLE cases exist) works like this:
+  - It requires the agent check, a server-checked **site admin** (`mypermissions?permissions=ADMINISTER`), a typed confirmation `RESET DEMO METRICS` in a dialog, and the rate limit.
+  - It deletes only the SAMPLE and legacy keys. Live metrics are never touched.
+- **CLI path:** not possible without a web trigger, because Forge storage is only reachable from app code. As instructed, a 1-click desk action is used instead. `seed-demo.mjs --reset-review` prints a reminder to use it.
+
+## D-032 — Student-visible updates (Phase 2 Part 2, 2026-12-08)
+1. **Drafts** are deterministic. They come from pack templates (`studentUpdate`, validated) and use only the case's current **confirmed** receipts (by topic), its checklist statuses and the official sources. Wording is review-only and the disclaimer is exact: "This is an update from your counsellor, not a visa decision."
+2. **Approve & publish** is agent-only and rate-limited, and requires `confirm: true` from an explicit in-page confirmation step. The server **rebuilds the English text itself**; client text is ignored. Updates are HMAC-signed into `proofpass.studentUpdates` (max 10 / 28 KB), with an idempotent re-publish and compare-and-set. No new scope: `write:jira-work` and `read:jira-work`.
+3. **Telugu** is optional. It goes through `rovo.open`, and the counsellor pastes the reviewed text. It is published only with "I reviewed this translation" ticked, after personal-data screening, and is labelled "AI-assisted translation — reviewed by counsellor". It is never auto-published.
+4. **Portal:** the reporter/participant check happens first (unchanged), then the property is read asApp. Only updates whose signature verifies are shown, newest first, with citations and the disclaimer. The PHASE 0 spike text is removed.
+5. **Not in scope (roadmap):** customer notification e-mail when an update is published, and unpublishing from the desk. Unpublishing needs a Jira admin to delete the property.
+6. **Confirmation dialog:** this is an in-page confirmation step (a warning section with "Yes, publish now" / "Cancel") inside the case window. UI Kit modals are not nested, to avoid stacked-modal focus problems. The server also requires the confirm flag.
+
+### D-032 addendum — security review outcomes (2026-12-08)
+- **Accepted for release: the H1 and M1 fixes.**
+  - Student text may only contain the exact official citation URLs. The portal links only those.
+  - The whole text is screened for personal data. The only date allowed is "(checked YYYY-MM-DD)".
+- **Accepted risks (LOW):**
+  1. Anyone with Edit issue on a request can delete `proofpass.studentUpdates`, or add a junk entry. A junk entry hides nothing valid; publishing then refuses with `updates_invalid` until a Jira admin cleans it up. ProofPass never overwrites history it cannot verify.
+  2. The "reviewed" flag for a Telugu translation is the counsellor's statement. The server cannot judge Telugu wording. It enforces the request key and every official link, plus the personal-data screen, and labels the text "AI-assisted translation — reviewed by counsellor".
+  3. The personal-data patterns miss phone numbers written in non-ASCII digits and the spaced AU mobile format `04 1234 5678`. This gap is shared with notes. Post-pilot backlog: normalise Unicode digits and add an AU mobile pattern.
+  4. "Reset demo metrics" also removes the pre-split legacy aggregate key. On this demo site that key holds demo decisions only.
+  5. Updates signed before the type tag (L4) no longer verify. None existed outside this session: the live test update was published on 5.5.0 and removed by `--reset-review`.
+- **"Site admin" wording:** the server check is the global Jira `ADMINISTER` permission, so the UI says "Jira admin". D-031 used "site admin" informally; the intent (admin-only) is met.

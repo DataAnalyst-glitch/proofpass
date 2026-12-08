@@ -7,6 +7,7 @@ import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourc
 import { requireAgent } from '../domain/guard.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { signingKey } from '../resolvers/review-core.js';
+import { buildStudentDraft, DRAFT_LABEL } from '../domain/student-update.js';
 import { loadEngineState } from '../resolvers/live-check.js';
 import { toCaseRecords } from '../resolvers/impact-core.js';
 
@@ -60,13 +61,37 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
       return sourcesFromStates(sourceStates, now());
     }, opts),
     getCaseSnapshot: safely('get-case-snapshot', async (payload) => caseSnapshot({ requestKey: pickRequestKey(payload) }, jira), opts),
-    draftStudentUpdate: safely('draft-student-update', async (payload) =>
-      draftStudentUpdate(
+    draftStudentUpdate: safely('draft-student-update', async (payload) => {
+      // variant english|simple: the deterministic pack draft (same text the counsellor can publish). Never publishes.
+      const variant = typeof payload?.variant === 'string' ? payload.variant.trim().toLowerCase() : '';
+      if (variant === 'english' || variant === 'simple') {
+        const requestKey = pickRequestKey(payload);
+        if (!CASE_KEY.test(requestKey)) return REFUSED(requestKey);
+        if (!(await isAgent())) return NOT_AGENT;
+        const issue = await jira.getIssue(requestKey).catch(() => null);
+        if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
+        const desk = await deskFor();
+        const c = desk.cases.find((x) => x.requestKey === requestKey);
+        if (!c) return { requestKey, found: false, reason: 'This case has no ProofPass data yet.' };
+        const d = buildStudentDraft({ pack, c, sources: desk.sources, variant });
+        return {
+          requestKey,
+          label: DRAFT_LABEL,
+          variant: d.variant,
+          whatTheStudentWouldSee: d.text,
+          citations: d.citations,
+          published: false,
+          publishing: "Nothing has been published. Only a counsellor can publish this text, with 'Approve & publish' in Today's Desk.",
+          alreadyPublishedCount: c.studentUpdates.length,
+        };
+      }
+      return draftStudentUpdate(
         { requestKey: pickRequestKey(payload), topic: typeof payload?.topic === 'string' ? payload.topic.trim().toLowerCase() : 'general' },
         jira,
         await readRecords(),
         now(),
-      ), opts),
+      );
+    }, opts),
     getAffectedCases: safely('get-affected-cases', async (payload) => {
       if (!(await isAgent())) return NOT_AGENT;
       const date = typeof payload?.effectiveFrom === 'string' ? payload.effectiveFrom.trim() : undefined;
