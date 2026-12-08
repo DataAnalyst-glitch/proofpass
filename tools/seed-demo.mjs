@@ -33,6 +33,19 @@ const TEMPLATES = [
 ];
 const DESCRIPTION = 'SAMPLE DATA – ProofPass Codegeist demo. Contains no real personal data.';
 
+// Phase 1 (P360-24): SAMPLE cases + case facts (issue property proofpass.case). Facts and the
+// hand-written expected impact come from app/packs/au-500.sample-cases.json and are validated with
+// the engine's case validator before any write. ADV-3..ADV-10 are raised by the admin (no customers).
+const { readFile } = await import('node:fs/promises');
+const { validateCase } = await import('../app/src/engine/case.js');
+const { default: PACK } = await import('../app/src/packs/au-500.pack.js');
+const SAMPLES = JSON.parse(await readFile(new URL('../app/packs/au-500.sample-cases.json', import.meta.url), 'utf8'));
+const CASE_PROPERTY = 'proofpass.case';
+const ADMIN_CASES = SAMPLES.cases
+  .filter((c) => !['ADV-1', 'ADV-2'].includes(c.requestKey))
+  .map((c) => ({ ref: c.requestKey, summary: `SAMPLE DATA – Sample case ${c.requestKey.split('-')[1].padStart(2, '0')} – AU 500 case` }));
+const SHOW_EXPECTED = process.argv.includes('--expected');
+
 const created = [];
 const mask = (id) => (typeof id === 'string' && id ? 'account ok' : 'no account');
 // Error output: HTTP status + Jira error messages only (never whole bodies, which may contain emails).
@@ -189,6 +202,45 @@ const ensureSpace = async () => {
   return r.data.id;
 };
 
+// Admin-raised SAMPLE request (reporter = the admin running the seed). Idempotent by exact summary.
+const ensureAdminRequest = async (sdId, requestTypeId, c) => {
+  const existing = await findRequest(c.summary);
+  if (existing) { console.log(`= request ${existing.key} exists for ${c.ref}`); return existing.key; }
+  if (VERIFY_ONLY) die(`request for ${c.ref} missing`);
+  const r = await must('POST', '/rest/servicedeskapi/request', {
+    serviceDeskId: String(sdId), requestTypeId: String(requestTypeId),
+    requestFieldValues: { summary: c.summary, description: DESCRIPTION },
+  });
+  created.push(`request ${r.issueKey}`);
+  console.log(`+ request ${r.issueKey} created for ${c.ref}`);
+  return r.issueKey;
+};
+
+const stable = (o) => JSON.stringify(o, Object.keys(o ?? {}).sort());
+const ensureCaseFacts = async (key, facts) => {
+  const v = validateCase(facts, { packId: PACK.packId, caseSchema: PACK.caseSchema });
+  if (!v.ok) die(`${key}: invalid SAMPLE facts: ${v.errors.join('; ')}`);
+  const got = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
+  if (got.ok && stable(got.data.value) === stable(v.value)) { console.log(`= ${key} ${CASE_PROPERTY} unchanged`); return; }
+  if (VERIFY_ONLY) { console.log(`! ${key} ${CASE_PROPERTY} ${got.ok ? 'differs' : 'missing'}`); return; }
+  await must('PUT', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, v.value);
+  created.push(`facts ${key}`);
+  console.log(`+ ${key} ${CASE_PROPERTY} ${got.ok ? 'updated' : 'set'}`);
+};
+
+const printExpected = () => {
+  const short = (id) => id.split('-').slice(0, 2).join('-');
+  const rules = PACK.rules.map((r) => r.ruleId);
+  const fmt = (m) => (m === true ? 'MATCH' : m === 'unknown' ? 'unknown' : '-');
+  console.log('\n--- EXPECTED impact (hand-written in app/packs/au-500.sample-cases.json, before any engine run) ---');
+  console.log(['case  ', 'location', 'visa       ', 'family', 'CASE   ', ...rules.map(short)].join(' | '));
+  for (const c of SAMPLES.cases) {
+    const f = c.facts;
+    console.log([c.requestKey.padEnd(6), f.applicationLocation.padEnd(8), f.currentVisa.padEnd(11), String(f.includesFamily).padEnd(6),
+      fmt(c.expected.matched).padEnd(7), ...rules.map((r) => fmt(c.expected.rules[r]).padEnd(8))].join(' | '));
+  }
+};
+
 // ---------- verification (read-back) ----------
 const verify = async (sdId, accountIds) => {
   const problems = [];
@@ -207,7 +259,11 @@ const verify = async (sdId, accountIds) => {
   const all = { issues: await listProjectIssues() };
   const nonSample = (all.issues || []).filter((i) => !String(i.fields?.summary).startsWith('SAMPLE DATA'));
   if (nonSample.length) problems.push(`${nonSample.length} ADV issue(s) not labelled SAMPLE DATA`);
-  const dupes = CUSTOMERS.filter((c) => (all.issues || []).filter((i) => i.fields?.summary === c.summary).length > 1);
+  for (const c of SAMPLES.cases) {
+    const p = await call('GET', `/rest/api/3/issue/${c.requestKey}/properties/${CASE_PROPERTY}`);
+    if (!p.ok || stable(p.data.value) !== stable(c.facts)) problems.push(`${c.requestKey} ${CASE_PROPERTY} missing or different`);
+  }
+  const dupes = [...CUSTOMERS, ...ADMIN_CASES].filter((c) => (all.issues || []).filter((i) => i.fields?.summary === c.summary).length > 1);
   if (dupes.length) problems.push(`duplicate requests for ${dupes.map((d) => d.ref).join(',')}`);
   return { problems, reqs, total: (all.issues || []).length };
 };
@@ -223,6 +279,16 @@ console.log(`= request type ${rt.id} "${rt.name}"`);
 const accountIds = {};
 for (const c of CUSTOMERS) accountIds[c.ref] = await ensureCustomer(sd.id, c);
 for (const c of CUSTOMERS) await ensureRequest(sd.id, rt.id, c, accountIds[c.ref]);
+if (SHOW_EXPECTED) printExpected();
+const sampleKeys = {};
+for (const c of ADMIN_CASES) sampleKeys[c.ref] = await ensureAdminRequest(sd.id, rt.id, c);
+const keyMismatch = Object.entries(sampleKeys).filter(([ref, key]) => ref !== key);
+if (keyMismatch.length) die(`SAMPLE case keys differ from the expected table: ${keyMismatch.map(([r, k]) => `${r}->${k}`).join(', ')} (update app/packs/au-500.sample-cases.json, do not guess)`);
+const studentKeys = { 'ADV-1': CUSTOMERS[0].summary, 'ADV-2': CUSTOMERS[1].summary };
+for (const c of SAMPLES.cases) {
+  if (studentKeys[c.requestKey] && (await findRequest(studentKeys[c.requestKey]))?.key !== c.requestKey) die(`${c.requestKey} is not the expected student request`);
+  await ensureCaseFacts(c.requestKey, c.facts);
+}
 const spaceId = await ensureSpace();
 const v = await verify(sd.id, accountIds);
 

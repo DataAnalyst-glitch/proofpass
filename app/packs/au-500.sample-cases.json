@@ -1,0 +1,247 @@
+{
+  "label": "SAMPLE DATA",
+  "pack": "AU-500",
+  "note": "Synthetic demo cases. No real people. Expected results are written by hand BEFORE running the engine.",
+  "cases": [
+    {
+      "requestKey": "ADV-1",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "offshore",
+        "currentVisa": "none",
+        "includesFamily": false,
+        "intakeMonth": "2027-02",
+        "coeStatus": "issued",
+        "englishTestStatus": "result-received",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": false,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": false,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Offshore, no family: not matched"
+    },
+    {
+      "requestKey": "ADV-2",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "onshore",
+        "currentVisa": "student-500",
+        "includesFamily": false,
+        "intakeMonth": "2027-02",
+        "coeStatus": "requested",
+        "englishTestStatus": "result-received",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": true,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": true,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": true,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Onshore further Student visa"
+    },
+    {
+      "requestKey": "ADV-3",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "offshore",
+        "currentVisa": "none",
+        "includesFamily": true,
+        "intakeMonth": "2027-07",
+        "coeStatus": "issued",
+        "englishTestStatus": "booked",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": true,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": false,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": true,
+          "AU500-R5-SUBSEQUENT-ENTRANT": true
+        }
+      },
+      "why": "Offshore with family"
+    },
+    {
+      "requestKey": "ADV-4",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "onshore",
+        "currentVisa": "other",
+        "includesFamily": false,
+        "intakeMonth": "2027-02",
+        "coeStatus": "not-started",
+        "englishTestStatus": "booked",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": true,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": true,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": true,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Onshore holding another visa"
+    },
+    {
+      "requestKey": "ADV-5",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "onshore",
+        "currentVisa": "student-500",
+        "includesFamily": true,
+        "intakeMonth": "2027-07",
+        "coeStatus": "requested",
+        "englishTestStatus": "result-received",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": true,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": true,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": true,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": true,
+          "AU500-R5-SUBSEQUENT-ENTRANT": true
+        }
+      },
+      "why": "Onshore further Student visa with family"
+    },
+    {
+      "requestKey": "ADV-6",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "offshore",
+        "currentVisa": "none",
+        "includesFamily": false,
+        "intakeMonth": "2027-07",
+        "coeStatus": "requested",
+        "englishTestStatus": "not-booked",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": false,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": false,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Offshore, no family: not matched"
+    },
+    {
+      "requestKey": "ADV-7",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "unknown",
+        "currentVisa": "none",
+        "includesFamily": false,
+        "intakeMonth": "2027-02",
+        "coeStatus": "not-started",
+        "englishTestStatus": "not-booked",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": "unknown",
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": "unknown",
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Location unknown"
+    },
+    {
+      "requestKey": "ADV-8",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "offshore",
+        "currentVisa": "unknown",
+        "includesFamily": null,
+        "intakeMonth": null,
+        "coeStatus": "unknown",
+        "englishTestStatus": "unknown",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": "unknown",
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": false,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": "unknown",
+          "AU500-R5-SUBSEQUENT-ENTRANT": "unknown"
+        }
+      },
+      "why": "Family plans unknown"
+    },
+    {
+      "requestKey": "ADV-9",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "offshore",
+        "currentVisa": "other",
+        "includesFamily": false,
+        "intakeMonth": "2027-02",
+        "coeStatus": "issued",
+        "englishTestStatus": "not-required",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": false,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": false,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": false,
+          "AU500-R3-CURRENT-VISA-LIST": false,
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Offshore holding another visa: not matched"
+    },
+    {
+      "requestKey": "ADV-10",
+      "facts": {
+        "pack": "AU-500",
+        "applicationLocation": "onshore",
+        "currentVisa": "unknown",
+        "includesFamily": false,
+        "intakeMonth": "2027-07",
+        "coeStatus": "requested",
+        "englishTestStatus": "booked",
+        "label": "SAMPLE DATA"
+      },
+      "expected": {
+        "matched": true,
+        "rules": {
+          "AU500-R1-ONSHORE-LODGEMENT": true,
+          "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE": "unknown",
+          "AU500-R3-CURRENT-VISA-LIST": "unknown",
+          "AU500-R4-INCLUDE-FAMILY": false,
+          "AU500-R5-SUBSEQUENT-ENTRANT": false
+        }
+      },
+      "why": "Onshore, current visa unknown"
+    }
+  ]
+}
