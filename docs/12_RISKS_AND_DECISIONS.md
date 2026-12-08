@@ -91,3 +91,17 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 - **Rovo:** enabled on pvenkat; owner is site admin with Rovo Studio access.
 - **First Rovo actions (Phase 0):** three GET actions — official sources, case snapshot, student-update draft. "Find priority cases" moves to Phase 1 (needs the engine).
 - **Approvals:** qa-verifier + security-reviewer runs approved; `forge deploy --approve MAJOR_VERSION_RULE` approved for the **development** environment only.
+
+## D-013 (Dec 8, 2026) — CANDIDATE, needs owner approval: two sites
+Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
+- **Correction to D-012:** pvenkat.atlassian.net is a **Free** plan site. Rovo access is switched on in admin, but Rovo Chat / Browse agents is not available anywhere in the UI. Atlassian lists Rovo for Standard/Premium/Enterprise only, so OWNER CHECK C was BLOCKED there (stop point d).
+- **pvenkat.atlassian.net = dev/build site:** P360 tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
+- **one-atlas-zugj.atlassian.net = Rovo testing + judge demo site.** This is a Forge demo site provisioned 2026-12-08 with `forge site provision`. **Expires 2027-03-07.** Docs say it is "a fully featured Atlassian cloud site with realistic seeded data and enterprise editions of Jira, Confluence, Jira Service Management, and Rovo"; it is active for 90 days; there is one per developer; and "the CLI doesn't extend or deactivate sites" (`forge site deactivate` exists in CLI 16.1.0). Source: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ and https://developer.atlassian.com/platform/forge/cli-reference/site-provision/ (accessed 2026-12-08). No cost or billing step was shown; the docs neither state a price nor say it is free. Not documented: inviting extra users/customers, or extension beyond 90 days.
+- App installed there (development env, installation e51131a2-992d-40c4-a93a-6c8ff13a3be5, Jira + Confluence).
+- **Risk:** the 2027-03-07 expiry must be after Codegeist judging. Verify the judging window, and re-provision plus re-seed if needed (all scripted, below).
+- **Later migration (not done; all scriptable via REST with Node fetch):**
+  1. JSM project (key ADV) + request type(s) + portal.
+  2. Two SAMPLE customers (lakshmi-equivalent and Test Student Two), plus SAMPLE requests ADV-1/ADV-2 raised for them (needs the experimental customer API header).
+  3. Confluence space PPDOS.
+  4. Run "Check official sources" on Today's Desk (Jira KVS records) and "Write Confluence dossier".
+  5. Optional: queue setup. P360 stays on pvenkat.
