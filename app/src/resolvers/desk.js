@@ -10,6 +10,9 @@ import { kvs } from '@forge/kvs';
 import { buildRecentRequestsJql, toDeskRows, DESK_LIMIT } from '../domain/desk.js';
 import { SOURCES, ALLOWED_HOST, extractMainText, buildSourceRecord, isBlockedResponse } from '../domain/sources.js';
 import { DOSSIER_SPACE_KEY, DOSSIER_TITLE, buildDossierBody, planDossierWrite } from '../domain/dossier.js';
+import { buildCasesJql } from '../domain/desk.js';
+import { runImpactCheck, saveCaseFacts, CASE_PROPERTY, MAX_CASES } from './impact-core.js';
+import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
 const FETCH_TIMEOUT_MS = 10000;
 const sourceKey = (sourceId) => `source:${sourceId}`;
@@ -161,6 +164,77 @@ resolver.define('writeDossier', async () => {
     };
   } catch (error) {
     console.error('writeDossier failed:', errorMessage(error));
+    return { error: errorMessage(error) };
+  }
+});
+
+// ---------- PHASE 1 PREVIEW: impact check + case facts (P360-23/24/25) ----------
+// Case facts: Jira issue property `proofpass.case` only (asUser). Forge KVS: public pack data only.
+const IMPACT_FETCH_TIMEOUT_MS = 15000;
+
+const fetchPage = async (url) => {
+  // The timeout covers the headers AND the body read (security review MEDIUM 1).
+  // Oversized bodies are refused in impact-core.checkSource (MAX_HTML_CHARS).
+  return withTimeout(
+    (async () => {
+      const response = await api.fetch(url, { headers: { Accept: 'text/html', 'User-Agent': 'ProofPass-Forge-app/0.1 (official source check)' } });
+      const html = await response.text();
+      return { ok: response.ok, status: response.status, html, blocked: isBlockedResponse(response.status, html) };
+    })(),
+    IMPACT_FETCH_TIMEOUT_MS,
+  );
+};
+
+const searchCases = async (projectKey) => {
+  const jql = buildCasesJql(projectKey);
+  const response = await api
+    .asUser()
+    .requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${MAX_CASES}&fields=status&properties=${CASE_PROPERTY}`, {
+      headers: { Accept: 'application/json' },
+    });
+  if (!response.ok) throw new Error(`Jira search failed (HTTP ${response.status})`);
+  return response.json();
+};
+
+resolver.define('runImpactCheck', async ({ context }) => {
+  try {
+    return await runImpactCheck({
+      pack: getPack(DEFAULT_PACK_ID),
+      projectKey: context?.extension?.project?.key,
+      fetchPage,
+      allowedHost: ALLOWED_HOST,
+      kvs,
+      searchCases,
+      now: () => new Date().toISOString(),
+      log: (line) => console.log(line),
+    });
+  } catch (error) {
+    console.error('runImpactCheck failed:', errorMessage(error));
+    return { error: errorMessage(error) };
+  }
+});
+
+// Explicit counsellor action only (called from the desk UI). Never called automatically.
+resolver.define('saveCaseFacts', async ({ payload, context }) => {
+  try {
+    const result = await saveCaseFacts({
+      pack: getPack(DEFAULT_PACK_ID),
+      projectKey: context?.extension?.project?.key,
+      requestKey: payload?.requestKey,
+      facts: payload?.facts,
+      putProperty: async (key, value) => {
+        const res = await api.asUser().requestJira(route`/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, {
+          method: 'PUT',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(value),
+        });
+        return { ok: res.ok, status: res.status };
+      },
+    });
+    console.log('saveCaseFacts', result.saved ? 'saved' : 'refused');
+    return result;
+  } catch (error) {
+    console.error('saveCaseFacts failed:', errorMessage(error));
     return { error: errorMessage(error) };
   }
 });

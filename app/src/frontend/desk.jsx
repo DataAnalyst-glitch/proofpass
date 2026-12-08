@@ -30,6 +30,45 @@ const sourceHead = {
   ],
 };
 
+const impactHead = {
+  cells: [
+    { key: 'key', content: 'Request' },
+    { key: 'matched', content: 'Matched' },
+    { key: 'why', content: 'Why (conditions)' },
+    { key: 'missing', content: 'Missing facts' },
+    { key: 'rule', content: 'Rule + evidence' },
+  ],
+};
+
+const matchedLozenge = (m) => {
+  if (m === true) return <Lozenge appearance="moved">Needs counsellor review</Lozenge>;
+  if (m === 'unknown') return <Lozenge appearance="inprogress">Cannot tell yet</Lozenge>;
+  return <Lozenge appearance="default">Not matched</Lozenge>;
+};
+
+const ruleCell = (r) => {
+  if (!r.ruleId) return <Text>-</Text>;
+  return (
+    <Stack space="space.050">
+      <Text>
+        {r.ruleId}: {r.ruleTitle}
+      </Text>
+      {r.needsCounsellorConfirmation && <Lozenge appearance="removed">Needs counsellor confirmation</Lozenge>}
+      {r.evidence && (
+        <Text>
+          <Link href={r.evidence.liveUrl} openNewTab>
+            {r.evidence.liveLabel} (from {r.evidence.effectiveFrom ?? 'date not stated'})
+          </Link>
+          {' · '}
+          <Link href={r.evidence.archivedUrl} openNewTab>
+            {r.evidence.archivedLabel} (archived {String(r.evidence.archivedAt ?? 'date not recorded').slice(0, 10)})
+          </Link>
+        </Text>
+      )}
+    </Stack>
+  );
+};
+
 const stableLabel = (r) => {
   if (r.unchangedSincePrevious === undefined) return '-';
   if (!r.previousSha256) return 'first check';
@@ -42,6 +81,8 @@ const App = () => {
   const [checking, setChecking] = useState(false);
   const [dossier, setDossier] = useState(null);
   const [writing, setWriting] = useState(false);
+  const [impact, setImpact] = useState(null);
+  const [impactRunning, setImpactRunning] = useState(false);
 
   useEffect(() => {
     invoke('getRecentRequests').then(setResult);
@@ -53,6 +94,23 @@ const App = () => {
     setSources(await invoke('checkSources'));
     setChecking(false);
   };
+
+  const runImpact = async () => {
+    setImpactRunning(true);
+    setImpact(await invoke('runImpactCheck'));
+    setImpactRunning(false);
+  };
+
+  const impactRows = (impact?.rows ?? []).map((r, i) => ({
+    key: `${r.requestKey}-${r.ruleId ?? 'none'}-${i}`,
+    cells: [
+      { key: 'key', content: r.requestKey },
+      { key: 'matched', content: matchedLozenge(r.matched) },
+      { key: 'why', content: r.why },
+      { key: 'missing', content: r.missingFacts.length ? r.missingFacts.join(', ') : '-' },
+      { key: 'rule', content: ruleCell(r) },
+    ],
+  }));
 
   const writeDossier = async () => {
     setWriting(true);
@@ -97,6 +155,48 @@ const App = () => {
         rows={rows}
         isLoading={result === null}
         emptyView={<Text>No requests found in this project.</Text>}
+      />
+
+      <Lozenge appearance="new">PHASE 1 PREVIEW</Lozenge>
+      <Heading size="small">Rule-change impact check (debug view)</Heading>
+      <Text>
+        Compares the ARCHIVED SNAPSHOT (15 Sep 2026) with the live official page, then matches each case's recorded facts.
+        Cases are SAMPLE DATA. A match means "affected by a rule change — needs counsellor review", never an outcome.
+      </Text>
+      <Button appearance="primary" onClick={runImpact} isDisabled={impactRunning}>
+        Run impact check
+      </Button>
+      {impact?.error && (
+        <SectionMessage appearance="error">
+          <Text>{impact.error}</Text>
+        </SectionMessage>
+      )}
+      {impact && !impact.error && (
+        <SectionMessage appearance={impact.unconfirmed.length ? 'warning' : 'information'}>
+          <Text>
+            Pack {impact.packId} v{impact.packVersion}, checked {impact.checkedAt}. Rule changes confirmed on the live page:{' '}
+            {impact.changes.length}; unconfirmed: {impact.unconfirmed.length}. Cases: {impact.counts.cases}, needing review:{' '}
+            {impact.counts.matched}, cannot tell yet: {impact.counts.unknown}.
+          </Text>
+          <Text>
+            Live source checks:{' '}
+            {impact.sources
+              .map((s) => `${s.sourceId} ${s.ok ? `OK (HTTP ${s.httpStatus}, ${s.sha256})` : `FAILED (${s.httpStatus ?? 'no HTTP status'}: ${s.error})`}`)
+              .join('; ')}
+          </Text>
+          {impact.unconfirmed.length > 0 && (
+            <Text>
+              Unconfirmed (not shown as changes): {impact.unconfirmed.map((u) => `${u.ruleId} (${u.evidenceState})`).join(', ')}
+            </Text>
+          )}
+        </SectionMessage>
+      )}
+      <DynamicTable
+        label="Rule-change impact per case (PHASE 1 PREVIEW)"
+        head={impactHead}
+        rows={impactRows}
+        isLoading={impactRunning}
+        emptyView={<Text>Press Run impact check.</Text>}
       />
 
       <Heading size="small">Official sources — AU Student visa (500)</Heading>

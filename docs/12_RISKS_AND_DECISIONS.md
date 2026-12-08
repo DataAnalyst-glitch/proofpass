@@ -114,3 +114,31 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
   - ADV-1 (Test Student One – SAMPLE DATA) and ADV-2 (Test Student Two – SAMPLE DATA).
   - Confluence space PPDOS, id 2883587.
 - **Finding:** on this site the JSM customer-list API does not show the two API-added customers, so membership is proven by the request reporter. Portal access is confirmed live in OWNER CHECK D. JQL search also lags behind new issues, so the seed script reads issue keys directly.
+
+## D-014 (Dec 8, 2026) — Case facts live in a Jira issue property, never in Forge storage
+- **Owner:** Venkat Pathuri (set by the Phase 1 brief; recorded by Claude Code, P360-21)
+- **Decision:** Case facts are stored only as the Jira issue entity property `proofpass.case` on the JSM request: `{pack, applicationLocation, currentVisa, includesFamily, intakeMonth, coeStatus, englishTestStatus, label}`. Enums, booleans and YYYY-MM only; unknown keys and personal-data-like keys (name, email, DOB, passport, phone, money, …) are rejected by `app/src/engine/case.js`. Writes go only through the desk resolver `saveCaseFacts` (asUser, explicit counsellor action) or the SAMPLE seed script. Impact results (request key × rule) are computed on demand, returned to the caller and **never persisted or logged** (logs carry counts only). Forge KVS holds only public pack data: `rulever:*` and `change:*` records.
+- **Reversibility:** high (property can be deleted; KVS has no case data).
+
+## D-015 (Dec 8, 2026) — Minimal scope for issue-property writes: `write:issue.property:jira`
+- **Context:** Atlassian spec (via Forge MCP `get-api-required-scopes`, 2026-12-08): PUT `/rest/api/3/issue/{key}/properties/{propertyKey}` requires classic `write:jira-work`, granular alternative `write:issue.property:jira` (state **Beta**). GET of the property and JQL search with `properties=` are covered by the existing `read:jira-work`.
+- **Decision:** add only the granular `write:issue.property:jira` (it cannot create/edit/transition issues, unlike `write:jira-work`). Deployed as v4.0.0 (major upgrade, `--approve MAJOR_VERSION_RULE`, development only per D-012) and upgraded on both sites.
+- **Risk:** Beta scope may change. Phase 3 (idempotent Jira follow-up task) will need `write:jira-work`; that is a new scope decision for the owner at that point.
+
+## D-016 (Dec 8, 2026) — Evidence text parser p1-text-v2
+- **Context:** Home Affairs pages render most content from JSON inside HTML attributes; the Phase 0 parser (p0-text-v1) keeps ~2 KB of fragments of S1 and drops the "Apply from", "Include family" and "Stay longer" text.
+- **Decision:** new generic parser `app/src/engine/text.js` (`extractSearchableText`: drop scripts/styles → `<main>` → decode entities → decode JS escapes → strip tags → normalise). Used for pack evidence capture, quote checks and the live impact check. Phase 0 `checkSources` and its hashes (8f5c1e0d67fc / 7c4fe0af630f) are unchanged; v2 fingerprints are S1 9d6a8438cd9e, S2 74a8a5f131c9, archived S1 e85cccdc599a (stable across repeated fetches 2026-12-08).
+
+## D-017 (Dec 8, 2026) — Archived versions are build-verified; no archive.org egress
+- **Decision:** ARCHIVED SNAPSHOT evidence (web.archive.org, archived 2026-09-15T08:35:37Z) is fetched only by local dev tooling and machine-verified by `tools/build-pack.mjs` (fails the build if any quote is missing, any hash differs, or `archivedAt` ≠ the Wayback URL timestamp). The app does not fetch archive.org (egress unchanged: immi.homeaffairs.gov.au only); at runtime archived versions report `quote_present` with basis `archived-snapshot`, live versions are re-checked against the live page.
+
+## D-018 (Dec 8, 2026) — AU-500 pack v1.0.0 authoring choices (needs product-owner review)
+1. **R2 (further Student visa onshore):** the archived page has no separate pre-change wording for further applications, so R2's archived version reuses R1's archived "Apply from" quote ("You can be in or outside Australia when you apply…"), disclosed in `archivedNote`. The pack-author's first draft used "To continue studying in Australia, you must apply for a new Student visa", which is still on the live page and therefore not evidence of a change.
+2. **R3 (visa list) and R5 (subsequent entrants) are `needs_counsellor_confirmation`:** R3 because the case model records `currentVisa: "other"` without subclass (and the live list sits under a heading "Eligible visas" while the text says listed visas cannot apply in Australia); R5 because the live page still contains other subsequent-entrant wording plus transitional wording.
+3. **R5 is broad:** `includesFamily` merges "include now" and "join later", so R4 and R5 fire together. Splitting the fact is an owner decision (scope change to the case model).
+4. Exemption categories are not modelled (no facts for them); counsellors are sent to the official Eligibility sections.
+
+## Phase 1 added risk (Dec 8, 2026)
+| Risk | Severity | Mitigation / trigger |
+|---|---|---|
+| immi.homeaffairs.gov.au returns HTTP 403 to Forge egress after repeated checks (observed 02:02Z and 02:04Z, while local fetch was 200) | High (demo reliability) | Fails closed (check_failed, no change claimed). Part 2: cooldown (P360-17), show last confirmed ChangeEvents with `lastConfirmedAt` when the live check fails (P360-20), and keep demo clicks to one run. Owner decision pending (Phase 1 Part 1 report §12) |

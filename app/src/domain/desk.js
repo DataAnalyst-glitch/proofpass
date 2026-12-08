@@ -19,3 +19,11 @@ export const toDeskRows = (searchResponse) => {
     status: String(issue?.fields?.status?.name ?? 'Unknown'),
   }));
 };
+
+// Phase 1: all cases in the project (bounded by the caller's maxResults), oldest first.
+export const buildCasesJql = (projectKey) => {
+  if (typeof projectKey !== 'string' || !PROJECT_KEY.test(projectKey)) {
+    throw new Error('Invalid project key');
+  }
+  return `project = "${projectKey}" ORDER BY created ASC`;
+};

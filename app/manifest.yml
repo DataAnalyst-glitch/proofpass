@@ -89,6 +89,7 @@ resources:
 permissions:
   scopes:
     - read:jira-work
+    - write:issue.property:jira
     - read:servicedesk-request
     - storage:app
     - read:space:confluence
