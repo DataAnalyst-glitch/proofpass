@@ -20,12 +20,19 @@ const refuse = (requestKey) => ({
   reason: REFUSAL_REASON,
 });
 
-export const isStale = (record, now = new Date()) => {
-  if (!record || record.httpStatus !== 200) return true;
-  const t = Date.parse(record.fetchedAt);
-  if (Number.isNaN(t)) return true;
-  return now.getTime() - t > STALE_AFTER_DAYS * DAY_MS;
+// Why a source is stale (R7). The agent must state this reason exactly; it must not infer one.
+// 'never_checked' | 'http_error' | 'older_than_7_days' | null (fresh)
+export const staleReason = (record, now = new Date()) => {
+  if (!record || typeof record.fetchedAt !== 'string' || Number.isNaN(Date.parse(record.fetchedAt))) return 'never_checked';
+  if (record.httpStatus !== 200) return 'http_error';
+  if (now.getTime() - Date.parse(record.fetchedAt) > STALE_AFTER_DAYS * DAY_MS) return 'older_than_7_days';
+  return null;
 };
+
+export const isStale = (record, now = new Date()) => staleReason(record, now) !== null;
+
+const lastCheckedAt = (record) =>
+  record && typeof record.fetchedAt === 'string' && !Number.isNaN(Date.parse(record.fetchedAt)) ? record.fetchedAt : null;
 
 const byId = (records) => new Map((Array.isArray(records) ? records : []).map((r) => [r?.sourceId, r]));
 
@@ -51,7 +58,9 @@ export const officialSourcesOutput = (records, now = new Date()) => {
         httpStatus: Number.isInteger(r?.httpStatus) ? r.httpStatus : null,
         fetchedAt: r?.fetchedAt ?? null,
         hashShort: r?.sha256 ? String(r.sha256).slice(0, 12) : null,
+        lastCheckedAt: lastCheckedAt(r),
         stale: isStale(r, now),
+        staleReason: staleReason(r, now),
         label: SOURCE_LABEL,
       };
     }),

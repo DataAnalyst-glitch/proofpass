@@ -5,6 +5,7 @@ import {
   DRAFT_LABEL,
   TOPICS,
   isStale,
+  staleReason,
   officialSourcesOutput,
   caseSnapshot,
   draftStudentUpdate,
@@ -44,13 +45,43 @@ test('R7: stale after 7 days or when status is not 200', () => {
   assert.equal(isStale({ ...fresh, fetchedAt: 'not a date' }, NOW), true);
 });
 
+test('staleReason: never_checked | older_than_7_days | http_error | null when fresh', () => {
+  assert.equal(staleReason(fresh, NOW), null);
+  assert.equal(staleReason(null, NOW), 'never_checked');
+  assert.equal(staleReason(undefined, NOW), 'never_checked');
+  assert.equal(staleReason({ ...fresh, fetchedAt: null }, NOW), 'never_checked');
+  assert.equal(staleReason({ ...fresh, fetchedAt: 'not a date' }, NOW), 'never_checked');
+  assert.equal(staleReason(old, NOW), 'older_than_7_days');
+  assert.equal(staleReason({ ...fresh, httpStatus: 503 }, NOW), 'http_error');
+  assert.equal(staleReason({ ...old, httpStatus: 0 }, NOW), 'http_error');
+  // never contradicts isStale
+  for (const r of [fresh, old, null, { ...fresh, httpStatus: 404 }]) assert.equal(isStale(r, NOW), staleReason(r, NOW) !== null);
+});
+
+test('sources output: never-checked source never claims a 7-day threshold breach', () => {
+  const out = officialSourcesOutput([], NOW);
+  for (const s of out.sources) {
+    assert.equal(s.staleReason, 'never_checked');
+    assert.equal(s.lastCheckedAt, null);
+  }
+});
+
+test('sources output: failed check reports http_error with its last check time', () => {
+  const out = officialSourcesOutput([{ ...fresh, httpStatus: 403 }], NOW);
+  assert.equal(out.sources[0].staleReason, 'http_error');
+  assert.equal(out.sources[0].lastCheckedAt, fresh.fetchedAt);
+});
+
 // ---------- get-official-sources ----------
 test('sources output: exact fields, short hash, stale flag, label; R2 citation fields present', () => {
   const out = officialSourcesOutput([fresh, old], NOW);
   assert.equal(out.pack, 'AU-500');
   assert.equal(out.sources.length, 2);
   const s1 = out.sources[0];
-  assert.deepEqual(Object.keys(s1).sort(), ['fetchedAt', 'hashShort', 'httpStatus', 'label', 'sourceId', 'stale', 'title', 'url'].sort());
+  assert.deepEqual(Object.keys(s1).sort(), ['fetchedAt', 'hashShort', 'httpStatus', 'label', 'lastCheckedAt', 'sourceId', 'stale', 'staleReason', 'title', 'url'].sort());
+  assert.equal(s1.staleReason, null);
+  assert.equal(s1.lastCheckedAt, fresh.fetchedAt);
+  assert.equal(out.sources[1].staleReason, 'older_than_7_days');
   assert.equal(s1.hashShort, '8f5c1e0d67fc');
   assert.equal(s1.stale, false);
   assert.equal(s1.label, 'OFFICIAL SOURCE – live check');
@@ -64,6 +95,8 @@ test('sources output: never-checked source is reported as stale with null status
   assert.equal(s2.fetchedAt, null);
   assert.equal(s2.hashShort, null);
   assert.equal(s2.stale, true);
+  assert.equal(s2.staleReason, 'never_checked');
+  assert.equal(s2.lastCheckedAt, null);
 });
 
 test('R5: sources output carries no raw page text even if a record has extra fields', () => {
@@ -165,4 +198,13 @@ test('PII guard flags forbidden keys and values', () => {
   assert.ok(findPii({ note: 'contact a@b.co' }).length > 0);
   assert.ok(findPii({ note: 'qm:1933548c-7cc4-4c3a-aa59-6910d08a6e9f:585b19d0' }).length > 0);
   assert.ok(findPii({ note: '712020:d1685a5a-2064-44ef-940e-2108ba746411' }).length > 0);
+});
+
+// ---------- agent prompt hygiene (user-facing wording) ----------
+test('prompt tells the agent not to expose rule codes or field names, and to state staleReason as returned', async () => {
+  const { readFileSync } = await import('node:fs');
+  const prompt = readFileSync(new URL('../../../agent/copilot-prompt.txt', import.meta.url), 'utf8');
+  assert.match(prompt, /never mention internal rule codes/i);
+  assert.match(prompt, /staleReason/);
+  for (const reason of ['never_checked', 'older_than_7_days', 'http_error']) assert.ok(prompt.includes(reason), reason);
 });
