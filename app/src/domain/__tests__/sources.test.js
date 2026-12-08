@@ -86,3 +86,10 @@ test('blocked responses are detected (403, 429, 503, challenge pages)', () => {
   assert.equal(isBlockedResponse(200, 'Please complete the CAPTCHA'), true);
   assert.equal(isBlockedResponse(200, '<main>Student visa (subclass 500)</main>'), false);
 });
+
+test('security review LOW-8: a long normal official page that mentions "access denied" is not treated as blocked', () => {
+  const page = `<main>${'Student visa information. '.repeat(400)} If your visa is cancelled, access denied to ImmiAccount ...</main>`;
+  assert.equal(isBlockedResponse(200, page), false);
+  assert.equal(isBlockedResponse(200, `<title>Just a moment...</title>${'x'.repeat(6000)}`), true);
+  assert.equal(isBlockedResponse(200, '<html>Access Denied</html>'), true);
+});

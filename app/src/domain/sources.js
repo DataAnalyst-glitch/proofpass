@@ -75,6 +75,12 @@ export const buildSourceRecord = ({ source, httpStatus, text, headers, fetchedAt
   error: error ? String(error).slice(0, 200) : null,
 });
 
-export const isBlockedResponse = (status, body) =>
-  [401, 403, 429, 503].includes(status) ||
-  /captcha|cf-challenge|just a moment\.\.\.|access denied|request unsuccessful\. incapsula/i.test(String(body || '').slice(0, 20000));
+// Body patterns only for non-200 responses or short interstitial pages, so official text that happens to say
+// "access denied" on a normal page is not mistaken for a block (security review LOW-8).
+export const BLOCK_PAGE_MAX_CHARS = 5000;
+export const isBlockedResponse = (status, body) => {
+  if ([401, 403, 429, 503].includes(status)) return true;
+  const text = String(body || '');
+  if (status === 200 && text.length > BLOCK_PAGE_MAX_CHARS) return /cf-challenge|<title>\s*just a moment\.\.\./i.test(text.slice(0, 20000));
+  return /captcha|cf-challenge|just a moment\.\.\.|access denied|request unsuccessful\. incapsula/i.test(text.slice(0, 20000));
+};

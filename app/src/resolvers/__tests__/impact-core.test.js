@@ -117,3 +117,20 @@ test('checkSource: allowlist, non-200, blocked, oversized, empty, network error'
   assert.equal(ok.ok, true);
   assert.match(ok.sha256, /^[0-9a-f]{64}$/);
 });
+
+test('security review MEDIUM: correcting facts on an INVALID stored record keeps the label and every valid checklist entry', async () => {
+  const good = samples.cases[4].facts; // ADV-5: SAMPLE DATA + verified items
+  const { applicationLocation, ...missingOne } = good; // stored record invalid (a fact missing)
+  const broken = { ...missingOne, checklist: { ...good.checklist, 'not-an-item': { status: 'collected', updatedAt: '2026-01-01T00:00:00.000Z', verifiedAt: null } } };
+  const s = store({ 'ADV-5': broken });
+  const r = await saveCaseFacts({ pack, projectKey: 'ADV', requestKey: 'ADV-5', facts: facts('ADV-5'), ...s });
+  assert.equal(r.saved, true);
+  const [, value] = s.puts[0];
+  assert.equal(value.label, 'SAMPLE DATA');
+  assert.deepEqual(value.checklist, good.checklist);
+  // an invalid label is dropped, never written back
+  const s2 = store({ 'ADV-5': { ...broken, label: 'REAL STUDENT' } });
+  const r2 = await saveCaseFacts({ pack, projectKey: 'ADV', requestKey: 'ADV-5', facts: facts('ADV-5'), ...s2 });
+  assert.equal(r2.saved, true);
+  assert.equal('label' in s2.puts[0][1], false);
+});

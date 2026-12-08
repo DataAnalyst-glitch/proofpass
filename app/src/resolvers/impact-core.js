@@ -5,7 +5,7 @@
 // - Case facts and checklist statuses live ONLY in the Jira issue property `proofpass.case`.
 // - Impact results (request key x rule) are computed on demand and returned to the caller;
 //   they are never persisted and never logged. Logs carry counts and ids only.
-import { validateCase, migrateLegacyFacts, applyChecklistUpdate, extractSearchableText, sha256Hex, MAX_HTML_CHARS } from '../engine/index.js';
+import { validateCase, validateChecklistRecord, migrateLegacyFacts, applyChecklistUpdate, extractSearchableText, sha256Hex, MAX_HTML_CHARS } from '../engine/index.js';
 
 export const CASE_PROPERTY = 'proofpass.case';
 export const MAX_CASES = 50;
@@ -51,6 +51,21 @@ export const readStoredCase = (pack, stored) => {
   return v.ok ? v.value : null;
 };
 
+// Stored record is present but invalid (e.g. facts need correcting): keep the valid label and every valid
+// checklist entry so that correcting the facts never erases the SAMPLE label or verification history.
+export const salvageEnvelope = (pack, raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  const labelOk = (label) => !validateCase({ pack: pack.packId, label }, validateOpts(pack)).errors.some((e) => e.startsWith('label:'));
+  if ('label' in raw && labelOk(raw.label)) out.label = raw.label;
+  const items = pack.checklist ?? [];
+  if (raw.checklist && typeof raw.checklist === 'object' && !Array.isArray(raw.checklist)) {
+    const kept = Object.fromEntries(Object.entries(raw.checklist).filter(([id, e]) => validateChecklistRecord({ [id]: e }, items).length === 0));
+    if (Object.keys(kept).length) out.checklist = kept;
+  }
+  return out;
+};
+
 // Explicit counsellor action only. Client sends facts only; label + checklist are kept from the stored value.
 // deps: { pack, projectKey, requestKey, facts, getProperty(key) -> {ok, status, value}, putProperty(key, value) -> {ok, status} }
 export const saveCaseFacts = async ({ pack, projectKey, requestKey, facts, getProperty, putProperty }) => {
@@ -60,7 +75,7 @@ export const saveCaseFacts = async ({ pack, projectKey, requestKey, facts, getPr
   if (['label', 'checklist'].some((k) => Object.hasOwn(facts, k))) return { error: 'Invalid case facts', errors: ['label and checklist cannot be set here'] };
   const got = await getProperty(requestKey);
   if (!got.ok && got.status !== 404) return { error: `Jira refused the read (HTTP ${got.status})` };
-  const stored = got.ok ? readStoredCase(pack, got.value) : null;
+  const stored = got.ok ? readStoredCase(pack, got.value) ?? salvageEnvelope(pack, got.value) : null;
   const record = { ...facts, pack: pack.packId };
   if (stored && 'label' in stored) record.label = stored.label;
   if (stored?.checklist) record.checklist = stored.checklist;

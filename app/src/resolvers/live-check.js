@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 // Official-source live check with D-019 resilience. No Forge imports (fetch, KVS, clock injected).
 // - Per-source cooldown (6 h from the last attempt, success or failure). Checked before any fetch.
 // - One attempt per source per run. Never retried in a loop. Never bypasses a block.
@@ -59,6 +60,8 @@ export const nextSourceState = ({ prev, check, pack, source }) => {
 };
 
 // deps: { pack, fetchPage, allowedHost, kvs, now, log, trigger: 'manual'|'scheduled', cooldownMs? }
+export const claimKey = (packId, sourceId) => `srcclaim:${packId}:${sourceId}`;
+
 export const runLiveCheck = async ({ pack, fetchPage, allowedHost, kvs, now, log = () => {}, trigger = 'manual', cooldownMs = COOLDOWN_MS }) => {
   const results = [];
   const okChecks = {};
@@ -69,6 +72,16 @@ export const runLiveCheck = async ({ pack, fetchPage, allowedHost, kvs, now, log
     const cd = cooldownState(prev, now(), cooldownMs);
     if (cd.inCooldown) {
       results.push({ sourceId: source.sourceId, skipped: 'cooldown', nextAllowedAt: cd.nextAllowedAt });
+      continue;
+    }
+    // Claim the attempt BEFORE fetching so simultaneous runs (two "Check now" presses, or a press during the
+    // daily trigger) fetch each source at most once per cooldown. Last writer of the claim wins; others skip.
+    const ckey = claimKey(pack.packId, source.sourceId);
+    const held = cooldownState({ lastAttemptAt: (await kvs.get(ckey))?.at }, now(), cooldownMs);
+    const claimId = randomUUID();
+    if (!held.inCooldown) await kvs.set(ckey, { claimId, at: now() });
+    if (held.inCooldown || (await kvs.get(ckey))?.claimId !== claimId) {
+      results.push({ sourceId: source.sourceId, skipped: 'cooldown', nextAllowedAt: held.nextAllowedAt ?? cooldownState({ lastAttemptAt: now() }, now(), cooldownMs).nextAllowedAt });
       continue;
     }
     const check = await checkSource(source, { fetchPage, allowedHost, now });

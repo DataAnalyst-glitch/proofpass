@@ -164,3 +164,18 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 5. **"Needs counsellor confirmation" chip** only when a **matched** rule carries it; an unknown result already shows "Cannot tell yet" (detail view still shows the flag).
 6. **Dossier (P360-15):** a content signature (pack version, source fingerprint + status, change evidence states) is written into the page; a new version is created only when it changes.
 7. **Phase 0 `checkSources`/`getSources`/`getRecentRequests`/`runImpactCheck` resolvers removed** with the PHASE 0/1 views; old `source:*` KVS records are left in place, unused.
+
+## D-023 — Phase 1 Part 2 security review outcomes (2026-12-08, v4.8.0)
+security-reviewer verdict: **PASS** (0 CRITICAL, 0 HIGH, 1 MEDIUM, 9 LOW). qa-verifier: **READY** (6/6).
+- **MEDIUM fixed:** saveCaseFacts on an *invalid* stored record now keeps the valid label and every valid checklist entry (`salvageEnvelope`), so correcting facts never erases the SAMPLE label or verification history. Regression test; it fails without the fix.
+- **LOW-3 fixed:** live check writes a claim (`srcclaim:<pack>:<source>`, public data only) before fetching; simultaneous runs fetch each source once.
+- **LOW-8 fixed:** block-page body patterns only apply to non-200 or short (≤5,000 chars) bodies; on long 200 pages only challenge markers count.
+- **Accepted / documented (owner may revisit):**
+  - LOW-1 lost update between concurrent writes of `proofpass.case`: Jira entity properties have no compare-and-set. Each write merges the stored value just before it is written, so the window is milliseconds. Revisit in Phase 2.
+  - LOW-2 rate limits are shared per install. This is by design: there are no account ids in KVS (D-009).
+  - LOW-4 the body is read before the size cap. Only the allowlisted host is fetched, and the 15 s timeout bounds it.
+  - LOW-5 the metric label "Cases at risk" is **kept as the brief specified**. It means "at risk of being affected by a rule change", not a visa outcome. **Owner decision requested:** rename it to "Cases needing review"?
+  - LOW-6 the 50-case cap (oldest first). This is fine for the 10 SAMPLE cases. Pagination is a Phase 2 follow-up.
+  - LOW-7 the contact email in the User-Agent is the project contact that D-019 requires. Use a role alias before a public release.
+  - LOW-9 the Rovo impact actions have no rate limit. They are read-only and agent-gated.
+  - Info: get-case-snapshot and draft-student-update are gated by issue visibility, not by agent status. This is the Phase 0 design; unlicensed portal customers cannot use Rovo.

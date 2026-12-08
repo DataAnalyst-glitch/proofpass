@@ -28,7 +28,7 @@ test('success: confirms 5 changes, writes source states, item quote states, publ
   assert.deepEqual(Object.values(s1.itemStates), Array(6).fill('quote_present'));
   const dump = JSON.stringify([...kvs.m.entries()]);
   assert.doesNotMatch(dump, /ADV-\d|onshore"|SAMPLE DATA|includesFamily|accountId/);
-  assert.ok([...kvs.m.keys()].every((k) => /^(srcstate|rulever|change):/.test(k)));
+  assert.ok([...kvs.m.keys()].every((k) => /^(srcstate|srcclaim|rulever|change):/.test(k)));
 });
 
 test('403 / challenge: ONE attempt per source, no retry, last confirmed result kept and engine state unchanged', async () => {
@@ -138,7 +138,7 @@ test('regression (live 2026-12-08): first failed attempt after migration keeps t
   const kvs = memKvs();
   const now = clock();
   await run({ kvs, now, fetchPage: okFetch() });
-  for (const k of [...kvs.m.keys()].filter((x) => x.startsWith('srcstate:'))) kvs.m.delete(k); // Part 1 state: changes only
+  for (const k of [...kvs.m.keys()].filter((x) => /^src(state|claim):/.test(x))) kvs.m.delete(k); // Part 1 state: changes only
   now.advance(1 * HOURS);
   await run({ kvs, now, fetchPage: blockedFetch() });
   const s1 = (await loadEngineState({ pack, kvs })).sourceStates['AU500-S1'];
@@ -148,4 +148,14 @@ test('regression (live 2026-12-08): first failed attempt after migration keeps t
   // a state already written without it (as on the demo site) is repaired on read
   kvs.m.set(sourceStateKey('AU-500', 'AU500-S1'), { ...s1, lastConfirmedAt: null, derivedFromChanges: undefined });
   assert.equal((await loadEngineState({ pack, kvs })).sourceStates['AU500-S1'].lastConfirmedAt, '2026-12-08T03:00:00.000Z');
+});
+
+test('security review LOW-3: two simultaneous runs fetch each source once (claim before fetch)', async () => {
+  const kvs = memKvs();
+  const now = clock();
+  const slow = fetchCounter(async (url) => { await new Promise((r) => setTimeout(r, 20)); return { ok: true, status: 200, html: PAGES[url], blocked: false }; });
+  const [a, b] = await Promise.all([run({ kvs, now, fetchPage: slow }), run({ kvs, now, fetchPage: slow })]);
+  assert.equal(slow.calls.length, 2);
+  const skipped = [...a.results, ...b.results].filter((x) => x.skipped);
+  assert.equal(skipped.length, 2);
 });
