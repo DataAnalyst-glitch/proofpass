@@ -37,3 +37,12 @@ v3 replaces the v2 student-only web app (Next.js/Fastify/PostgreSQL) with a Forg
 
 ## Build philosophy
 One complete, credible golden flow beats breadth. A feature is complete only when it works in a real Atlassian Cloud site, has passing tests and evidence, and its Jira issue has moved through the agreed workflow.
+
+
+## How the engine works (short)
+*Code decides, AI explains.*
+1. **Pack = data.** `app/packs/au-500.json` holds official sources, verbatim quotes (archived and live), rule conditions, the case-fact schema and the evidence checklist. `tools/build-pack.mjs` fails the build if any quote is not found word-for-word in the stored official snapshot (21/21 verified).
+2. **Live check (D-019).** Once a day (and on an agent's "Check now", at most every 6 h per source) ProofPass reads the official pages with an honest User-Agent, once, no retries. A rule change is confirmed only when the new official wording is on the live page. If the site blocks the check, the last confirmed result is kept and labelled.
+3. **Impact.** Each case's facts (a Jira issue property; enums only, no personal data) are matched against each confirmed rule change with explicit conditions and three-valued logic: *needs counsellor review*, *not matched*, or *cannot tell yet* when a fact is missing (never guessed).
+4. **Checklist.** Counsellors set a status per evidence item (no files stored). A verified item turns *Re-verify* when its official source changes after the verified date.
+5. **Today's Desk** ranks cases deterministically (affected by an unreviewed change → items to re-verify → soonest intake → missing facts) and shows why. The Rovo agent explains these same results with citations; it never decides.

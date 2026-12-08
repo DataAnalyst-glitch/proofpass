@@ -216,9 +216,11 @@ const ensureAdminRequest = async (sdId, requestTypeId, c) => {
   return r.issueKey;
 };
 
-const stable = (o) => JSON.stringify(o, Object.keys(o ?? {}).sort());
+// Deep, key-order-independent comparison (a replacer ARRAY would also drop nested keys, e.g. checklist entries).
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+const stable = (o) => JSON.stringify(canon(o ?? null));
 const ensureCaseFacts = async (key, facts) => {
-  const v = validateCase(facts, { packId: PACK.packId, caseSchema: PACK.caseSchema });
+  const v = validateCase(facts, { packId: PACK.packId, caseSchema: PACK.caseSchema, checklistItems: PACK.checklist ?? [] });
   if (!v.ok) die(`${key}: invalid SAMPLE facts: ${v.errors.join('; ')}`);
   const got = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
   if (got.ok && stable(got.data.value) === stable(v.value)) { console.log(`= ${key} ${CASE_PROPERTY} unchanged`); return; }
@@ -233,11 +235,12 @@ const printExpected = () => {
   const rules = PACK.rules.map((r) => r.ruleId);
   const fmt = (m) => (m === true ? 'MATCH' : m === 'unknown' ? 'unknown' : '-');
   console.log('\n--- EXPECTED impact (hand-written in app/packs/au-500.sample-cases.json, before any engine run) ---');
-  console.log(['case  ', 'location', 'visa       ', 'family', 'CASE   ', ...rules.map(short)].join(' | '));
+  console.log(['case  ', 'location', 'visa       ', 'famNow', 'famLater', 'CASE   ', ...rules.map(short), 'checklist (expected display)'].join(' | '));
   for (const c of SAMPLES.cases) {
     const f = c.facts;
-    console.log([c.requestKey.padEnd(6), f.applicationLocation.padEnd(8), f.currentVisa.padEnd(11), String(f.includesFamily).padEnd(6),
-      fmt(c.expected.matched).padEnd(7), ...rules.map((r) => fmt(c.expected.rules[r]).padEnd(8))].join(' | '));
+    console.log([c.requestKey.padEnd(6), f.applicationLocation.padEnd(8), f.currentVisa.padEnd(11), String(f.includesFamilyNow).padEnd(6), String(f.familyJoinLater).padEnd(8),
+      fmt(c.expected.matched).padEnd(7), ...rules.map((r) => fmt(c.expected.rules[r]).padEnd(8)),
+      Object.entries(c.expected.checklist ?? {}).map(([k, v]) => `${k}=${v}`).join(', ') || '-'].join(' | '));
   }
 };
 

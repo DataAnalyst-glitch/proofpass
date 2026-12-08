@@ -75,7 +75,12 @@ export const checklistItemView = ({ item, entry, events = [], itemEvidenceState 
       displayStatus = 're_verify';
       reVerifyReason = 'The official wording for this item was not found at the last successful check.';
     } else {
-      const later = events.filter((e) => eventAfter(e, verifiedAt));
+      // One entry per distinct date/time: several rule changes taking effect the same day read as one event.
+      const seen = new Set();
+      const later = events.filter((e) => eventAfter(e, verifiedAt)).filter((e) => {
+        const k = e.kind === 'rule_effective' ? `r:${e.date}` : `p:${e.at}`;
+        return seen.has(k) ? false : seen.add(k);
+      });
       if (later.length) {
         displayStatus = 're_verify';
         reVerifyReason = `Verified on ${verifiedAt.slice(0, 10)}, but ${eventText(later[0])}${later.length > 1 ? ` (+${later.length - 1} more)` : ''}.`;

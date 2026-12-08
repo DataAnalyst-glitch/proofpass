@@ -77,6 +77,9 @@ test('re_verify: rule change effective after the verified DATE, page change afte
     assert.equal(checklistItemView({ item, entry: { status, updatedAt: T0, verifiedAt: null }, events: [...rule, ...page], itemEvidenceState: 'quote_missing' }).displayStatus, status, 'only verified items need re-verifying');
   }
   assert.equal(checklistItemView({ item, entry: undefined }).displayStatus, 'not_started');
+  // several rule changes on the same day read as one event
+  const sameDay = [...rule, { ...rule[0], ruleId: 'XX-R2-MEMBERS' }];
+  assert.equal(checklistItemView({ item, entry: entry('2029-12-31T23:00:00.000Z'), events: sameDay }).reVerifyReason, 'Verified on 2029-12-31, but an official rule change took effect on 2030-01-01.');
   // re-verifying (a new verifiedAt after the events) clears re_verify
   assert.equal(checklistItemView({ item, entry: entry('2030-03-02T00:00:00.000Z'), events: [...rule, ...page] }).displayStatus, 'verified_by_counsellor');
 });

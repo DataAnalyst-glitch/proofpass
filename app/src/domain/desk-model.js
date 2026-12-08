@@ -70,7 +70,7 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
     const failed = st?.lastAttempt && !st.lastAttempt.ok;
     const t = (iso) => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
     let fallbackLabel = 'Not checked yet';
-    if (st?.lastConfirmedAt && failed) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)} · live check failed (${st.lastAttempt.reason})`;
+    if (st?.lastConfirmedAt && failed) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)}${st.derivedFromChanges ? ' (by the earlier impact check)' : ''} · live check failed (${st.lastAttempt.reason})`;
     else if (st?.lastConfirmedAt && st.derivedFromChanges) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)} (by the earlier impact check)`;
     else if (st?.lastConfirmedAt) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)}`;
     else if (failed) fallbackLabel = `Never confirmed · live check failed (${st.lastAttempt.reason})`;

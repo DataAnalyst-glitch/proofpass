@@ -41,6 +41,7 @@ export const nextSourceState = ({ prev, check, pack, source }) => {
       lastConfirmedSha256: prev?.lastConfirmedSha256 ?? null,
       fingerprintChangedAt: prev?.fingerprintChangedAt ?? null,
       itemStates: prev?.itemStates ?? {},
+      ...(prev?.derivedFromChanges && prev?.lastConfirmedAt ? { derivedFromChanges: true } : {}),
     };
   }
   const itemStates = {};
@@ -61,9 +62,10 @@ export const nextSourceState = ({ prev, check, pack, source }) => {
 export const runLiveCheck = async ({ pack, fetchPage, allowedHost, kvs, now, log = () => {}, trigger = 'manual', cooldownMs = COOLDOWN_MS }) => {
   const results = [];
   const okChecks = {};
+  const { sourceStates: known } = await loadEngineState({ pack, kvs }); // includes the Part 1 migration
   for (const source of pack.sources) {
     const key = sourceStateKey(pack.packId, source.sourceId);
-    const prev = await kvs.get(key);
+    const prev = known[source.sourceId] ?? null;
     const cd = cooldownState(prev, now(), cooldownMs);
     if (cd.inCooldown) {
       results.push({ sourceId: source.sourceId, skipped: 'cooldown', nextAllowedAt: cd.nextAllowedAt });
@@ -119,10 +121,11 @@ export const loadEngineState = async ({ pack, kvs }) => {
   const sourceStates = {};
   for (const s of pack.sources) {
     const st = await kvs.get(sourceStateKey(pack.packId, s.sourceId));
-    if (st) sourceStates[s.sourceId] = st;
+    // Migration: before D-019 only ChangeEvents recorded confirmation times (Phase 1 Part 1 impact check).
+    const times = changes.filter((c) => pack.rules.find((r) => r.ruleId === c.ruleId)?.sourceId === s.sourceId).map((c) => c.lastConfirmedAt).sort();
+    if (st && !st.lastConfirmedAt && times.length) sourceStates[s.sourceId] = { ...st, lastConfirmedAt: times.at(-1), derivedFromChanges: true };
+    else if (st) sourceStates[s.sourceId] = st;
     else {
-      // Migration: before D-019 only ChangeEvents recorded confirmation times (Phase 1 Part 1 impact check).
-      const times = changes.filter((c) => pack.rules.find((r) => r.ruleId === c.ruleId)?.sourceId === s.sourceId).map((c) => c.lastConfirmedAt).sort();
       sourceStates[s.sourceId] = {
         packId: pack.packId, sourceId: s.sourceId, url: s.url, lastAttemptAt: null, lastAttempt: null,
         lastConfirmedAt: times.at(-1) ?? null, lastConfirmedSha256: null, fingerprintChangedAt: null, itemStates: {},

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box,
   Button,
-  ButtonGroup,
   DynamicTable,
   EmptyState,
   Heading,
@@ -61,7 +60,7 @@ const Metric = ({ value, label }) => (
 const Chips = ({ chips }) => (
   <Inline space="space.050" shouldWrap>
     {chips.map((c) => (
-      <Lozenge key={c.kind + c.text} appearance={c.appearance}>
+      <Lozenge key={c.kind + c.text} appearance={c.appearance} maxWidth={360}>
         {c.text}
       </Lozenge>
     ))}
@@ -101,7 +100,7 @@ const Evidence = ({ impact }) => (
   <Inline space="space.200" alignBlock="start" shouldWrap>
     <Box xcss={quoteBox}>
       <Stack space="space.050">
-        <Lozenge appearance="default">{`${impact.evidence.archived.label} (archived ${day(impact.evidence.archived.archivedAt)})`}</Lozenge>
+        <Lozenge appearance="default" maxWidth={320}>{`${impact.evidence.archived.label} (archived ${day(impact.evidence.archived.archivedAt)})`}</Lozenge>
         <Text>“{impact.evidence.archived.quote}”</Text>
         <Link href={impact.evidence.archived.url} openNewTab>
           Open archived page
@@ -110,7 +109,7 @@ const Evidence = ({ impact }) => (
     </Box>
     <Box xcss={quoteBox}>
       <Stack space="space.050">
-        <Lozenge appearance="new">{`${impact.evidence.live.label} (from ${impact.evidence.live.effectiveFrom ?? 'date not stated'})`}</Lozenge>
+        <Lozenge appearance="new" maxWidth={320}>{`${impact.evidence.live.label} (from ${impact.evidence.live.effectiveFrom ?? 'date not stated'})`}</Lozenge>
         <Text>“{impact.evidence.live.quote}”</Text>
         <Link href={impact.evidence.live.url} openNewTab>
           Open official page
@@ -134,7 +133,7 @@ const Impacts = ({ c }) => {
             <Inline space="space.100" shouldWrap>
               <Lozenge appearance={appearance}>{text}</Lozenge>
               {i.needsCounsellorConfirmation && <Lozenge appearance="new">Needs counsellor confirmation</Lozenge>}
-              <Lozenge appearance="default">{`Rule change from ${i.change.effectiveFrom} · awaiting review`}</Lozenge>
+              <Lozenge appearance="default" maxWidth={320}>{`Rule change from ${i.change.effectiveFrom} · awaiting review`}</Lozenge>
             </Inline>
             {i.matchedConditions.length > 0 && (
               <Text>
@@ -453,10 +452,11 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Heading size="large">Today's Desk</Heading>
-          {anySample && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
-        </Inline>
+        {anySample && (
+          <Inline>
+            <Lozenge appearance="new">SAMPLE DATA</Lozenge>
+          </Inline>
+        )}
         <Text>{`${desk.packTitle} · pack ${desk.packVersion}. A flagged case needs counsellor review; ProofPass never decides outcomes.`}</Text>
       </Stack>
 
@@ -480,14 +480,14 @@ const App = () => {
       <Stack space="space.100">
         <Heading size="medium">Official sources</Heading>
         <Text>Checked once a day and at most every 6 hours per source. If a live check fails, the last confirmed result is used and labelled.</Text>
-        <ButtonGroup label="Official source actions">
+        <Inline space="space.100">
           <Button appearance="primary" onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>
             {desk.checkNowAllowed ? 'Check now' : 'Check now (cooling down)'}
           </Button>
           <Button onClick={writeDossier} isDisabled={writing}>
             Update Confluence dossier
           </Button>
-        </ButtonGroup>
+        </Inline>
         {checking && <Spinner label="Checking official sources" />}
         {checkResult?.refused && (
           <SectionMessage appearance="information">

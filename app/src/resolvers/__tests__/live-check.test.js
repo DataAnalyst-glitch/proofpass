@@ -133,3 +133,19 @@ test('failureReason and nextSourceState are pure and explicit', () => {
   assert.equal(s.lastConfirmedAt, null);
   assert.deepEqual(s.itemStates, {});
 });
+
+test('regression (live 2026-12-08): first failed attempt after migration keeps the derived last-confirmed time', async () => {
+  const kvs = memKvs();
+  const now = clock();
+  await run({ kvs, now, fetchPage: okFetch() });
+  for (const k of [...kvs.m.keys()].filter((x) => x.startsWith('srcstate:'))) kvs.m.delete(k); // Part 1 state: changes only
+  now.advance(1 * HOURS);
+  await run({ kvs, now, fetchPage: blockedFetch() });
+  const s1 = (await loadEngineState({ pack, kvs })).sourceStates['AU500-S1'];
+  assert.equal(s1.lastConfirmedAt, '2026-12-08T03:00:00.000Z');
+  assert.equal(s1.derivedFromChanges, true);
+  assert.equal(s1.lastAttempt.reason, 'blocked by the site, HTTP 403');
+  // a state already written without it (as on the demo site) is repaired on read
+  kvs.m.set(sourceStateKey('AU-500', 'AU500-S1'), { ...s1, lastConfirmedAt: null, derivedFromChanges: undefined });
+  assert.equal((await loadEngineState({ pack, kvs })).sourceStates['AU500-S1'].lastConfirmedAt, '2026-12-08T03:00:00.000Z');
+});

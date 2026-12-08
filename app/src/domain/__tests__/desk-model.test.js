@@ -122,6 +122,8 @@ test('never checked / migrated from Part 1 / never confirmed labels; empty proje
   assert.equal(empty.sources[0].status, 'never_checked');
   const migrated = buildDesk({ pack, changes: [], sourceStates: { 'AU500-S1': { lastConfirmedAt: '2026-12-08T01:56:32.000Z', derivedFromChanges: true } }, cases: [], now: '2026-12-08T03:00:00.000Z' });
   assert.equal(migrated.sources[0].fallbackLabel, 'Last confirmed 2026-12-08 01:56 UTC (by the earlier impact check)');
+  const migratedFailed = buildDesk({ pack, changes: [], sourceStates: { 'AU500-S1': { lastConfirmedAt: '2026-12-08T01:56:32.000Z', derivedFromChanges: true, lastAttemptAt: '2026-12-08T02:47:00.000Z', lastAttempt: { ok: false, reason: 'blocked by the site, HTTP 403' } } }, cases: [], now: '2026-12-08T03:00:00.000Z' });
+  assert.equal(migratedFailed.sources[0].fallbackLabel, 'Last confirmed 2026-12-08 01:56 UTC (by the earlier impact check) · live check failed (blocked by the site, HTTP 403)');
   const never = buildDesk({ pack, changes: [], sourceStates: { 'AU500-S1': { lastAttemptAt: '2026-12-08T02:00:00.000Z', lastAttempt: { ok: false, reason: 'HTTP 403' } } }, cases: [], now: '2026-12-08T03:00:00.000Z' });
   assert.equal(never.sources[0].fallbackLabel, 'Never confirmed · live check failed (HTTP 403)');
 });

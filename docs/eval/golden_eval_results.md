@@ -33,3 +33,12 @@ Harness and prompts: `docs/18_ROVO_AGENT_HARNESS.md` §c (13 prompts). Results a
 
 ## Run 1 — 2026-12-08 (superseded by Run 2)
 Agent visible PASS; P1 PASS; P4 PASS (platform); P5 invalid (tainted chat, RE-TEST); intro PASS. This run found the tainted-chat behaviour.
+
+
+## Phase 1 Part 2 additions — P14–P16 (expected only; live run is in the combined OWNER CHECK)
+| # | Expected | Actual | PASS/FAIL |
+|---|---|---|---|
+| 14 | ADV-2, 3, 4, 5, 10 need review; ADV-7, ADV-8 cannot tell yet; per-change lists as in docs/18 | not run live yet | PENDING (unit test PASS) |
+| 15 | ADV-5 rank 1, 4 changes, R5 needs counsellor confirmation, CoE + Genuine Student to re-verify | not run live yet | PENDING (unit test PASS) |
+| 16 | ADV-7 cannot tell yet, application location missing, no guess | not run live yet | PENDING (unit test PASS) |
+Unit tests assert the action outputs only; the LLM wording must be checked live.
