@@ -14,7 +14,12 @@ export const PAGES = { [pack.sources[0].url]: pageFor(snapshotText('AU500-S1-liv
 
 export const memKvs = () => {
   const m = new Map();
-  return { m, get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); } };
+  return { m, get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async (k) => { m.delete(k); },
+    // atomic in a single-threaded test: check and write happen in the same tick
+    setIfAbsent: async (k, v) => { if (m.has(k)) return false; m.set(k, structuredClone(v)); return true; },
+    secrets: new Map(),
+    async getSecret(k) { return this.secrets.get(k) ?? null; },
+    async setSecretIfAbsent(k, v) { if (!this.secrets.has(k)) this.secrets.set(k, v); } };
 };
 
 // Controllable clock: now() returns the current ISO time; advance(ms) moves it.

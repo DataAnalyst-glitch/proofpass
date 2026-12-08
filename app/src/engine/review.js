@@ -2,6 +2,7 @@
 // Code decides what a decision means for an impact; humans make the decision; AI may only explain it.
 // D-009: a receipt holds pack data, plain-language conditions, hashes, codes and an optional short note
 // (screened for personal data). No account ids, names, emails or document contents.
+import { createHmac } from 'node:crypto';
 import { sha256Hex } from './text.js';
 import { describeCondition } from './explain.js';
 import { factsUsed } from './conditions.js';
@@ -15,12 +16,20 @@ export const REVIEW_STATES = Object.freeze(['open', 'confirmed', 'dismissed', 'a
 export const NEEDS_DECISION = Object.freeze(['open', 'awaiting_info', 'reopened', 'superseded']);
 export const NOTE_MAX = 280;
 export const MAX_RECEIPTS = 20;
+export const MAX_RECORD_BYTES = 28 * 1024; // Jira entity properties are limited to 32 KB
 export const MAX_DURATIONS = 500;
 
 const RECEIPT_ID = /^rcpt-[0-9a-f]{16}$/;
 const ISO = (s) => typeof s === 'string' && !Number.isNaN(Date.parse(s));
 // Personal data is not collected in notes: emails, phone numbers, long digit runs, passport-like ids.
-const PERSONAL = [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, /\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/, /\d{8,}/, /\b[A-Z]{1,2}\d{6,9}\b/i];
+const PERSONAL = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, // email
+  /\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4}/, // international phone
+  /\d{8,}/, // long digit run
+  /\b\d{3,4}[\s-]\d{3,4}[\s-]\d{3,4}\b/, // spaced digit groups (phone, card, document numbers)
+  /\b[A-Z]{1,2}\d{6,9}\b/i, // passport-like id
+  /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/, // dates such as a date of birth
+];
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
@@ -134,22 +143,112 @@ export const impactReview = ({ receipts, statusOf }) => {
   };
 };
 
-export const emptyReceipts = () => ({ schema: RECEIPTS_SCHEMA, receipts: [], tasks: {} });
 
-// Stored property value -> { ok, value }. Absent -> empty. Anything malformed is refused (never overwritten).
-export const readReceiptsRecord = (raw) => {
-  if (raw === null || raw === undefined) return { ok: true, value: emptyReceipts() };
-  const bad = { ok: false, value: null };
-  if (typeof raw !== 'object' || Array.isArray(raw) || raw.schema !== RECEIPTS_SCHEMA) return bad;
-  if (!Array.isArray(raw.receipts) || !raw.tasks || typeof raw.tasks !== 'object' || Array.isArray(raw.tasks)) return bad;
-  const okReceipt = (r) => r && RECEIPT_ID.test(r.receiptId ?? '') && DECISIONS.includes(r.decision) && ISO(r.decidedAt) && typeof r.ruleId === 'string' && typeof r.changeId === 'string';
-  if (!raw.receipts.every(okReceipt)) return bad;
-  const okTask = (t) => t && /^[A-Z][A-Z0-9_]{1,9}-[1-9][0-9]{0,8}$/.test(t.taskKey ?? '') && ISO(t.createdAt);
-  if (!Object.values(raw.tasks).every(okTask)) return bad;
-  return { ok: true, value: { schema: RECEIPTS_SCHEMA, receipts: raw.receipts, tasks: raw.tasks } };
+// ---- integrity: receipts are signed with a per-installation secret (HMAC-SHA256) ----
+// Anyone with "Edit issues" can write issue properties; a signature makes a forged or edited receipt
+// detectable, so it can never mark an impact as reviewed or reach the desk/agent.
+const canonJson = (v) => JSON.stringify(canon(v));
+export const receiptSignature = (receipt, key) => {
+  const { sig, ...body } = receipt;
+  return createHmac('sha256', key).update(canonJson(body)).digest('hex').slice(0, 32);
+};
+export const signReceipt = (receipt, key) => {
+  if (typeof key !== 'string' || key.length < 32) throw new Error('signing key missing');
+  return { ...receipt, sig: receiptSignature(receipt, key) };
 };
 
-export const appendReceipt = (record, receipt) => ({ ...record, receipts: [...record.receipts, receipt].slice(-MAX_RECEIPTS) });
+const HEX64 = /^[0-9a-f]{64}$/;
+const CHANGE_ID = /^chg-[0-9a-f]{16}$/;
+const FACTS_HASH = /^fh-[0-9a-f]{16}$/;
+const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,9}-[1-9][0-9]{0,8}$/;
+const RESULTS = ['true', 'false', 'unknown'];
+const RECEIPT_KEYS = ['schema', 'receiptId', 'requestKey', 'packId', 'packVersion', 'changeId', 'ruleId', 'ruleTitle', 'ruleVersion', 'fromVersion', 'effectiveFrom',
+  'evidence', 'matchedConditions', 'decision', 'reasonCode', 'note', 'reEvaluation', 'factsHash', 'decidedAt', 'engineVersion', 'followUpTask', 'label', 'studentVisible', 'sig'];
+const isStr = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
+
+// Every field is checked against the pack (titles, versions, evidence URLs and labels come from the pack),
+// the decision rules, the note screening and the signature. Returns a list of problems (empty = valid).
+export const receiptProblems = (r, { pack, requestKey, key }) => {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return ['receipt: must be an object'];
+  const p = [];
+  const extra = Object.keys(r).filter((k) => !RECEIPT_KEYS.includes(k));
+  if (extra.length) p.push('receipt: unexpected fields');
+  if (r.schema !== RECEIPTS_SCHEMA || !RECEIPT_ID.test(r.receiptId ?? '')) p.push('receipt: schema/id');
+  if (r.requestKey !== requestKey) p.push('receipt: request key');
+  if (r.packId !== pack.packId || !isStr(r.packVersion, 32) || !isStr(r.engineVersion, 32)) p.push('receipt: pack/engine');
+  const rule = pack.rules.find((x) => x.ruleId === r.ruleId);
+  if (!rule) return [...p, 'receipt: unknown rule'];
+  if (r.ruleTitle !== rule.title) p.push('receipt: rule title');
+  const version = rule.versions.find((v) => v.versionId === r.ruleVersion);
+  const from = rule.versions.find((v) => v.versionId === r.fromVersion);
+  if (!version || !from) p.push('receipt: rule versions');
+  if (!CHANGE_ID.test(r.changeId ?? '')) p.push('receipt: change id');
+  if (r.effectiveFrom !== null && !/^\d{4}-\d{2}-\d{2}$/.test(r.effectiveFrom ?? '')) p.push('receipt: effectiveFrom');
+  const input = validateDecisionInput({ decision: r.decision, reasonCode: r.reasonCode, note: r.note });
+  if (!input.ok || input.value.note !== r.note || input.value.reasonCode !== r.reasonCode) p.push('receipt: decision/reason/note');
+  if (!Array.isArray(r.evidence) || r.evidence.length !== 2) p.push('receipt: evidence');
+  else if (version && from) {
+    const [live, archived] = r.evidence;
+    const ok = (e, v, timeKey) => e && e.label === v.evidence.label && e.url === v.evidence.url && e.versionId === v.versionId && HEX64.test(e.quoteHash ?? '')
+      && Object.keys(e).every((k) => ['label', 'url', 'versionId', 'quoteHash', timeKey].includes(k)) && (e[timeKey] === null || ISO(e[timeKey]));
+    if (!ok(live, version, 'lastConfirmedAt') || !ok(archived, from, 'archivedAt')) p.push('receipt: evidence must be the pack evidence');
+  }
+  if (!Array.isArray(r.matchedConditions) || r.matchedConditions.length > 10 || !r.matchedConditions.every((c) => isStr(c, 200))) p.push('receipt: matched conditions');
+  if (r.reEvaluation !== null && !(r.reEvaluation && RESULTS.includes(r.reEvaluation.before) && RESULTS.includes(r.reEvaluation.after) && Object.keys(r.reEvaluation).length === 2)) p.push('receipt: reEvaluation');
+  if (!FACTS_HASH.test(r.factsHash ?? '') || !ISO(r.decidedAt)) p.push('receipt: factsHash/decidedAt');
+  if (r.followUpTask !== null && !ISSUE_KEY.test(r.followUpTask ?? '')) p.push('receipt: followUpTask');
+  if (r.followUpTask !== null && r.decision !== 'confirmed') p.push('receipt: task without confirm');
+  if (r.label !== null && r.label !== 'SAMPLE DATA') p.push('receipt: label');
+  if (r.studentVisible !== false) p.push('receipt: studentVisible');
+  if (!key || typeof r.sig !== 'string' || r.sig !== receiptSignature(r, key)) p.push('receipt: signature');
+  return p;
+};
+
+export const emptyReceipts = () => ({ schema: RECEIPTS_SCHEMA, receipts: [], tasks: {} });
+
+// Stored property value -> { ok, value, problems }. Absent -> empty. Anything malformed, unsigned or edited is
+// refused as a whole (never shown, never trusted, never overwritten). opts: { pack, requestKey, key }.
+export const readReceiptsRecord = (raw, opts) => {
+  if (raw === null || raw === undefined) return { ok: true, value: emptyReceipts(), problems: [] };
+  const bad = (problems) => ({ ok: false, value: null, problems });
+  if (typeof raw !== 'object' || Array.isArray(raw) || raw.schema !== RECEIPTS_SCHEMA) return bad(['record: schema']);
+  if (Object.keys(raw).some((k) => !['schema', 'receipts', 'tasks'].includes(k))) return bad(['record: unexpected fields']);
+  if (!Array.isArray(raw.receipts) || raw.receipts.length > MAX_RECEIPTS || !raw.tasks || typeof raw.tasks !== 'object' || Array.isArray(raw.tasks)) return bad(['record: shape']);
+  const problems = raw.receipts.flatMap((r) => receiptProblems(r, opts));
+  for (const [idem, t] of Object.entries(raw.tasks)) {
+    const [k, ruleId, version] = idem.split('|');
+    const rule = opts.pack.rules.find((x) => x.ruleId === ruleId);
+    if (k !== opts.requestKey || !rule || !rule.versions.some((v) => v.versionId === version)) problems.push('tasks: key');
+    if (!t || !ISSUE_KEY.test(t.taskKey ?? '') || !ISO(t.createdAt) || Object.keys(t).length !== 2) problems.push('tasks: entry');
+  }
+  if (Buffer.byteLength(JSON.stringify(raw)) > 32 * 1024) problems.push('record: too large');
+  return problems.length ? bad([...new Set(problems)]) : { ok: true, value: { schema: RECEIPTS_SCHEMA, receipts: raw.receipts, tasks: raw.tasks }, problems: [] };
+};
+
+// Keep the record under the entity-property limit: the latest receipt of every rule always stays; older
+// receipts are dropped oldest-first; task entries are kept only for versions a kept receipt refers to.
+export const fitReceipts = (record, maxBytes = MAX_RECORD_BYTES) => {
+  const latestPerRule = new Map();
+  for (const r of record.receipts) if (!latestPerRule.has(r.ruleId) || latestPerRule.get(r.ruleId).decidedAt <= r.decidedAt) latestPerRule.set(r.ruleId, r);
+  const keep = new Set([...latestPerRule.values()].map((r) => r.receiptId));
+  let receipts = [...record.receipts].sort((a, b) => a.decidedAt.localeCompare(b.decidedAt));
+  const size = (rs) => {
+    const versions = new Set(rs.map((r) => `${r.requestKey}|${r.ruleId}|${r.ruleVersion}`));
+    const tasks = Object.fromEntries(Object.entries(record.tasks).filter(([k]) => versions.has(k)));
+    return { rs, tasks, bytes: Buffer.byteLength(JSON.stringify({ schema: RECEIPTS_SCHEMA, receipts: rs, tasks })) };
+  };
+  let cur = size(receipts);
+  while ((cur.bytes > maxBytes || receipts.length > MAX_RECEIPTS) && receipts.some((r) => !keep.has(r.receiptId))) {
+    const i = receipts.findIndex((r) => !keep.has(r.receiptId));
+    receipts = receipts.filter((_, j) => j !== i);
+    cur = size(receipts);
+  }
+  if (cur.bytes > maxBytes || receipts.length > MAX_RECEIPTS) return { ok: false, value: null };
+  return { ok: true, value: { schema: RECEIPTS_SCHEMA, receipts: cur.rs, tasks: cur.tasks } };
+};
+
+// Append then fit (see fitReceipts). Returns { ok, value }: not ok when even the minimal record would not fit.
+export const appendReceipt = (record, receipt, tasks = {}) => fitReceipts({ ...record, receipts: [...record.receipts, receipt], tasks: { ...record.tasks, ...tasks } });
 
 // Anonymous aggregates for Forge storage: counts per decision and review durations. Nothing else.
 export const recordAggregate = (agg, { decision, durationMs }) => {

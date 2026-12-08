@@ -7,8 +7,10 @@ import { AGENT_PERMISSION } from '../../domain/guard.js';
 import { runLiveCheck } from '../../resolvers/live-check.js';
 import { pack, samples, memKvs, clock, okFetch, blockedFetch, searchResponse, appDir, HOURS } from '../../resolvers/__tests__/helpers.js';
 
+const TEST_KEY = 'k'.repeat(64);
 const setup = async ({ agent = true, confirmed = true, visible = (k) => k !== 'ADV-9', receipts = {} } = {}) => {
   const kvs = memKvs();
+  kvs.secrets.set('receipt-signing-key', TEST_KEY);
   const now = clock();
   if (confirmed) await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now });
   const calls = { search: 0, issue: [] };
@@ -157,7 +159,7 @@ test('P360-19 wrapper: PII guard blocks, errors are generic, logs carry no data'
 });
 
 test('manifest declares the GET actions on the agent, the daily scheduled check, and exactly the allowed scopes (D-027)', () => {
-  const m = readFileSync(path.join(appDir, 'manifest.yml'), 'utf8');
+  const m = readFileSync(path.join(appDir, 'manifest.yml'), 'utf8').replace(/\r\n/g, '\n'); // CRLF-safe on fresh Windows checkouts
   for (const k of ['get-affected-cases', 'explain-case-impact', 'get-case-receipts']) {
     assert.match(m, new RegExp(`- key: ${k}\\n\\s+name: [^\\n]+\\n\\s+function: [a-z-]+\\n\\s+actionVerb: GET`));
     assert.match(m, new RegExp(`actions:[\\s\\S]*- ${k}`));
@@ -170,7 +172,7 @@ test('manifest declares the GET actions on the agent, the daily scheduled check,
 
 // ---- Golden P17 / P18 (Phase 2 Part 1): decision receipts; nothing student-visible ----
 const receiptsWith = async (decisions) => {
-  const { buildReceipt, emptyReceipts, appendReceipt } = await import('../../engine/index.js');
+  const { buildReceipt, emptyReceipts, appendReceipt, signReceipt } = await import('../../engine/index.js');
   const { loadEngineState } = await import('../../resolvers/live-check.js');
   const kvs = memKvs();
   await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now: clock() });
@@ -182,7 +184,7 @@ const receiptsWith = async (decisions) => {
     const rule = pack.rules.find((r) => r.ruleId === d.ruleId);
     const impact = { matched: true, matchedConditions: rule.appliesWhen.all ?? [rule.appliesWhen] };
     const r = buildReceipt({ pack, change, impact, requestKey: d.requestKey, decision: d.decision, reasonCode: d.reasonCode ?? null, note: d.note ?? null, decidedAt: '2026-12-09T05:00:00.000Z', facts: c.facts, sample: true, followUpTask: d.task ?? null });
-    out[d.requestKey] = appendReceipt(out[d.requestKey] ?? emptyReceipts(), r);
+    out[d.requestKey] = appendReceipt(out[d.requestKey] ?? emptyReceipts(), signReceipt(r, TEST_KEY), d.task ? { [`${d.requestKey}|${d.ruleId}|${change.toVersion}`]: { taskKey: d.task, createdAt: '2026-12-09T05:00:00.000Z' } } : {}).value;
   }
   return out;
 };

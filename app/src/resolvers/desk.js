@@ -4,7 +4,8 @@
 // - Forge KVS: public pack data only (source states, rule versions, change events, rate-limit counters).
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
-import { kvs } from '@forge/kvs';
+import { kvs as forgeKvs } from '@forge/kvs';
+import { makeStore } from './kvs-store.js';
 import { ALLOWED_HOST, isBlockedResponse } from '../domain/sources.js';
 import { buildCasesJql } from '../domain/desk.js';
 import { makeDeskHandlers, scheduledCheck } from './desk-core.js';
@@ -14,6 +15,7 @@ import { FOLLOW_UP_PROJECT } from '../domain/receipts.js';
 import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
 const FETCH_TIMEOUT_MS = 15000;
+export const kvs = makeStore(forgeKvs);
 
 const withTimeout = (promise, ms) =>
   Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`timeout after ${ms} ms`)), ms))]);
@@ -67,7 +69,14 @@ export const jiraAsUser = {
     if (!/^ppkey-[0-9a-f]{12}$/.test(label)) throw new Error('invalid idempotency label');
     const jql = `project = "${FOLLOW_UP_PROJECT}" AND labels = "${label}" ORDER BY created ASC`;
     const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=5&fields=created`);
-    return r.ok ? (r.json?.issues ?? []).map((i) => ({ key: i.key })) : [];
+    if (!r.ok) throw new Error(`label search failed (HTTP ${r.status})`); // never treat a failed search as "no task"
+    return (r.json?.issues ?? []).map((i) => ({ key: i.key }));
+  },
+  issueExists: async (key, idempotencyKey) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}?fields=project&properties=proofpass.task`);
+    if (r.status === 404) return false;
+    if (!r.ok) throw new Error(`task check failed (HTTP ${r.status})`);
+    return r.json?.fields?.project?.key === FOLLOW_UP_PROJECT && r.json?.properties?.['proofpass.task']?.idempotencyKey === idempotencyKey;
   },
   createIssue: async ({ fields, properties }) => {
     const r = await jiraJson(route`/rest/api/3/issue`, { method: 'POST', body: JSON.stringify({ fields, properties }) });

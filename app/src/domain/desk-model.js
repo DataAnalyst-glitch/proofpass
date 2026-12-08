@@ -107,7 +107,8 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
 
 // cases: [{ requestKey, facts (raw property or null) }]; changes: stored ChangeEvents; sourceStates: by sourceId.
 // cases[].receipts: raw `proofpass.receipts` property (or null). aggregates: anonymous review aggregates (KVS).
-export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggregates = null }) => {
+// receiptKey: the installation's receipt signing key (null = no key yet, so any stored receipt is refused).
+export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggregates = null, receiptKey = null }) => {
   const rules = new Map(pack.rules.map((r) => [r.ruleId, r]));
   const changeById = new Map(changes.map((c) => [c.changeId, c]));
   const changeByRule = new Map(changes.map((c) => [c.ruleId, c]));
@@ -117,7 +118,7 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
 
   const views = impact.map((ic) => {
     const c = prepared.find((p) => p.requestKey === ic.requestKey);
-    const rr = readReceiptsRecord(c.receiptsRaw);
+    const rr = readReceiptsRecord(c.receiptsRaw, { pack, requestKey: ic.requestKey, key: receiptKey });
     const receipts = rr.ok ? rr.value.receipts : [];
     const statusOf = (receipt) => {
       const rule = rules.get(receipt.ruleId);

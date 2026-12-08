@@ -29,6 +29,7 @@ const fakeJira = ({ agent = true, ppwExists = true, searchLag = false } = {}) =>
     putProperty: async (k, v) => put(k, 'proofpass.case', v),
     getIssueProperty: async (k, p) => get(k, p),
     putIssueProperty: async (k, p, v) => put(k, p, v),
+    issueExists: async (k, idem) => issues.has(k) && issues.get(k).properties[0].value.idempotencyKey === idem,
     findTasksByLabel: async (label) => (searchLag ? [] : [...issues].filter(([, i]) => i.fields.labels.includes(label)).map(([key]) => ({ key }))),
     createIssue: async ({ fields, properties }) => {
       await tick();
@@ -263,4 +264,126 @@ test('INVALIDATION end-to-end: evidence changes after the decision -> receipt su
   assert.equal(again.taskKey, 'PPW-1');
   assert.equal(s.f.issues.size, 2, 'PPW-1 (R1) + PPW-2 (R2) only');
   assert.equal(receiptsOf(s.f, 'ADV-2').length, 3);
+});
+
+// ---- Security review H1 / M1 / M3 / L2 regressions ----
+test('H1: a decision racing another on the same request is refused (lock held), never overwrites the first receipt', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  const realGet = s.f.jira.getIssueProperty;
+  let raced = null;
+  s.f.jira.getIssueProperty = async (k, p) => {
+    if (!raced && p === RECEIPTS_PROPERTY) raced = await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' }); // competitor arrives mid-read
+    return realGet(k, p);
+  };
+  const rejected = await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'rejected', reasonCode: 'already_handled' });
+  assert.equal(raced.code, 'in_progress');
+  assert.equal(rejected.saved, true);
+  s.f.jira.getIssueProperty = realGet;
+  const late = await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' });
+  assert.equal(late.code, 'already_decided');
+  assert.deepEqual(receiptsOf(s.f, 'ADV-2').map((r) => r.decision), ['rejected']);
+  assert.equal(s.f.issues.size, 0, 'no task: the Reject won');
+  assert.equal(s.f.comments.length, 1);
+});
+
+test('H1: a write from outside ProofPass between read and save -> conflict, nothing recorded, corrected facts rolled back', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  const factsBefore = structuredClone(s.f.props.get('ADV-10|proofpass.case'));
+  const realGet = s.f.jira.getIssueProperty;
+  let n = 0;
+  s.f.jira.getIssueProperty = async (k, p) => {
+    if (p === RECEIPTS_PROPERTY && (n += 1) === 2) s.f.props.set(`${k}|${p}`, { schema: 1, receipts: [], tasks: {}, junk: 1 });
+    return realGet(k, p);
+  };
+  const out = await s.decide({ requestKey: 'ADV-10', changeId: r1, decision: 'corrected', reasonCode: 'fact_wrong', facts: { applicationLocation: 'offshore' } });
+  assert.equal(out.code, 'conflict');
+  assert.deepEqual(s.f.props.get('ADV-10|proofpass.case'), factsBefore);
+  assert.equal(s.f.comments.length, 0);
+});
+
+test('M1: five simultaneous Confirms on one request -> exactly one PPW task, one receipt, one comment', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  const outs = await Promise.all(Array.from({ length: 5 }, () => s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })));
+  assert.equal(outs.filter((o) => o.saved).length, 1);
+  assert.ok(outs.filter((o) => !o.saved).every((o) => o.code === 'in_progress'));
+  assert.equal(s.f.issues.size, 1);
+  assert.equal(receiptsOf(s.f, 'ADV-2').length, 1);
+  assert.equal(s.f.comments.length, 1);
+});
+
+test('M1: a failed label search refuses (no create); a stale lock (crashed run) is taken over', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  s.f.jira.findTasksByLabel = async () => { throw new Error('label search failed (HTTP 503)'); };
+  assert.match((await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })).error, /Could not check Jira/);
+  assert.equal(s.f.issues.size, 0);
+  // the failed run released its lock; a lock left by a crashed run expires after LOCK_TTL_S
+  s.f.jira.findTasksByLabel = async () => [];
+  const lock = [...s.kvs.m.keys()].find((k) => k.startsWith('lock:'));
+  assert.equal(lock, undefined, 'lock released in finally');
+  const { sha256Hex } = await import('../../engine/index.js');
+  await s.kvs.set(`lock:decide:${sha256Hex('ADV-2').slice(0, 16)}`, { token: 'crashed', at: s.now() });
+  assert.equal((await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })).code, 'in_progress');
+  s.now.advance(3 * 60 * 1000);
+  // the pending task marker from the failed run was removed, so creation proceeds
+  assert.equal((await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })).saved, true);
+  assert.equal(s.f.issues.size, 1);
+});
+
+test('M3: a deleted follow-up task is not reported as existing; the next Confirm creates a new one', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  assert.equal((await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })).taskKey, 'PPW-1');
+  // reset-review style cleanup: task + receipts deleted in Jira, KVS record left behind
+  s.f.issues.delete('PPW-1');
+  s.f.props.delete(`ADV-2|${RECEIPTS_PROPERTY}`);
+  const again = await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' });
+  assert.equal(again.saved, true);
+  assert.equal(again.taskKey, 'PPW-2');
+  assert.equal(again.taskCreated, true);
+});
+
+test('M1 stress (QA 2a): 50 trials of 3 concurrent Confirms with 0-5 ms KVS + Jira latency and a lagging label search -> always 1 task, 1 receipt, 1 comment', async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const jitter = () => sleep(Math.random() * 5);
+  let bad = 0;
+  for (let i = 0; i < 50; i += 1) {
+    const s = await setup({ searchLag: i % 2 === 1 });
+    const k = s.kvs;
+    // every KVS op takes a random delay; setIfAbsent stays atomic at the moment it lands (Forge FAIL_IF_EXISTS)
+    for (const op of ['get', 'set', 'delete', 'setIfAbsent']) { const real = k[op]; k[op] = async (...a) => { await jitter(); return real(...a); }; }
+    for (const op of ['getIssueProperty', 'putIssueProperty', 'getProperty', 'issueExists', 'findTasksByLabel', 'addComment']) { const real = s.f.jira[op]; s.f.jira[op] = async (...a) => { await jitter(); return real(...a); }; }
+    const r1 = await s.changeId(R1);
+    await Promise.all([0, 1, 2].map(() => s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' })));
+    if (s.f.issues.size !== 1 || receiptsOf(s.f, 'ADV-2').length !== 1 || s.f.comments.length !== 1) bad += 1;
+  }
+  assert.equal(bad, 0);
+});
+
+test('re-review N1: a tasks map pointed at another PPW issue is not reused; N3: one stale-lock takeover, release only own lock', async () => {
+  const s = await setup();
+  const r1 = await s.changeId(R1);
+  await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' });
+  s.f.issues.set('PPW-500', { fields: { labels: [] }, properties: [{ key: 'proofpass.task', value: { idempotencyKey: 'other' } }] });
+  const rec = s.f.props.get(`ADV-2|${RECEIPTS_PROPERTY}`);
+  const idem = Object.keys(rec.tasks)[0];
+  s.f.props.set(`ADV-2|${RECEIPTS_PROPERTY}`, { schema: 1, receipts: [], tasks: { [idem]: { taskKey: 'PPW-500', createdAt: rec.tasks[idem].createdAt } } });
+  const again = await s.decide({ requestKey: 'ADV-2', changeId: r1, decision: 'confirmed' });
+  assert.equal(again.saved, true);
+  assert.equal(again.taskKey, 'PPW-1', 'the real follow-up (found via KVS marker + property check), never PPW-500');
+  // N3
+  const { acquire, release } = await import('../review-core.js');
+  const kvs = memKvs();
+  const now = clock();
+  await kvs.set('L', { token: 'dead', at: now() });
+  now.advance(10 * 60 * 1000);
+  const [a, b] = await Promise.all([acquire(kvs, 'L', now), acquire(kvs, 'L', now)]);
+  assert.equal([a, b].filter(Boolean).length, 1, 'exactly one holder after a stale takeover');
+  await release(kvs, 'L', 'not-mine');
+  assert.ok(await kvs.get('L'), 'a non-holder cannot release');
+  await release(kvs, 'L', a || b);
+  assert.equal(await kvs.get('L'), undefined);
 });

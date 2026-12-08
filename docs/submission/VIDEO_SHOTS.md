@@ -18,10 +18,22 @@ This lists shots that have actually been shown working. It is not a script. Reco
 ## Phase 1 Part 2 shots (shown working live on the demo site, 2026-12-08, v4.7.0, by Claude Code via browser)
 | # | Shot | Status | Notes |
 |---|---|---|---|
-| 7 | Today's Desk v1: three metrics (6 cases at risk · 5 rule changes awaiting review · 5 items to re-verify) and the ranked list with why-ranked chips | Works | No PHASE labels; SAMPLE DATA badges on every row. Supersedes shots 1 and 3 |
+| 7 | Today's Desk v1: three metrics (6 cases needing review (D-024) · rule changes reviewed · median review time) and the ranked list with why-ranked chips | Works | No PHASE labels; SAMPLE DATA badges on every row. Supersedes shots 1 and 3 |
 | 8 | Review ADV-5: rule changes tab with ARCHIVED SNAPSHOT vs OFFICIAL SOURCE quotes side by side, plain "Why", "What to check" | Works | Best "evidence before advice" shot |
 | 9 | ADV-5 checklist tab: CoE and Genuine Student "Re-verify" with reason (verified 20 Sep, rule change 2 Oct) | Works | Status only; no documents |
-| 10 | Re-verify an item with the keyboard → ADV-6 drops from rank 6 to 9, "cases at risk" 6 → 5 | Works | Restore with `node tools/seed-demo.mjs` after recording |
+| 10 | Re-verify an item with the keyboard → ADV-6 drops from rank 6 to 9, "cases needing review" 6 → 5 | Works | Restore with `node tools/seed-demo.mjs` after recording |
 | 11 | Sources panel: "Last confirmed … · live check failed (blocked by the site, HTTP 403)", Check now cooling down | Works (real 403) | Honest resilience shot (D-019); do not retry for the video |
 | 12 | Update Confluence dossier twice: "created/updated", then "unchanged: no source fingerprint or status changed" | Works | P360-15 |
 | 13 | Rovo P14 / P15 / P16 | Not yet run live | OWNER CHECK step 8–10 |
+
+
+## Phase 2 Part 1 shots (shown working live on the demo site, 2026-12-08, v5.0.0 and again on v5.1.0)
+| # | Shot | Status | Notes |
+|---|---|---|---|
+| 14 | Header: Cases needing review · Rule changes reviewed "0 of 5" · Median review time | Works | D-024 |
+| 15 | ADV-2: choose Confirm and double-click → "Confirmed. Decision Receipt … saved as an internal note … Follow-up task PPW-n created", then "Confirm again" → "Already confirmed. Nothing new was created" | Works | The double-click sent 2 requests; the server refused one (`in_progress`). There was exactly 1 PPW task (v5.1.0 re-run: PPW-2, the second click refused by the atomic lock) |
+| 16 | ADV-10: Correct → "A case fact was wrong" → location offshore → engine re-check removes the flag; rank 4 → 9 | Works | No PPW task on Correct |
+| 17 | ADV-3: Reject → "Already handled" → Dismissed; "All rule changes reviewed" chip; rank 5 → 9 | Works | |
+| 18 | Receipts tab + the request's internal comment (not visible to the student) + PPW-n "Relates" to ADV-2 | Works | Open ADV-2 in JSM to show the internal note |
+| 19 | Rovo P17/P18 | Not yet run live | Owner check |
+Restore after recording: `node tools/seed-demo.mjs --reset-review` (dry run), then `--reset-review --apply`.

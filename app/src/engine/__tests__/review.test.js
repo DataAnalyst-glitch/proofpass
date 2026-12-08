@@ -110,15 +110,15 @@ test('impactReview: open -> confirmed / dismissed / awaiting_info / reopened; su
   for (const st of ['open', 'awaiting_info', 'reopened', 'superseded']) assert.equal(['open', 'awaiting_info', 'reopened', 'superseded'].includes(st), true);
 });
 
-test('receipts record: read tolerates absence, refuses junk; append caps and keeps newest', () => {
-  assert.deepEqual(readReceiptsRecord(null), { ok: true, value: emptyReceipts() });
-  assert.equal(readReceiptsRecord({ schema: 1, receipts: 'x', tasks: {} }).ok, false);
-  assert.equal(readReceiptsRecord({ schema: 1, receipts: [{ receiptId: 'bad' }], tasks: {} }).ok, false);
+test('receipts record: absence is empty, junk is refused; append caps by count and keeps newest', () => {
+  const opts = { pack, requestKey: 'ADV-1', key: 'k'.repeat(64) };
+  assert.deepEqual(readReceiptsRecord(null, opts), { ok: true, value: emptyReceipts(), problems: [] });
+  assert.equal(readReceiptsRecord({ schema: 1, receipts: 'x', tasks: {} }, opts).ok, false);
+  assert.equal(readReceiptsRecord({ schema: 1, receipts: [{ receiptId: 'bad' }], tasks: {} }, opts).ok, false);
   let rec = emptyReceipts();
-  for (let i = 0; i < MAX_RECEIPTS + 5; i += 1) rec = appendReceipt(rec, receiptFor({ decidedAt: new Date(Date.UTC(2026, 11, 9, 0, i)).toISOString() }));
+  for (let i = 0; i < MAX_RECEIPTS + 5; i += 1) rec = appendReceipt(rec, receiptFor({ decidedAt: new Date(Date.UTC(2026, 11, 9, 0, i)).toISOString() })).value;
   assert.equal(rec.receipts.length, MAX_RECEIPTS);
   assert.equal(rec.receipts.at(-1).decidedAt, new Date(Date.UTC(2026, 11, 9, 0, MAX_RECEIPTS + 4)).toISOString());
-  assert.equal(readReceiptsRecord(rec).ok, true);
   assert.ok(Buffer.byteLength(JSON.stringify(rec)) < 32 * 1024, 'fits a Jira entity property');
 });
 

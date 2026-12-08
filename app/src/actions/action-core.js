@@ -6,6 +6,7 @@
 import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, caseReceiptsOutput, PACK_PROJECT_KEY } from '../domain/copilot.js';
 import { requireAgent } from '../domain/guard.js';
 import { buildDesk } from '../domain/desk-model.js';
+import { signingKey } from '../resolvers/review-core.js';
 import { loadEngineState } from '../resolvers/live-check.js';
 import { toCaseRecords } from '../resolvers/impact-core.js';
 
@@ -49,7 +50,7 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
   const deskFor = async () => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
     const cases = toCaseRecords(await jira.searchCases(PACK_PROJECT_KEY));
-    return buildDesk({ pack, changes, sourceStates, cases, now: now().toISOString() });
+    return buildDesk({ pack, changes, sourceStates, cases, now: now().toISOString(), receiptKey: await signingKey(kvs) });
   };
   const isAgent = async () => (await requireAgent({ projectKey: PACK_PROJECT_KEY, getMyPermissions: jira.getMyPermissions })).ok;
 

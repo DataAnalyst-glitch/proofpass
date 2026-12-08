@@ -1,9 +1,8 @@
 // Rovo action handlers for ProofPass Copilot (GET-only). Facts come from deterministic code;
 // the agent only explains (harness: docs/18). Logic lives in action-core.js (injected, unit-tested).
 import api, { route } from '@forge/api';
-import { kvs } from '@forge/kvs';
 import { makeActions } from './action-core.js';
-import { jiraAsUser as deskJira } from '../resolvers/desk.js';
+import { jiraAsUser as deskJira, kvs } from '../resolvers/desk.js';
 import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
 const jira = {

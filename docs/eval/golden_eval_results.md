@@ -42,3 +42,10 @@ Agent visible PASS; P1 PASS; P4 PASS (platform); P5 invalid (tainted chat, RE-TE
 | 15 | ADV-5 rank 1, 4 changes, R5 needs counsellor confirmation, CoE + Genuine Student to re-verify | not run live yet | PENDING (unit test PASS) |
 | 16 | ADV-7 cannot tell yet, application location missing, no guess | not run live yet | PENDING (unit test PASS) |
 Unit tests assert the action outputs only; the LLM wording must be checked live.
+
+
+## Phase 2 Part 1 additions — P17/P18 (expected only; live run is in the owner check)
+| # | Expected | Actual | PASS/FAIL |
+|---|---|---|---|
+| 17 | Decisions as returned (none after reset; after the owner check, the lodgement rule is confirmed with PPW task) | not run live yet | PENDING (unit test PASS) |
+| 18 | Nothing sent to the student; internal notes only | not run live yet | PENDING (unit test PASS) |

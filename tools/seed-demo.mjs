@@ -9,10 +9,10 @@
 //        node tools/seed-demo.mjs --reset-review          (DRY RUN: lists what a review reset would remove)
 //        node tools/seed-demo.mjs --reset-review --apply  (removes ONLY ProofPass-created SAMPLE review data)
 // --reset-review scope (Phase 2 Part 1): on the SAMPLE cases (proofpass.case label SAMPLE DATA) only:
-//   the proofpass.receipts property when every receipt in it is labelled SAMPLE DATA; comments carrying the
-//   comment property proofpass.receipt with sample=true; PPW issues labelled proofpass + SAMPLE_DATA whose
+//   the proofpass.receipts property when every receipt in it is labelled SAMPLE DATA for that case; comments whose
+//   proofpass.receipt property names one of those receipts and whose text is that receipt; PPW issues labelled proofpass + SAMPLE_DATA + its ppkey hash whose
 //   proofpass.task property has sample=true and a SAMPLE request key. Then the SAMPLE case facts are restored.
-//   Everything else is listed as kept and never touched. The PPW project itself is kept.
+//   Everything else is listed as kept and never touched. The PPW project itself is kept. --apply runs on the demo site only.
 
 const SITE = (process.env.DEMO_SITE || 'https://one-atlas-zugj.atlassian.net').replace(/\/$/, '');
 if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
@@ -49,6 +49,7 @@ const DESCRIPTION = 'SAMPLE DATA – ProofPass Codegeist demo. Contains no real 
 // Phase 1 (P360-24): SAMPLE cases + case facts (issue property proofpass.case). Facts and the
 // hand-written expected impact come from app/packs/au-500.sample-cases.json and are validated with
 // the engine's case validator before any write. ADV-3..ADV-10 are raised by the admin (no customers).
+const { createHash } = await import('node:crypto');
 const { readFile } = await import('node:fs/promises');
 const { validateCase } = await import('../app/src/engine/case.js');
 const { default: PACK } = await import('../app/src/packs/au-500.pack.js');
@@ -263,8 +264,12 @@ const ensurePpwProject = async (leadAccountId) => {
 
 // ---------- --reset-review (scoped; dry run unless --apply) ----------
 const RECEIPT_ID = /^rcpt-[0-9a-f]{16}$/;
+const ppkey = (idem) => `ppkey-${createHash('sha256').update(idem).digest('hex').slice(0, 12)}`;
 const resetReview = async () => {
+  // --apply only on the demo site where ProofPass created these items (security review L5).
+  if (APPLY && SITE !== PPW_SITE) { console.error(`reset-review --apply is allowed only on ${PPW_SITE}`); process.exit(1); }
   const sampleKeys = new Set();
+  const sampleReceiptIds = new Map(); // requestKey -> Set(receiptId) from that case's SAMPLE receipts
   const plan = { receipts: [], comments: [], tasks: [], kept: [] };
   for (const c of SAMPLES.cases) {
     const key = c.requestKey;
@@ -274,7 +279,10 @@ const resetReview = async () => {
     const rec = await call('GET', `/rest/api/3/issue/${key}/properties/proofpass.receipts`);
     if (rec.ok) {
       const receipts = Array.isArray(rec.data?.value?.receipts) ? rec.data.value.receipts : null;
-      if (receipts && receipts.every((r) => r?.label === 'SAMPLE DATA' && RECEIPT_ID.test(r?.receiptId ?? ''))) plan.receipts.push({ key, count: receipts.length });
+      if (receipts && receipts.every((r) => r?.label === 'SAMPLE DATA' && RECEIPT_ID.test(r?.receiptId ?? '') && r?.requestKey === key)) {
+        plan.receipts.push({ key, count: receipts.length });
+        sampleReceiptIds.set(key, new Set(receipts.map((r) => r.receiptId)));
+      }
       else plan.kept.push(`${key}: proofpass.receipts has non-SAMPLE content, kept`);
     }
     let startAt = 0;
@@ -283,7 +291,9 @@ const resetReview = async () => {
       const page = await must('GET', `/rest/api/3/issue/${key}/comment?startAt=${startAt}&maxResults=100&expand=properties`);
       for (const cm of page.comments ?? []) {
         const prop = (cm.properties ?? []).find((p) => p.key === 'proofpass.receipt')?.value;
-        if (prop?.sample === true && RECEIPT_ID.test(prop?.receiptId ?? '')) plan.comments.push({ key, id: cm.id, receiptId: prop.receiptId });
+        // A comment is removed only if its receipt is one of THIS case's SAMPLE receipts AND its body is a ProofPass receipt.
+        const firstText = cm.body?.content?.[0]?.content?.[0]?.text ?? '';
+        if (prop?.sample === true && sampleReceiptIds.get(key)?.has(prop?.receiptId) && firstText.startsWith(`ProofPass Decision Receipt ${prop.receiptId}`)) plan.comments.push({ key, id: cm.id, receiptId: prop.receiptId });
         else kept += 1;
       }
       startAt += (page.comments ?? []).length;
@@ -297,7 +307,10 @@ const resetReview = async () => {
     for (const i of all.issues ?? []) {
       const t = i.properties?.['proofpass.task'];
       const labels = i.fields?.labels ?? [];
-      if (labels.includes('proofpass') && labels.includes('SAMPLE_DATA') && t?.sample === true && sampleKeys.has(t?.requestKey)) plan.tasks.push({ key: i.key, requestKey: t.requestKey, ruleId: t.ruleId });
+      const idem = `${t?.requestKey}|${t?.ruleId}|${t?.ruleVersion}`;
+      // The task's own idempotency label must equal the hash of its property (cannot be forged by editing one of them).
+      if (labels.includes('proofpass') && labels.includes('SAMPLE_DATA') && t?.sample === true && sampleKeys.has(t?.requestKey)
+        && t?.idempotencyKey === idem && labels.includes(ppkey(idem))) plan.tasks.push({ key: i.key, requestKey: t.requestKey, ruleId: t.ruleId });
       else plan.kept.push(`${i.key}: not a ProofPass SAMPLE task, kept`);
     }
   } else plan.kept.push(`project ${PPW.key} not found on this site`);
@@ -311,7 +324,7 @@ const resetReview = async () => {
   if (!APPLY) return plan;
   for (const c of plan.comments) await must('DELETE', `/rest/api/3/issue/${c.key}/comment/${c.id}`);
   for (const r of plan.receipts) await must('DELETE', `/rest/api/3/issue/${r.key}/properties/proofpass.receipts`);
-  for (const t of plan.tasks) await must('DELETE', `/rest/api/3/issue/${t.key}`);
+  for (const t of plan.tasks) await must('DELETE', `/rest/api/3/issue/${t.key}?deleteSubtasks=false`);
   for (const c of SAMPLES.cases) if (sampleKeys.has(c.requestKey)) await ensureCaseFacts(c.requestKey, c.facts);
   console.log(`removed: ${plan.receipts.length} receipt properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks; SAMPLE case facts restored`);
   return plan;
