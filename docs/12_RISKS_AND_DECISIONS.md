@@ -92,7 +92,7 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 - **First Rovo actions (Phase 0):** three GET actions — official sources, case snapshot, student-update draft. "Find priority cases" moves to Phase 1 (needs the engine).
 - **Approvals:** qa-verifier + security-reviewer runs approved; `forge deploy --approve MAJOR_VERSION_RULE` approved for the **development** environment only.
 
-## D-013 (Dec 8, 2026) — CANDIDATE, needs owner approval: two sites
+## D-013 (Dec 8, 2026) — Two sites (CANDIDATE text, superseded by D-013 FINAL below)
 Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 - **Correction to D-012:** pvenkat.atlassian.net is a **Free** plan site. Rovo access is switched on in admin, but Rovo Chat / Browse agents is not available anywhere in the UI. Atlassian lists Rovo for Standard/Premium/Enterprise only, so OWNER CHECK C was BLOCKED there (stop point d).
 - **pvenkat.atlassian.net = dev/build site:** P360 tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
@@ -105,3 +105,12 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
   3. Confluence space PPDOS.
   4. Run "Check official sources" on Today's Desk (Jira KVS records) and "Write Confluence dossier".
   5. Optional: queue setup. P360 stays on pvenkat.
+
+## D-013 FINAL (Dec 8, 2026) — Owner approved, with a change
+- **one-atlas-zugj.atlassian.net (Forge demo site) is the PRIMARY site** for building, Rovo testing and judging. Expires **2027-03-07**.
+- **pvenkat.atlassian.net is a fresh-install test site only.** P360 build tracking stays there (`tools/p360.mjs` default), and existing spike data is kept, not deleted.
+- **Seed script approved:** `tools/seed-demo.mjs` (idempotent, SAMPLE DATA only, FORGE_EMAIL/FORGE_API_TOKEN from the environment, never printed). Seeded 2026-12-08:
+  - JSM project ADV, id 10202, service desk 14, request type 320 "Get IT help" (ITSM template; the general template returned 400).
+  - ADV-1 (Test Student One – SAMPLE DATA) and ADV-2 (Test Student Two – SAMPLE DATA).
+  - Confluence space PPDOS, id 2883587.
+- **Finding:** on this site the JSM customer-list API does not show the two API-added customers, so membership is proven by the request reporter. Portal access is confirmed live in OWNER CHECK D. JQL search also lags behind new issues, so the seed script reads issue keys directly.
