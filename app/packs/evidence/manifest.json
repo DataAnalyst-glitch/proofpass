@@ -1,0 +1,42 @@
+[
+  {
+    "snapshotId": "AU500-S1-live",
+    "sourceId": "AU500-S1",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+    "fetchUrl": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+    "label": "OFFICIAL SOURCE",
+    "capturedAt": "2026-12-08T01:35:58.315Z",
+    "httpStatus": 200,
+    "parserVersion": "p1-text-v2",
+    "file": "AU500-S1-live.txt",
+    "chars": 94653,
+    "sha256": "9d6a8438cd9e2de00aed82eeeb40fcbf9356e14a63961150350c374509ae2fb8"
+  },
+  {
+    "snapshotId": "AU500-S2-live",
+    "sourceId": "AU500-S2",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+    "fetchUrl": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+    "label": "OFFICIAL SOURCE",
+    "capturedAt": "2026-12-08T01:36:01.098Z",
+    "httpStatus": 200,
+    "parserVersion": "p1-text-v2",
+    "file": "AU500-S2-live.txt",
+    "chars": 1255,
+    "sha256": "74a8a5f131c9e86631242ccb47e76f678acfe2bbef1044b5cd036f69c1121210"
+  },
+  {
+    "snapshotId": "AU500-S1-archived-20260915",
+    "sourceId": "AU500-S1",
+    "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+    "fetchUrl": "https://web.archive.org/web/20260915083537id_/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+    "label": "ARCHIVED SNAPSHOT",
+    "capturedAt": "2026-12-08T01:36:07.251Z",
+    "httpStatus": 200,
+    "parserVersion": "p1-text-v2",
+    "file": "AU500-S1-archived-20260915.txt",
+    "chars": 77198,
+    "sha256": "e85cccdc599a915012e0028d4ddc46de637822dac1f34cad1611f18ea42b8ecd",
+    "archivedAt": "2026-09-15T08:35:37Z"
+  }
+]

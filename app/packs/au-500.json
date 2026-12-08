@@ -1,0 +1,420 @@
+{
+  "packId": "AU-500",
+  "packVersion": "1.0.0",
+  "title": "Australia Student visa (subclass 500)",
+  "jurisdiction": "AU",
+  "label": "OFFICIAL SOURCE",
+  "allowedHosts": [
+    "immi.homeaffairs.gov.au"
+  ],
+  "caseSchema": {
+    "facts": {
+      "applicationLocation": {
+        "type": "enum",
+        "values": [
+          "onshore",
+          "offshore",
+          "unknown"
+        ],
+        "description": "Where the student intends to lodge the Student visa application (onshore = in Australia)."
+      },
+      "currentVisa": {
+        "type": "enum",
+        "values": [
+          "none",
+          "student-500",
+          "other",
+          "unknown"
+        ],
+        "description": "Visa the student currently holds, if any. other = any other visa (subclass not recorded)."
+      },
+      "includesFamily": {
+        "type": "boolean",
+        "nullable": true,
+        "description": "Whether the student wants family members (partner or dependent children) included now or to join later. null = unknown."
+      },
+      "intakeMonth": {
+        "type": "month",
+        "nullable": true,
+        "description": "Planned course start month, YYYY-MM. null = unknown."
+      },
+      "coeStatus": {
+        "type": "enum",
+        "values": [
+          "not-started",
+          "requested",
+          "issued",
+          "unknown"
+        ],
+        "description": "Confirmation of Enrolment status (checklist status only, no document)."
+      },
+      "englishTestStatus": {
+        "type": "enum",
+        "values": [
+          "not-booked",
+          "booked",
+          "result-received",
+          "not-required",
+          "unknown"
+        ],
+        "description": "English test status (checklist status only, no scores)."
+      }
+    }
+  },
+  "sources": [
+    {
+      "sourceId": "AU500-S1",
+      "title": "Student visa (subclass 500)",
+      "owner": "Department of Home Affairs",
+      "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500"
+    },
+    {
+      "sourceId": "AU500-S2",
+      "title": "Changes to Student visa application rules (subclasses 500 & 590)",
+      "owner": "Department of Home Affairs",
+      "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590"
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshotId": "AU500-S1-live",
+      "sourceId": "AU500-S1",
+      "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+      "label": "OFFICIAL SOURCE",
+      "capturedAt": "2026-12-08T01:35:58.315Z",
+      "sha256": "9d6a8438cd9e2de00aed82eeeb40fcbf9356e14a63961150350c374509ae2fb8",
+      "parserVersion": "p1-text-v2"
+    },
+    {
+      "snapshotId": "AU500-S2-live",
+      "sourceId": "AU500-S2",
+      "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+      "label": "OFFICIAL SOURCE",
+      "capturedAt": "2026-12-08T01:36:01.098Z",
+      "sha256": "74a8a5f131c9e86631242ccb47e76f678acfe2bbef1044b5cd036f69c1121210",
+      "parserVersion": "p1-text-v2"
+    },
+    {
+      "snapshotId": "AU500-S1-archived-20260915",
+      "sourceId": "AU500-S1",
+      "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+      "label": "ARCHIVED SNAPSHOT",
+      "capturedAt": "2026-12-08T01:36:07.251Z",
+      "sha256": "e85cccdc599a915012e0028d4ddc46de637822dac1f34cad1611f18ea42b8ecd",
+      "parserVersion": "p1-text-v2",
+      "archivedAt": "2026-09-15T08:35:37Z"
+    }
+  ],
+  "reviewNotes": [
+    {
+      "noteId": "AU500-N1-TRANSITIONAL",
+      "text": "The official page states that Student visa applications lodged before 2 October 2026 continue to be assessed under the rules in place when they were lodged, including applications that included family members. Counsellor to check the lodgement date of any existing application before applying the 2 October 2026 wording.",
+      "evidence": {
+        "snapshotId": "AU500-S1-live",
+        "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+        "quote": "Applications lodged before 2 October 2026 will continue to be assessed under the rules that were in place when they were lodged. This includes applications that included family members.",
+        "quoteHash": "a95b810b7f970b0eb2d641a0eaaca65d0bb08a22860f1cb5f2edbdb2bcf130b4",
+        "capturedAt": "2026-12-08T01:35:58.315Z",
+        "label": "OFFICIAL SOURCE"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "ruleId": "AU500-R1-ONSHORE-LODGEMENT",
+      "title": "Review lodgement location for an application made in Australia",
+      "sourceId": "AU500-S1",
+      "status": "verified",
+      "severity": "high",
+      "appliesWhen": {
+        "fact": "applicationLocation",
+        "op": "eq",
+        "value": "onshore"
+      },
+      "checklistImpacts": [
+        {
+          "itemId": "confirm-onshore-lodgement-basis",
+          "text": "Counsellor to confirm whether the student holds an eligible visa and meets an exemption category to lodge in Australia, per the official Student visa page."
+        }
+      ],
+      "reviewInstruction": "The official page wording on where applications are lodged changed from 2 October 2026. Check the current visa held and the exemption categories on the official Eligibility tab before planning an in-Australia lodgement.",
+      "versions": [
+        {
+          "versionId": "v2026-09-archived",
+          "status": "archived",
+          "effectiveFrom": null,
+          "evidence": {
+            "snapshotId": "AU500-S1-archived-20260915",
+            "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "You can be in or outside Australia when you apply for the visa and when we decide on your application. If you are in Australia you must hold an eligible substantive visa.",
+            "quoteHash": "262be26502033477c7c6d4064b2717235c6a0b5a8f547d4b8ead7763dbc67788",
+            "capturedAt": "2026-12-08T01:36:07.251Z",
+            "label": "ARCHIVED SNAPSHOT"
+          }
+        },
+        {
+          "versionId": "v2026-10-02",
+          "status": "live",
+          "effectiveFrom": "2026-10-02",
+          "evidence": {
+            "snapshotId": "AU500-S1-live",
+            "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "From 2 October 2026, most Student visa applications must be lodged outside Australia. Most applicants must apply from outside Australia.",
+            "quoteHash": "8fb6f319d5114513d98ac25613eacac0a963069facac84abf6274a0f8b63bc1d",
+            "capturedAt": "2026-12-08T01:35:58.315Z",
+            "label": "OFFICIAL SOURCE"
+          }
+        }
+      ],
+      "corroboration": [
+        {
+          "snapshotId": "AU500-S2-live",
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+          "quote": "From 2 October 2026, there are new rules for Student visa (subclass 500) and Student Guardian (subclass 590) visas. The rules change who can apply for and be granted a visa while in Australia, and whether family members can be included",
+          "quoteHash": "bdf49abcadb19c186b6aade7598c650451bc5c6960d7554412a47f7215f25013",
+          "capturedAt": "2026-12-08T01:36:01.098Z",
+          "label": "OFFICIAL SOURCE"
+        }
+      ]
+    },
+    {
+      "ruleId": "AU500-R2-FURTHER-STUDENT-VISA-ONSHORE",
+      "title": "Review further Student visa application by a current Student visa holder in Australia",
+      "sourceId": "AU500-S1",
+      "status": "verified",
+      "severity": "high",
+      "appliesWhen": {
+        "all": [
+          {
+            "fact": "applicationLocation",
+            "op": "eq",
+            "value": "onshore"
+          },
+          {
+            "fact": "currentVisa",
+            "op": "eq",
+            "value": "student-500"
+          }
+        ]
+      },
+      "checklistImpacts": [
+        {
+          "itemId": "confirm-further-student-visa-exemption",
+          "text": "Counsellor to confirm whether the student meets an exemption to apply for a further Student visa in Australia, per the official Student visa page."
+        }
+      ],
+      "reviewInstruction": "Check the official \"Meet an exemption to apply for a further student visa in Australia\" section against the student's circumstances, and whether any existing application was lodged before 2 October 2026.",
+      "versions": [
+        {
+          "versionId": "v2026-09-archived",
+          "status": "archived",
+          "effectiveFrom": null,
+          "evidence": {
+            "snapshotId": "AU500-S1-archived-20260915",
+            "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "You can be in or outside Australia when you apply for the visa and when we decide on your application. If you are in Australia you must hold an eligible substantive visa.",
+            "quoteHash": "262be26502033477c7c6d4064b2717235c6a0b5a8f547d4b8ead7763dbc67788",
+            "capturedAt": "2026-12-08T01:36:07.251Z",
+            "label": "ARCHIVED SNAPSHOT"
+          }
+        },
+        {
+          "versionId": "v2026-10-02",
+          "status": "live",
+          "effectiveFrom": "2026-10-02",
+          "evidence": {
+            "snapshotId": "AU500-S1-live",
+            "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "From 2 October 2026, new rules apply to current Student visa holders who want to lodge another Student visa application while in Australia. Most Student visa holders can no longer apply for a further Student visa in Australia.",
+            "quoteHash": "9d9e6ea95461be44fb088cea4c0890950dee68c5f3fd4c0452c1e7703d2ce9e3",
+            "capturedAt": "2026-12-08T01:35:58.315Z",
+            "label": "OFFICIAL SOURCE"
+          }
+        }
+      ],
+      "corroboration": [
+        {
+          "snapshotId": "AU500-S2-live",
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+          "quote": "a Student visa holder applying for another Student visa",
+          "quoteHash": "11fe8805cbae5ac1a3c98d2dd0a0f7b2618cebcec9ea5005f123bec696b1a773",
+          "capturedAt": "2026-12-08T01:36:01.098Z",
+          "label": "OFFICIAL SOURCE"
+        }
+      ],
+      "archivedNote": "The archived page has no separate further-visa wording; the pre-change rule for all applicants (including current Student visa holders) is the archived Apply from text."
+    },
+    {
+      "ruleId": "AU500-R3-CURRENT-VISA-LIST",
+      "title": "Review current visa subclass against the official in-Australia visa list",
+      "sourceId": "AU500-S1",
+      "status": "needs_counsellor_confirmation",
+      "confirmationReason": "The case records currentVisa only as \"other\" (no subclass), so the official list cannot be matched automatically. The live page also places this list under the heading \"Eligible visas\" while the text says holders of the listed visas cannot apply in Australia; the counsellor should read the official list directly.",
+      "severity": "high",
+      "appliesWhen": {
+        "all": [
+          {
+            "fact": "applicationLocation",
+            "op": "eq",
+            "value": "onshore"
+          },
+          {
+            "fact": "currentVisa",
+            "op": "eq",
+            "value": "other"
+          }
+        ]
+      },
+      "checklistImpacts": [
+        {
+          "itemId": "confirm-current-visa-subclass-list",
+          "text": "Counsellor to confirm the student's current visa subclass against the official list on the Student visa Eligibility tab."
+        }
+      ],
+      "reviewInstruction": "Record the current visa subclass outside ProofPass (no visa documents are collected) and compare it with the list in \"Apply from the right location\" on the official Eligibility tab.",
+      "versions": [
+        {
+          "versionId": "v2026-09-archived",
+          "status": "archived",
+          "effectiveFrom": null,
+          "evidence": {
+            "snapshotId": "AU500-S1-archived-20260915",
+            "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "You can apply in Australia if you hold a substantive visa except for one of these: Temporary Work (International Relations) visa (subclass 403) in the Domestic Worker (Diplomatic or consular) stream",
+            "quoteHash": "348e519a36b248e763682d750b000643761f3db76a2b2fa07b9d7cc3b7561a44",
+            "capturedAt": "2026-12-08T01:36:07.251Z",
+            "label": "ARCHIVED SNAPSHOT"
+          }
+        },
+        {
+          "versionId": "v2026-10-02",
+          "status": "live",
+          "effectiveFrom": "2026-10-02",
+          "evidence": {
+            "snapshotId": "AU500-S1-live",
+            "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "If you hold a visa as a primary or secondary holder on the list below you cannot apply for a student visa in Australia. There are no exemptions to this rule.",
+            "quoteHash": "b179f8ac274b7a625cc048da12e431b719b64347bdb4bacc20fecbafabd02533",
+            "capturedAt": "2026-12-08T01:35:58.315Z",
+            "label": "OFFICIAL SOURCE"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "AU500-R4-INCLUDE-FAMILY",
+      "title": "Review inclusion of family members in the application",
+      "sourceId": "AU500-S1",
+      "status": "verified",
+      "severity": "high",
+      "appliesWhen": {
+        "fact": "includesFamily",
+        "op": "eq",
+        "value": true
+      },
+      "checklistImpacts": [
+        {
+          "itemId": "confirm-family-inclusion-exemption",
+          "text": "Counsellor to confirm whether the student meets an exemption category to include family members, per the official Student visa page."
+        }
+      ],
+      "reviewInstruction": "Check the official \"Meet an exemption if you want to include family members\" section, including the same-time and same-location requirement for family members.",
+      "versions": [
+        {
+          "versionId": "v2026-09-archived",
+          "status": "archived",
+          "effectiveFrom": null,
+          "evidence": {
+            "snapshotId": "AU500-S1-archived-20260915",
+            "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "You can include family members when you lodge your visa application.",
+            "quoteHash": "806aada4c854b6d7b1252aa36691ba9dcc1e63bbd5142efa811c26172ebe1512",
+            "capturedAt": "2026-12-08T01:36:07.251Z",
+            "label": "ARCHIVED SNAPSHOT"
+          }
+        },
+        {
+          "versionId": "v2026-10-02",
+          "status": "live",
+          "effectiveFrom": "2026-10-02",
+          "evidence": {
+            "snapshotId": "AU500-S1-live",
+            "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "From 2 October 2026, new rules apply to including family members in Student visa applications. Most Student visa applicants can no longer include family members.",
+            "quoteHash": "ce72f7771031facc89bfd1071522640849589a5a1cf82c80d8f26c8f5335dd31",
+            "capturedAt": "2026-12-08T01:35:58.315Z",
+            "label": "OFFICIAL SOURCE"
+          }
+        }
+      ],
+      "corroboration": [
+        {
+          "snapshotId": "AU500-S2-live",
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+          "quote": "thinking about including family members in your Student visa application",
+          "quoteHash": "a8c710d8309e04382e439522cde623ae14293ee61a88c8f678b9fd25308abc6f",
+          "capturedAt": "2026-12-08T01:36:01.098Z",
+          "label": "OFFICIAL SOURCE"
+        }
+      ]
+    },
+    {
+      "ruleId": "AU500-R5-SUBSEQUENT-ENTRANT",
+      "title": "Review plans for family members to join later as subsequent entrants",
+      "sourceId": "AU500-S1",
+      "status": "needs_counsellor_confirmation",
+      "confirmationReason": "The live \"Include family in some circumstances\" block states family members cannot apply as a subsequent entrant \"in any circumstance\", but the live page still contains \"All subsequent entrants (family members who apply after we have granted you a visa) must attach evidence of financial capacity\" and transitional wording for applications lodged before 2 October 2026. The case does not record whether an earlier application exists.",
+      "severity": "high",
+      "appliesWhen": {
+        "fact": "includesFamily",
+        "op": "eq",
+        "value": true
+      },
+      "checklistImpacts": [
+        {
+          "itemId": "confirm-subsequent-entrant-plan",
+          "text": "Counsellor to confirm how the official page applies to family members joining later, including the lodgement date of any existing application."
+        }
+      ],
+      "reviewInstruction": "Read the official \"Include family in some circumstances\" block and the transitional wording together, then confirm with the student whether family members are planned to join later.",
+      "versions": [
+        {
+          "versionId": "v2026-09-archived",
+          "status": "archived",
+          "effectiveFrom": null,
+          "evidence": {
+            "snapshotId": "AU500-S1-archived-20260915",
+            "url": "https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "Your family members can also apply as a subsequent entrant (at a later time, separate from your application) in ImmiAccount",
+            "quoteHash": "9415434ce3a0c9ffc24062a5e4396fad8525ee1e6bf88cd1ac7fa2692c451d86",
+            "capturedAt": "2026-12-08T01:36:07.251Z",
+            "label": "ARCHIVED SNAPSHOT"
+          }
+        },
+        {
+          "versionId": "v2026-10-02",
+          "status": "live",
+          "effectiveFrom": "2026-10-02",
+          "evidence": {
+            "snapshotId": "AU500-S1-live",
+            "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500",
+            "quote": "Your family members cannot apply as a subsequent entrant (at a later time, separate from your application) in any circumstance.",
+            "quoteHash": "2940eb7d28b9e8e072ece216774628676c49cd09e4154103e1697a2b70e30a9e",
+            "capturedAt": "2026-12-08T01:35:58.315Z",
+            "label": "OFFICIAL SOURCE"
+          }
+        }
+      ],
+      "corroboration": [
+        {
+          "snapshotId": "AU500-S2-live",
+          "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590",
+          "quote": "considering whether family members can join you later",
+          "quoteHash": "2db9257cf479b84475b7084c0690ed8af5cbb0c09211413101d56a63bc2b5753",
+          "capturedAt": "2026-12-08T01:36:01.098Z",
+          "label": "OFFICIAL SOURCE"
+        }
+      ]
+    }
+  ]
+}
