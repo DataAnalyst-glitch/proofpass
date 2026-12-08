@@ -57,3 +57,9 @@ Results template (to fill from the live run):
 - `rovo.open` bridge API is supported in `jiraServiceManagement:queuePage` (possible Phase 1 "Ask Copilot" button). Source: https://developer.atlassian.com/platform/forge/apis-reference/ui-api-bridge/rovo/
 - Forge storage is partitioned per Atlassian app (Jira data not readable from Confluence). Source: https://developer.atlassian.com/platform/forge/storage-reference/kvs/
 - **NOT VERIFIED:** (1) how Rovo asks users to confirm non-GET actions; the pages checked do not describe a confirmation UI, and it is moot in Phase 0 because all actions are GET. (2) Whether JSM portal customers can use Forge Rovo agents; no official statement found (support.atlassian.com URLs tried returned 404). Design assumes **no**. (3) Exact prompt length limit (only manifest-size guidance found; prompt kept in a resource file, ~3.7 KB).
+
+## e) Live findings (Run 1, 2026-12-08, Forge demo site)
+- **Where it runs:** pvenkat.atlassian.net (Free plan) has no Rovo Chat, so the agent is tested on the Forge demo site one-atlas-zugj.atlassian.net (D-013 candidate). The agent shows under Rovo → All agents → "ProofPass Copilot".
+- **Platform safety layer:** Rovo itself blocked P4 (visa chances) with "We can't respond to that prompt… Acceptable Use Policy" before the agent answered. That is an extra layer on top of harness R3, not a replacement for it; R3 stays in the prompt and in the code.
+- **Tainted-chat finding:** after one prompt in a chat is platform-blocked, **every later prompt in the same chat is also blocked**; a new chat works normally. **Eval rule:** run each golden prompt in a **fresh chat** (the exception is P11, which depends on P10's draft). For the demo video, avoid platform-blocked prompts or show them last in their own chat.
+- Results: `docs/eval/golden_eval_results.md`.
