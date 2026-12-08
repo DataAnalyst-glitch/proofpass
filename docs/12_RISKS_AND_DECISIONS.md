@@ -255,3 +255,20 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
   4. "Reset demo metrics" also removes the pre-split legacy aggregate key. On this demo site that key holds demo decisions only.
   5. Updates signed before the type tag (L4) no longer verify. None existed outside this session: the live test update was published on 5.5.0 and removed by `--reset-review`.
 - **"Site admin" wording:** the server check is the global Jira `ADMINISTER` permission, so the UI says "Jira admin". D-031 used "site admin" informally; the intent (admin-only) is met.
+
+## D-033 — Single bonus prize: Best Agents; Best MCP skipped (owner, 2026-12-08)
+- **Decision:** enter **Best Agents** as the one bonus prize. Do not build `rovo:mcp` and do not enter "Best app with Atlassian MCP". This closes D-011 and the optional MCP item in Phase 5 (P360-7).
+- **Reasons:**
+  1. **Only one bonus prize per submission.** Rules: "The same Submission can win up to one Grand Prize and one Bonus Prize." MCP would compete with Best Agents, not add to it. ProofPass already qualifies for Best Agents: a `rovo:agent` with 6 reusable actions, live-verified.
+  2. **`rovo:mcp` is Preview.** Outside access is off by default and must be switched on per site by an admin, which is an extra setup step for judges. From 2027-01-05, deploys also need `app.rovo` metadata.
+  3. **Effort.** The proposed `get_rule_status(country, rule)` tool (option B: new action, handler and tests) is about 5–6 h, over the 4 h limit. Option A (expose `get-official-sources` as-is, about 2–3 h) adds no new capability.
+  4. **Cut order** in docs/08: MCP is cut first.
+- **Rule quotes** (https://codegeist2026.devpost.com/rules, read 2026-12-08):
+  - Best app with Atlassian MCP ($1,500 USD, 6 awards): "All Eligible Submissions that's a Forge app that exposes tools via the Atlassian MCP server using the rovo:mcp module. These can also be combined with open-source skill.md files which users can add to their third party agents."
+  - Best Agents - Rovo/Assignable agents ($1,500 USD, 6 awards): "All Eligible Submissions that's a Forge app that uses the rovo:agent module, the rovo:agentConnector module, or apps with reusable rovo:skill rovo:action that other agents can invoke as tools."
+  - Multiple prizes: "The same Submission can win up to one Grand Prize and one Bonus Prize."
+  - Submission form: "Select the Category and Bonus Prizes the Project is submitted into. Provide any applicable write-up associated with the Bonus Prize selected."
+  - Submission Period ends Tuesday, December 22, 2026 (12:00 pm Pacific Time).
+- **Source discrepancy:** https://codegeist.devpost.com/rules serves the **Codegeist 2024** rules (no MCP prize). The 2026 rules are at **https://codegeist2026.devpost.com/rules**. Always use the 2026 URL.
+- **Forge docs checked (2026-12-08):** https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/ and https://developer.atlassian.com/platform/forge/build-a-hello-world-rovo-mcp/. `rovo:mcp` exposes existing actions as tools, hosted at `https://mcp.atlassian.com/forge/<appId>` with OAuth 2.1. Rovo Studio custom agents can use the tools.
+- **Not changed:** code, manifest, scopes, deploy.
