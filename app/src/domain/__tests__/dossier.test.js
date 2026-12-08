@@ -42,8 +42,8 @@ test('body escapes markup from untrusted values', () => {
 });
 
 test('body never contains personal-data fields even if present on input', () => {
-  const body = buildDossierBody([{ ...records[0], reporter: 'lakshmi', accountId: 'qm:secret', email: 'x@y.z' }]);
-  for (const s of ['lakshmi', 'qm:secret', 'x@y.z']) assert.equal(body.includes(s), false);
+  const body = buildDossierBody([{ ...records[0], reporter: 'Customer A Name', accountId: 'qm:secret', email: 'x@y.z' }]);
+  for (const s of ['Customer A Name', 'qm:secret', 'x@y.z']) assert.equal(body.includes(s), false);
 });
 
 test('body is deterministic for the same records (stable for no-op detection)', () => {

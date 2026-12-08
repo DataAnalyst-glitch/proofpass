@@ -11,6 +11,10 @@
 
 const SITE = (process.env.P360_SITE || 'https://pvenkat.atlassian.net').replace(/\/$/, '');
 const PROJECT = process.env.P360_KEY || 'P360';
+if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
+  console.error('p360: P360_SITE must be https://<name>.atlassian.net (credentials are only sent there)');
+  process.exit(1);
+}
 const KEY_RE = /^[A-Z][A-Z0-9_]+-[1-9][0-9]*$/;
 
 const fail = (msg) => {

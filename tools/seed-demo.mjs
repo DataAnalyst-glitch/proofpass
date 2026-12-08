@@ -8,13 +8,23 @@
 //        node tools/seed-demo.mjs --verify   (read-back only, writes nothing)
 
 const SITE = (process.env.DEMO_SITE || 'https://one-atlas-zugj.atlassian.net').replace(/\/$/, '');
+if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
+  console.error('seed-demo: DEMO_SITE must be https://<name>.atlassian.net (credentials are only sent there)');
+  process.exit(1);
+}
 const VERIFY_ONLY = process.argv.includes('--verify');
 const PROJECT = { key: 'ADV', name: 'ProofPass Advisory' };
 const SPACE = { key: 'PPDOS', name: 'ProofPass Dossiers – SAMPLE DATA' };
+// Test customers are +aliases of the owner's own FORGE_EMAIL, built at run time so no address is committed to Git.
+const alias = (tag) => {
+  const [local, domain] = String(process.env.FORGE_EMAIL || '').split('@');
+  if (!local || !domain) { console.error('seed-demo: FORGE_EMAIL must be set'); process.exit(1); }
+  return `${local.split('+')[0]}+${tag}@${domain}`;
+};
 const CUSTOMERS = [
-  { ref: 'student1', email: 'test-student-1@example.com', displayName: 'Test Student One – SAMPLE DATA',
+  { ref: 'student1', email: alias('student1'), displayName: 'Test Student One – SAMPLE DATA',
     summary: 'SAMPLE DATA – Test Student One – AU 500 case' },
-  { ref: 'student2', email: 'test-student-2@example.com', displayName: 'Test Student Two – SAMPLE DATA',
+  { ref: 'student2', email: alias('student2'), displayName: 'Test Student Two – SAMPLE DATA',
     summary: 'SAMPLE DATA – Test Student Two – AU 500 case' },
 ];
 const TEMPLATES = [
@@ -24,7 +34,9 @@ const TEMPLATES = [
 const DESCRIPTION = 'SAMPLE DATA – ProofPass Codegeist demo. Contains no real personal data.';
 
 const created = [];
-const mask = (id) => (typeof id === 'string' ? `${id.slice(0, 10)}…` : String(id));
+const mask = (id) => (typeof id === 'string' && id ? 'account ok' : 'no account');
+// Error output: HTTP status + Jira error messages only (never whole bodies, which may contain emails).
+const safeErr = (d) => JSON.stringify(d?.errorMessages ?? d?.errorMessage ?? d?.errors ?? '').slice(0, 200);
 const die = (msg) => { console.error(`seed-demo: ${msg}`); process.exit(1); };
 
 const auth = () => {
@@ -46,7 +58,7 @@ const call = async (method, path, body, extra = {}) => {
 };
 const must = async (...args) => {
   const r = await call(...args);
-  if (!r.ok) die(`${args[0]} ${args[1].split('?')[0]} -> HTTP ${r.status} ${JSON.stringify(r.data.errorMessages ?? r.data.errors ?? r.data.message ?? r.data).slice(0, 300)}`);
+  if (!r.ok) die(`${args[0]} ${args[1].split('?')[0]} -> HTTP ${r.status} ${safeErr(r.data)}`);
   return r.data;
 };
 const EXP = { 'X-ExperimentalApi': 'opt-in' };
@@ -66,7 +78,7 @@ const ensureProject = async (leadAccountId) => {
     if (last.ok) { created.push(`project ${PROJECT.key}`); console.log(`+ project ${PROJECT.key} created (id ${last.data.id}, template ${projectTemplateKey})`); return { id: String(last.data.id) }; }
     console.log(`  template ${projectTemplateKey} -> HTTP ${last.status}`);
   }
-  die(`could not create project: ${JSON.stringify(last?.data).slice(0, 300)}`);
+  die(`could not create project: HTTP ${last?.status} ${safeErr(last?.data)}`);
 };
 
 const findServiceDesk = async () => {
@@ -102,7 +114,8 @@ const findUserByEmail = async (email) => {
   const r = await call('GET', `/rest/api/3/user/search?query=${encodeURIComponent(email)}&maxResults=10`);
   if (!r.ok) return null;
   const list = Array.isArray(r.data) ? r.data : [];
-  return list.find((u) => (u.emailAddress || '').toLowerCase() === email.toLowerCase()) || (list.length === 1 ? list[0] : null);
+  // Exact email match only: never fall back to some other single search result.
+  return list.find((u) => (u.emailAddress || '').toLowerCase() === email.toLowerCase()) || null;
 };
 
 // The reporter of this customer's SAMPLE request, if it exists (read directly, no search index).
@@ -127,7 +140,7 @@ const ensureCustomer = async (sdId, c) => {
     if (r.ok) { accountId = r.data.accountId; created.push(`customer ${c.ref}`); console.log(`+ customer ${c.ref} created (${mask(accountId)})`); }
     else {
       accountId = (await findUserByEmail(c.email))?.accountId;
-      if (!accountId) die(`customer ${c.ref}: create HTTP ${r.status} ${JSON.stringify(r.data).slice(0, 200)} and lookup failed`);
+      if (!accountId) die(`customer ${c.ref}: create HTTP ${r.status} ${safeErr(r.data)} and exact-email lookup failed`);
       console.log(`= ${c.ref} existing account found after create refused (${mask(accountId)})`);
     }
   }
@@ -170,7 +183,7 @@ const ensureSpace = async () => {
     console.log(`  v2 space create -> HTTP ${r.status}; trying v1`);
     r = await call('POST', '/wiki/rest/api/space', { key: SPACE.key, name: SPACE.name, description: { plain: { value: DESCRIPTION, representation: 'plain' } } });
   }
-  if (!r.ok) die(`space create HTTP ${r.status} ${JSON.stringify(r.data).slice(0, 200)}`);
+  if (!r.ok) die(`space create HTTP ${r.status} ${safeErr(r.data)}`);
   created.push(`space ${SPACE.key}`);
   console.log(`+ space ${SPACE.key} created (id ${r.data.id})`);
   return r.data.id;

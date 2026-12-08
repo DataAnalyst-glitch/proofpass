@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { getCaseView, DENIED } from '../case-view.js';
 
 // SAMPLE DATA account ids (shape of real JSM customer ids, not real people).
-const LAKSHMI = 'qm:sample:adv1-reporter';
+const CUSTOMER_A = 'qm:sample:adv1-reporter';
 const STUDENT2 = 'qm:sample:adv2-reporter';
 
-// Fake JSM: ADV-1 reported by LAKSHMI with no participants; ADV-2 reported by STUDENT2.
+// Fake JSM: ADV-1 reported by CUSTOMER_A with no participants; ADV-2 reported by STUDENT2.
 const fakeJsm = () => {
   const calls = [];
   const requests = {
-    'ADV-1': { reporter: LAKSHMI, participants: [] },
+    'ADV-1': { reporter: CUSTOMER_A, participants: [] },
     'ADV-2': { reporter: STUDENT2, participants: [] },
   };
   return {
@@ -47,14 +47,14 @@ test('student2 sees their own case ADV-2', async () => {
 });
 
 test('reporter of ADV-1 sees ADV-1', async () => {
-  const result = await getCaseView({ viewerAccountId: LAKSHMI, requestKey: 'ADV-1' }, fakeJsm());
+  const result = await getCaseView({ viewerAccountId: CUSTOMER_A, requestKey: 'ADV-1' }, fakeJsm());
   assert.equal(result.visible, true);
   assert.equal(result.requestKey, 'ADV-1');
 });
 
 test('invalid request key is denied without calling JSM', async () => {
   const jsm = fakeJsm();
-  const result = await getCaseView({ viewerAccountId: LAKSHMI, requestKey: '../ADV-1' }, jsm);
+  const result = await getCaseView({ viewerAccountId: CUSTOMER_A, requestKey: '../ADV-1' }, jsm);
   assert.deepEqual(result, DENIED);
   assert.equal(jsm.calls.length, 0);
 });
@@ -66,6 +66,6 @@ test('JSM lookup failure fails closed', async () => {
     },
     getParticipantAccountIds: async () => [],
   };
-  const result = await getCaseView({ viewerAccountId: LAKSHMI, requestKey: 'ADV-1' }, jsm);
+  const result = await getCaseView({ viewerAccountId: CUSTOMER_A, requestKey: 'ADV-1' }, jsm);
   assert.deepEqual(result, DENIED);
 });

@@ -101,7 +101,7 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 - **Risk:** the 2027-03-07 expiry must be after Codegeist judging. Verify the judging window, and re-provision plus re-seed if needed (all scripted, below).
 - **Later migration (not done; all scriptable via REST with Node fetch):**
   1. JSM project (key ADV) + request type(s) + portal.
-  2. Two SAMPLE customers (lakshmi-equivalent and Test Student Two), plus SAMPLE requests ADV-1/ADV-2 raised for them (needs the experimental customer API header).
+  2. Two SAMPLE customers (Test Student One and Test Student Two), plus SAMPLE requests ADV-1/ADV-2 raised for them (needs the experimental customer API header).
   3. Confluence space PPDOS.
   4. Run "Check official sources" on Today's Desk (Jira KVS records) and "Write Confluence dossier".
   5. Optional: queue setup. P360 stays on pvenkat.

@@ -70,7 +70,7 @@ Confluence writes use **asUser** (the counsellor who clicks is the author of rec
 - `forge install list` → installation `22d0ac73-…`, development, Jira (required) + Confluence, version 3, Up-to-date.
 
 ## 7. Test data created (all SAMPLE DATA)
-- JSM customer "Test Student Two – SAMPLE DATA" (`test-student-2@example.com`), added to ADV (HTTP 204). It was not listed by the customer API until activated; activated by the owner via the JSM invite.
+- JSM customer "Test Student Two – SAMPLE DATA" (owner's +student2 email alias), added to ADV (HTTP 204). It was not listed by the customer API until activated; activated by the owner via the JSM invite.
 - ADV-2 "SAMPLE DATA – Test Student Two – AU 500 case" (HTTP 201), reporter = student2.
 - Confluence space PPDOS "ProofPass Dossiers" (id 458754), created via `POST /wiki/api/v2/spaces`.
 - Confluence page 491521 "SAMPLE DATA – Source dossier: AU Student visa 500".

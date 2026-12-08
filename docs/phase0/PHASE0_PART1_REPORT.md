@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Forge app installs on JSM + Jira site | **PASS** | `forge install` → "✔ Install in Jira complete!"; `forge install list`: installation `22d0ac73-6b4e-4262-9e98-808476109bbd`, development, pvenkat.atlassian.net: Jira, version 2, Up-to-date | Stop; fix environment |
 | `queuePage` renders, reads JSM requests | **PASS** | Owner Check 1 (Chrome, admin): ADV → Queues → "Today's Desk" (DEV tag), "PHASE 0 SPIKE" label, heading "Today's Desk — 5 most recent requests", row `ADV-1 \| SAMPLE DATA – Test Student – AU 500 case \| To Do`; no errors, no allow-access prompt | `jira:projectPage` |
-| Portal request panel visible to a customer account | **PASS** | Owner Check 2 (Edge, customer "lakshmi"): portal ADV-1 right sidebar "Apps → ProofPass → ProofPass: your case view (PHASE 0 SPIKE) — ADV-1"; no errors, no loading hang | Approved next step as public JSM comment |
+| Portal request panel visible to a customer account | **PASS** | Owner Check 2 (Edge, customer A (SAMPLE)): portal ADV-1 right sidebar "Apps → ProofPass → ProofPass: your case view (PHASE 0 SPIKE) — ADV-1"; no errors, no loading hang | Approved next step as public JSM comment |
 | …scoped to own request (non-participant sees nothing) | **NOT VERIFIED** | Server-side check implemented and unit-tested (6 access tests), but not exercised live with a second, non-participant customer. Deferred to Phase 1 by owner. | Same as above |
 
 ## 2. App identity
@@ -68,7 +68,7 @@ No write scopes. No `permissions.external.fetch` (no egress). No storage scope.
 - `forge lint` → "No issues found." (exit 0)
 - `forge deploy -e development --non-interactive` → "✔ Deployed … Deployed ProofPass to the development environment." (exit 0)
 - `forge install --site pvenkat.atlassian.net --product jira -e development --confirm-scopes --non-interactive` → scopes `read:jira-work`, `read:servicedesk-request`; "WARNING: You are about to install a development app to a production site…"; "✔ Install in Jira complete!" (exit 0)
-- Test request: `POST /rest/servicedeskapi/request` (serviceDeskId 1, requestTypeId 1 "Submit a request or incident", `raiseOnBehalfOf` = ADV customer "lakshmi") → **HTTP 201, ADV-1**, issueId 10000, status "To Do", reporter = lakshmi, portal link https://pvenkat.atlassian.net/servicedesk/customer/portal/1/ADV-1. Two earlier curl attempts returned HTTP 400 "There was an error parsing JSON" because Git Bash mangled the argument; the third attempt used Node `fetch` with a duplicate-summary check first. No duplicate was created.
+- Test request: `POST /rest/servicedeskapi/request` (serviceDeskId 1, requestTypeId 1 "Submit a request or incident", `raiseOnBehalfOf` = ADV customer A (SAMPLE)) → **HTTP 201, ADV-1**, issueId 10000, status "To Do", reporter = customer A, portal link https://pvenkat.atlassian.net/servicedesk/customer/portal/1/ADV-1. Two earlier curl attempts returned HTTP 400 "There was an error parsing JSON" because Git Bash mangled the argument; the third attempt used Node `fetch` with a duplicate-summary check first. No duplicate was created.
 
 ## 8. Git
 `52e83ba` pack import · `ecb87da` Forge skills + MCP config · `fe98d3b` app scaffold · `2a531f4` spikes A+B · `6a02766` privacy policy · (this report commit).
