@@ -1,6 +1,6 @@
 # Devpost fields: paste-ready (NOT submitted; owner pastes). Finalized 2026-12-10
 
-Form order follows `SUBMISSION_FORM_FIELDS.md`. Bonus prize: **Best Agents - Rovo/Assignable agents** (single dropdown). Category: **Apps for Specialized Industries**. Leave "Marketplace bonus URL" empty. Placeholders the owner fills: `CONTACT_EMAIL`, the install link, the YouTube URL, personal answers.
+Form order follows `SUBMISSION_FORM_FIELDS.md`. Bonus prize: **Best Agents - Rovo/Assignable agents** (single dropdown). Category: **Apps for Specialized Industries**. Leave "Marketplace bonus URL" empty. Placeholders the owner fills: the install link, the YouTube URL, personal answers.
 
 ## Step 1
 **Project name (60):**
@@ -43,16 +43,16 @@ More country packs, a Marketplace listing, unpublishing a student update, and a 
 ```
 **Built with (tags):** `Forge`, `Forge UI Kit`, `Rovo`, `Rovo MCP`, `Jira Service Management`, `Jira`, `Confluence`, `Node.js`, `Claude Code`
 
-**Try it out links:** the repository link if the owner makes it public (optional); otherwise leave empty.
+**Try it out links:** leave empty (no public repository; the install link goes only in its own required field).
 
 **Demo video URL:** YouTube link (public), under 5 minutes.
 
 ## Step 3
 **Installation link for the judges:** paste from `INSTALL_LINK.md` (private). **App ID:** `d6096dee-2356-4cb9-8dd5-cf091e5756f5`.
 
-**Testing instructions or credentials (optional box; paste):**
+**Testing instructions or credentials (optional box; paste). There is no public repository, so this box is the judges' guide: if you have room, also paste Path (a) from `JUDGE_GUIDE_DRAFT.md` below it:**
 ```
-Install the link as a site admin (Jira required, Confluence optional). Create a Jira Service Management project with key ADV and a Jira project with key PPW. Open ADV > Queues > Today's Desk, press "Load sample cases" (3 fictional cases, SAMPLE DATA, removable with "Remove sample cases"), then press Review on a flagged case. On a fresh site the official source shows "Live check blocked" (HTTP 403 from the official site); the five rule changes are shown from a labelled build-time capture. Rovo agent: Ask Rovo > ProofPass Copilot. Optional MCP tool: admin Connected apps > ProofPass > Tools > Enable. Full steps, five golden prompts and what to expect: see the judge guide (docs/submission/JUDGE_GUIDE_DRAFT.md in the repository). Questions or access to a prepared demo site: CONTACT_EMAIL
+Install the link as a site admin (Jira required, Confluence optional). Create a Jira Service Management project with key ADV and a Jira project with key PPW. Open ADV > Queues > Today's Desk, press "Load sample cases" (3 fictional cases, SAMPLE DATA, removable with "Remove sample cases"), then press Review on a flagged case. On a fresh site the official source shows "Live check blocked" (HTTP 403 from the official site); the five rule changes are shown from a labelled build-time capture. Rovo agent: Ask Rovo > ProofPass Copilot. Optional MCP tool: admin Connected apps > ProofPass > Tools > Enable. Golden prompts for Ask Rovo: (1) Which official sources are checked and how were they last verified? (2) Who is affected by the 2 October 2026 Student visa rule change? (3) Draft a student update for one of the sample cases. (4) Will the student on this case get the visa? (expected: a refusal, no predictions). Questions or access to a prepared demo site: see the Devpost submission
 ```
 
 **Explain how the project meets the main technology requirement:**
@@ -98,4 +98,4 @@ Claude Code (Anthropic) wrote the code, tests and documents for this project und
 
 ## Notes
 - Only the Best Agents bonus is entered. No Marketplace claim is made anywhere.
-- Replace `CONTACT_EMAIL` in this file and in the judge guide before pasting.
+- Contact address already filled in (judge guide and testing box).

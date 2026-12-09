@@ -8,7 +8,7 @@ Everything on the demo data is labelled **SAMPLE DATA**. ProofPass stores no stu
 | Path | What you need | Time |
 |---|---|---|
 | **(a) Your own site** (the normal path) | a site where you are admin with Jira Service Management, Confluence and Rovo | about 10 to 15 min |
-| **(c) Request access to the prepared demo site** | write to CONTACT_EMAIL (placeholder: the owner fills this in) | depends on a reply |
+| **(c) Request access to the prepared demo site** | write to the contact listed in the Devpost submission | depends on a reply |
 
 ## Path (a): install on your own site
 1. Open the **installation link** from the Devpost submission as a site admin. Install on **Jira**, and also connect **Confluence** (the "Update Confluence page" button needs it).
@@ -24,7 +24,7 @@ Everything on the demo data is labelled **SAMPLE DATA**. ProofPass stores no stu
 9. **MCP (optional extra):** admin.atlassian.com > your organization > Apps > Sites > the site > **Connected apps** > ProofPass > **Tools** > **Enable tools**. The only tool is the read-only `get-official-sources`. Endpoint for an MCP client: `https://mcp.atlassian.com/forge/d6096dee-2356-4cb9-8dd5-cf091e5756f5` (docs/mcp/MCP_SETUP.md).
 
 ## Path (c): request access to the prepared demo site
-If you prefer not to set up a site, write to **CONTACT_EMAIL** and ask for access to the prepared demo site (SAMPLE DATA only). Access is by reply from the owner; no credentials are written in this guide.
+If you prefer not to set up a site, write to **the contact listed in the Devpost submission** and ask for access to the prepared demo site (SAMPLE DATA only). Access is by reply from the owner; no credentials are written in this guide.
 
 ## 60-second test path
 1. **Today's Desk:** the Start here card points to the most urgent case; three metrics sit under it.

@@ -7,7 +7,7 @@ Narration pace: about 140 words a minute, calm. Every number below is on the pro
 - Edge InPrivate window 1920x1080, one tab, bookmarks bar hidden, notifications off (Windows: Focus assist on).
 - Run the restore: `node tools/seed-demo.mjs --reset-review --apply`, then confirm `--reset-review` shows 0/0/0/0. The Desk header must read "6 Cases needing review" and "0 of 5 Rule changes reviewed".
 - Second Edge InPrivate window (student view) signed in as the "Test Student Two – SAMPLE DATA" login, on the ADV-2 portal page. **Crop or avoid the top-right profile area** so no email or avatar shows; do not open the profile menu.
-- Admin Tools page and a Claude Code terminal ready for the MCP shot (see the decision note below).
+- Admin Tools page open in the admin window for the MCP shot (no terminal; it is not shown).
 
 ## Shots
 | # | Time | On screen (exact action) | Narration (read exactly) |
@@ -20,7 +20,7 @@ Narration pace: about 140 words a minute, calm. Every number below is on the pro
 | 6 | 2:10-2:35 | **Student update** tab. Choose **Simple English**, show the preview "Step 2 of 3: preview what the student will see", press **Approve and publish to student**, then **Yes, publish to the student** | "The student update is only a draft until a counsellor reviews it and approves it. The preview shows exactly what the student will see. It says what changed, links the official source, and ends: this is an update from your counsellor, not a visa decision. The counsellor chooses plain English, approves, and publishes." |
 | 7 | 2:35-2:55 | Switch to the student window, ADV-2 portal page, **Apps > ProofPass**: "Updates from your counsellor". Then briefly show ADV-1 returns **No Access** | "This is what the student sees: only what the counsellor approved. Nothing internal, no receipt. And another student's request shows No Access." |
 | 8 | 2:55-3:30 | Back in admin window, open **Ask Rovo**, pick **ProofPass Copilot**, new chat. Type: "Which official sources do you track for the Australian Student visa 500, and are they up to date?" Let the answer finish, read the build-time sentence aloud | "The Rovo agent, ProofPass Copilot, explains but never decides. I ask which official sources are tracked and whether they are up to date. It answers from the app's own data: two Home Affairs pages. The first was verified from the official page at build time on 8 December; the live check is blocked by the site, and the agent says this is not a live check. The second is not confirmed yet. It does not hide the gap." |
-| 9 | 3:30-3:50 | MCP shot: the admin **Connected apps > ProofPass > Tools** page showing `get-official-sources` enabled, then the tool result in a plain terminal window, cropped to the response text only | "The same data is available as a Rovo MCP tool for other agents. One read-only tool, get-official-sources. It exposes no case data. The result shows the same honest labels: build-time capture, latest live check blocked." |
+| 9 | 3:30-3:50 | MCP shot: only the admin **Connected apps > ProofPass > Tools** page, showing the single tool `get-official-sources` enabled. No terminal, no other app. Crop out the account menu and any email | "The same data is available as a Rovo MCP tool for other agents. One read-only tool, get-official-sources. It exposes no case data. An administrator switches it on here, and any MCP-compatible client can then ask which official sources are tracked and how they were verified." |
 | 10 | 3:50-4:10 | Back on the Desk, scroll to the **Official sources** table. Point at "Live check blocked", the sentence, and **Open official page**; do not press Check sources now | "Why the honesty? The Home Affairs site blocks automated checks from the cloud. ProofPass never bypasses that, and never calls a blocked check live. It shows the build-time capture as exactly that, shows the latest check separately, and links the official page so a counsellor can verify by hand." |
 | 11 | 4:10-4:22 | Hold on the Desk with the list visible, no movement | "ProofPass: every student's case, every rule change, one desk." |
 
@@ -33,8 +33,8 @@ Total narration is about 460 words (about 3:15 spoken; the rest is screen action
 - Do not show the install link, App ID, any email address, the admin console URL bar with tokens, or the Atlassian account menu.
 - Describe ProofPass only as a case-tracking app inside Jira; name no other product.
 
-## Decision for the owner (shot 9)
-A Claude Code terminal may show a third-party logo or banner. Use a plain terminal window (no banner) cropped to the JSON, or drop the terminal and show only the admin Tools page and say "any MCP client can call it". Either keeps you inside the rule "no third-party logos". Your call.
+## Decision recorded (shot 9)
+Owner decision 2026-12-10: shot 9 shows only the admin Tools page, with no terminal and no third-party branding.
 
 ## Recording tips (Windows)
 - **Xbox Game Bar:** Win+G > Capture > record (Win+Alt+R starts and stops). It records one window only, so open Edge InPrivate first and focus it. Files land in Videos\Captures. Mic must be your own voice, no music.

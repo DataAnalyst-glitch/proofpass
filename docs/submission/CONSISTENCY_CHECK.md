@@ -27,11 +27,11 @@ Source of truth: `app/manifest.yml`, `app/packs/au-500.json`, `npm test` (319 pa
 "six": only "six reusable GET actions", "six cases needing review" and the video note "do not say six rule changes" (all correct). "CRM", "student profile": none in product text. "Teamwork Graph": only in rule quotes and "not pursued" lines of older internal files (RULES_VERIFIED, RULES_AUDIT A1, SUBMISSION_CHECKLIST, BONUS_PRIZE_OPTIONS, SUBMISSION_FORM_FIELDS); none of the seven files reviewed by QA contains it. "live": used for a source only as "not a live check", "the live check is blocked", "Live check blocked", or as the old VIDEO_SHOTS "working live" (meaning running; superseded).
 
 ## Owner decisions needed
-1. **CONTACT_EMAIL** (judge guide path (c) and testing box).
-2. **Shot 9 (MCP) in the video:** plain terminal cropped to the JSON, or only the admin Tools page (no third-party branding either way).
-3. **pvenkat:** accept two installs (production plus development v5) or uninstall development there yourself.
+1. ~~CONTACT_EMAIL~~ done 2026-12-10 (filled in).
+2. ~~Shot 9~~ decided: admin Tools page only.
+3. ~~pvenkat~~ done: development uninstalled, pvenkat is clean.
 4. **AI tools paragraph:** keep the sentence "I ran the owner check…" only if true after Dec 11.
-5. **Repository link** in "Try it out": add only if you make the repo public.
+5. ~~Repository link~~ decided: no public repo.
 6. **India eligibility** (UNVERIFIED legal point in RULES_VERIFIED).
 7. **Terms of Service:** left "Not provided" (not required for Sharing).
 8. **Thumbnail** (3:2, no logos, no real names or emails).

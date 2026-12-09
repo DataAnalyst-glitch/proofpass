@@ -21,7 +21,7 @@
 | Submitter type, country, organization, start date, new vs existing | not started | answer New |
 | "Explain how your project meets the main technology requirement" | drafted | paste from `DEVPOST_FIELDS_DRAFT.md` |
 | English language for all materials | ready | Telugu text appears only as an optional, counsellor-reviewed feature; do not show unreviewed Telugu |
-| Repository link | optional (no rule found) | public repo only after rules verified; fresh-history copy (email in history, D-025) |
+| Repository link | not used | owner decision 2026-12-10: no public repo; "Try it out" left empty |
 | "Built with" list | in progress | Forge, UI Kit, Rovo agent, rovo:mcp, JSM, Jira, Confluence, Node, Claude Code (D-006) |
 | Privacy policy link | ready | https://gist.github.com/DataAnalyst-glitch/92d4c64bfb10e1a5a3ff665c35761568 |
 | Final re-read of rules before submit | owner-only | rules can change ("subject to change at any time") |

@@ -15,7 +15,7 @@ Real deadline stays 2026-12-22 12:00 PT (= 2026-12-23 00:30 IST) as buffer. Feat
 | # | Task | Exact clicks | Time |
 |---|---|---|---|
 | O1 | Copy the install link | Forge console > ProofPass > **Distribution** > "Installation link" > copy icon. Paste it on the `LINK:` line of `docs/submission/INSTALL_LINK.md` (gitignored). Do not paste it anywhere else yet | 3 min |
-| O2 | Choose `CONTACT_EMAIL` | Pick a mailbox you will read until Feb 2027. Tell me the address; I replace the placeholder in the judge guide and Devpost draft. Or replace it yourself with Find and Replace | 2 min |
+| O2 | ~~Choose `CONTACT_EMAIL`~~ DONE 2026-12-10 (filled in judge guide and Devpost draft; nothing to do) | Pick a mailbox you will read until Feb 2027. Tell me the address; I replace the placeholder in the judge guide and Devpost draft. Or replace it yourself with Find and Replace | 2 min |
 | O3 | Owner check | Follow `docs/OWNER_CHECK_QUICK.md`; fill its result table; tell me PASS/FAIL per line | 15 min |
 | O4 | pvenkat second-site test | Follow `docs/submission/PVENKAT_FRESH_INSTALL_TEST.md`; report back what it asks for | 25 min |
 
@@ -46,7 +46,7 @@ Real deadline stays 2026-12-22 12:00 PT (= 2026-12-23 00:30 IST) as buffer. Feat
 | Day | Task |
 |---|---|
 | Dec 11 | Fix any wording defect from O3 or O4. Read the scheduled-run result for S1/S2 on production with `forge logs -e production` and record the result and UTC time in `docs/ops/S1_BLOCK_ANALYSIS.md` section 7 once the daily trigger has fired (it had not fired by 2026-12-09 21:40 UTC). If it has not fired by Dec 12 I report it as a risk and do not trigger it by hand |
-| Dec 11 | Replace `CONTACT_EMAIL` in the judge guide and Devpost draft as soon as you give me the address |
+| done | `CONTACT_EMAIL` filled in; pvenkat development install removed (pvenkat is clean) |
 | Dec 12 | Re-run `forge install list` (read only) and confirm the demo site still has only production |
 | Dec 13 | Re-check https://codegeist2026.devpost.com/rules for changes; update `RULES_VERIFIED.md` if needed |
 | Dec 14 | Stand by for questions. No code changes |

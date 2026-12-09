@@ -4,11 +4,14 @@ Purpose: prove that a judge who has only an install link and an empty site gets 
 
 Site: https://pvenkat.atlassian.net (Free plan). Sign in as the site admin. The install link is in `docs/submission/INSTALL_LINK.md` (gitignored; do not paste it anywhere else).
 
-## Read first: pvenkat already has the development install (v5)
-`forge install list` (2026-12-10) shows ProofPass **development v5** on pvenkat. The install link installs the **production** version, so after step 1 the site will have two ProofPass installs. You will then see two "Today's Desk" entries and two Rovo agents named ProofPass Copilot (known two-installs effect, D-044).
-- **Easiest:** accept it and use the Desk that shows the SAMPLE DATA wording and the **Load sample cases** button on an empty project (the older development Desk may look different, for example no sample button).
-- **Cleaner (optional, your command, not mine):** in the repo run `cd app` then `forge uninstall` and choose pvenkat and development. This removes development data on pvenkat only. Do it only if you do not need pvenkat's development install.
-Tell me which you chose.
+## Starting state: clean pvenkat
+On 2026-12-10, with the owner's approval, the **development** install of ProofPass (v5, Jira and Confluence) was uninstalled from pvenkat. `forge install list` afterwards (read only, from `app/`):
+
+| Installation | Environment | Site | Products | Version | Status |
+|---|---|---|---|---|---|
+| b37110c1-9e84-489a-86d9-7d8bd2356bad | production | one-atlas-zugj.atlassian.net | Jira, Confluence | 2 | Up-to-date |
+
+pvenkat has **no ProofPass install**, so step 1 is a true fresh install of production and you will see exactly one Desk and one agent. The demo site was not touched. (Your existing P360 build project on pvenkat is not affected.)
 
 ## What cannot be tested on pvenkat
 - **Rovo Chat and the ProofPass Copilot agent:** the Free plan has no Rovo Chat. Skip all Rovo steps. Rovo and MCP are proven on the demo site (owner check steps 8 to 10).
@@ -32,7 +35,6 @@ Tell me which you chose.
 Steps 1 to 8 and 11 work with no error screen, the 3 sample cases appear within 10 seconds after one press and disappear after Remove, nothing says "live" for a blocked source, and no real name or email appears anywhere.
 
 ## Report back to Claude Code (copy this, fill it in)
-- Which Desk did you use (production only, or production plus development)?
 - Steps 1 to 11: PASS / FAIL / skipped, one line each, with the exact text of any error.
 - How many seconds did the sample cases take to appear?
 - Did the Desk in step 7 show the build-time sentence exactly as above?

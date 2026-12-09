@@ -367,3 +367,9 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - Dev S2 evidence saved first (`docs/submission/evidence/DEV_S2_LIVE_EVIDENCE.md`, screenshot gitignored). Then `forge uninstall` of the development installation e51131a2… on one-atlas-zugj only (Jira + Confluence). `forge install list`: production on the demo site (v2, up to date) and development on pvenkat (v5, unchanged).
 - Desk, blocked source: one calm sentence ("The official site blocks automated checks from this cloud...") and an **Open official page** link in every blocked row; grammar "was blocked". No retries, no bypass, "Check sources now" not pressed on production.
 - **Terms of Service (task 6):** not required for Sharing with an installation link (docs list none; console shows ToS "Not provided" while Distribution is "Sharing with anyone" and the link exists). Nothing written or invented. See `docs/submission/RULES_AUDIT.md` section D.
+
+## D-048 — Owner approvals before submission (2026-12-10)
+- Contact address for the judge guide and Devpost testing box filled in (CONTACT_EMAIL replaced).
+- Video shot 9 shows only the admin Tools page: no terminal, no third-party branding.
+- Development install of ProofPass uninstalled from pvenkat only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s pvenkat.atlassian.net -e development`). `forge install list` afterwards shows only production on one-atlas-zugj (v2, Up-to-date). The demo site was not touched. pvenkat now has no ProofPass install; the second-site test starts from the install link.
+- No public repository; the "Try it out" field stays empty.
