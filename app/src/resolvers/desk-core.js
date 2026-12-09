@@ -3,6 +3,7 @@
 // Every handler first checks, SERVER-SIDE, that the caller is a licensed agent of the service project the
 // page is opened in (P360-17). Fails closed. The project key comes from the invocation context only.
 import { requireAgent, rateLimit, NOT_AGENT } from '../domain/guard.js';
+import { checkSetup } from '../domain/setup.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } from '../domain/dossier.js';
 import { runLiveCheck, loadEngineState } from './live-check.js';
@@ -50,7 +51,16 @@ export const makeDeskHandlers = (deps) => {
   };
 
   return {
-    getDesk: agentOnly('getDesk', async ({ projectKey }) => desk(projectKey)),
+    getDesk: agentOnly('getDesk', async ({ projectKey }) => {
+      // First-run guard: a site without the ADV / PPW projects gets one friendly setup message, never an error page.
+      const setup = await checkSetup({ projectKey, projectExists: jira.projectExists });
+      if (setup?.blocking) {
+        log('getDesk: setup needed (' + (setup.missing.join(',') || 'wrong project') + ')');
+        return { setup };
+      }
+      const out = await desk(projectKey);
+      return setup ? { ...out, setup } : out;
+    }),
 
     // Manual "Check now" (D-019): agents only, only outside the per-source cooldown, one attempt per source.
     checkNow: agentOnly('checkNow', async ({ projectKey }) => {

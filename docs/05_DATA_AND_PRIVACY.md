@@ -1,7 +1,7 @@
 # 05 — Data, security and privacy (v3)
 
 ## Privacy by not collecting
-No document upload. No passport numbers, bank statements, financial figures, identity scans, health data. Documents exist only as checklist items with status (`Not started / Received / Verified by counsellor / Not applicable`) set by the counsellor.
+No document upload. No passport numbers, bank statements, financial figures, identity scans, health data. Documents exist only as checklist items with status (as built: `not started / collected / verified by counsellor`) set by the counsellor.
 
 ## Data classes
 - **Public:** official source snapshots, rule versions, dossiers.

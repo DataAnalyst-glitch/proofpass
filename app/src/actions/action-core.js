@@ -5,6 +5,7 @@
 // - Every output passes the PII guard before it is returned (R4, D-009).
 import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, caseReceiptsOutput, PACK_PROJECT_KEY } from '../domain/copilot.js';
 import { requireAgent } from '../domain/guard.js';
+import { ADV_NOT_FOUND } from '../domain/setup.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { signingKey } from '../resolvers/review-core.js';
 import { buildStudentDraft, DRAFT_LABEL } from '../domain/student-update.js';
@@ -55,7 +56,7 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
   };
   const isAgent = async () => (await requireAgent({ projectKey: PACK_PROJECT_KEY, getMyPermissions: jira.getMyPermissions })).ok;
 
-  return {
+  const acts = {
     getOfficialSources: safely('get-official-sources', async () => {
       const { sourceStates } = await loadEngineState({ pack, kvs });
       return sourcesFromStates(sourceStates, now());
@@ -113,5 +114,24 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
       if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
       return caseReceiptsOutput(await deskFor(), requestKey);
     }, opts),
+  };
+
+  // First-run guard (P360-54): on a site without the ADV project the case actions answer with one plain sentence
+  // instead of an error. Only a clear "does not exist" counts; an unknown answer lets the action run as before.
+  const advExists = async () => {
+    try {
+      return (await jira.projectExists(PACK_PROJECT_KEY)) !== false;
+    } catch {
+      return true;
+    }
+  };
+  const withAdv = (fn) => async (payload, context) => ((await advExists()) ? fn(payload, context) : { refused: true, setup: true, reason: ADV_NOT_FOUND });
+  return {
+    ...acts,
+    getCaseSnapshot: withAdv(acts.getCaseSnapshot),
+    draftStudentUpdate: withAdv(acts.draftStudentUpdate),
+    getAffectedCases: withAdv(acts.getAffectedCases),
+    explainCaseImpact: withAdv(acts.explainCaseImpact),
+    getCaseReceipts: withAdv(acts.getCaseReceipts),
   };
 };

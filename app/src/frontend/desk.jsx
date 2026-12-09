@@ -777,6 +777,20 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
   );
 };
 
+// ---------- first-run guard (P360-54) ----------
+// One friendly message when the ADV or PPW project is missing. Text comes from the server; no case data.
+const SetupMessage = ({ setup }) => (
+  <SectionMessage appearance={setup.blocking ? 'information' : 'warning'} title={setup.title}>
+    <Stack space="space.100">
+      <Text>{setup.message}</Text>
+      <Text><Strong>To prepare this site:</Strong></Text>
+      {setup.steps.map((step, i) => (
+        <Text key={step}>{`${i + 1}. ${step}`}</Text>
+      ))}
+    </Stack>
+  </SectionMessage>
+);
+
 // ---------- page ----------
 const App = () => {
   const [desk, setDesk] = useState(null);
@@ -814,6 +828,15 @@ const App = () => {
         <ErrorMessage result={desk} />
         <Text>Nothing was changed. Try again; if it keeps failing, ask a Jira admin to check that ProofPass is installed on this site.</Text>
         <Button appearance="primary" onClick={() => { setDesk(null); load(); }}>Try again</Button>
+      </Stack>
+    );
+  }
+
+  if (desk.setup?.blocking) {
+    return (
+      <Stack space="space.200">
+        <Heading size="large">Today's Desk</Heading>
+        <SetupMessage setup={desk.setup} />
       </Stack>
     );
   }
@@ -909,6 +932,8 @@ const App = () => {
         </Inline>
         <Text color="color.text.subtle">A flagged case needs counsellor review; ProofPass never decides outcomes. Students see only what their counsellor approves.</Text>
       </Stack>
+
+      {desk.setup && <SetupMessage setup={desk.setup} />}
 
       {needing > 0 && top ? (
         <Box xcss={startCard}>

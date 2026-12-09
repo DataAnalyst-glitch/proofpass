@@ -62,3 +62,7 @@ The Desk and case window were re-worded and calmed. Use these names when recordi
 - New shot: top of the case window with the "Why this case is flagged" box and "Show official wording" collapsed.
 
 - Note on sources: Official pages verified at build time on 2026-12-08 (identical content hash re-checked 2026-12-09); the site currently blocks the app's live check for S1 (HTTP 403), so ProofPass shows the last confirmed result and says so; S2 is live-verified. ProofPass never claims a live check that did not happen.
+
+
+## Honesty note (2026-12-10, D-041)
+Rows 1 and 3 (PHASE 0 spike screens) are superseded by row 7; do not use them. Do not show or mention anything from the README Roadmap list (readiness rubric, task generation, overdue warnings, portal header, Rovo write actions, UK pack, Marketplace). Video rules (verified from the 2026 rules): under 5 minutes, public on YouTube, footage of the Project functioning, no third-party trademarks or copyrighted music. See RULES_VERIFIED.md.

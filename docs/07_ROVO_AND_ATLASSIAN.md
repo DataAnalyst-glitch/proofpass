@@ -1,5 +1,7 @@
 # 07 — Atlassian, Forge, Rovo, MCP, Teamwork Graph (v3)
 
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists.
+
 ## Products and their real role
 - **JSM:** case intake, customer portal (student), queue page (counsellor).
 - **Jira:** linked journey tasks and approved follow-up tasks.
@@ -10,15 +12,15 @@
 ## Modules to verify in Phase 0 (official docs, current dates)
 - `jiraServiceManagement:queuePage` — agent-only page under Queues → Apps.
 - `jiraServiceManagement:portalRequestDetailPanel` (or `portalRequestDetail`) with `unlicensedAccess: [customer]`.
-- `jiraServiceManagement:portalHeader` / `portalSubheader`.
+- `jiraServiceManagement:portalHeader` / `portalSubheader`: **not built** (Roadmap).
 - `rovo:agent` + `action` modules; app compatibility configured so the agent can reach Jira and Confluence data it needs.
 - `rovo:mcp` (Preview): actions referenced become tools; external exposure is off by default and needs admin enablement. Optional.
 - `scheduledTrigger`, Forge storage, `permissions.external.fetch` for the pack's official hosts.
 - Confluence page create/update from a Jira-installed app (compatibility setting).
 
 ## Rovo actions (bounded)
-Read-only: find priority cases; explain case risk with evidence; summarise pending rule change; prepare review summary; draft student update.
-Write (confirmation + approved event required): create approved follow-up task.
+As built, six read-only (GET) actions: get official sources, get case snapshot, draft student update, get affected cases, explain case impact, get case decision receipts.
+Rovo write actions are **Roadmap, not built**: the follow-up task is created only from Today's Desk after an explicit Confirm.
 
 ## Bonus prize evidence (must be real, shown in video)
 - Best Agents: real `rovo:agent` + reusable actions invoked in the demo site.

@@ -1,5 +1,7 @@
 # 15 — Locked version changelog
 
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists. This changelog is history.
+
 ## v3.1 — (locked Dec 7, 2026, product owner: Venkat Pathuri)
 - D-007: renamed to ProofPass — Study Abroad Counsellor Desk; Rovo agent "ProofPass Copilot".
 - D-004: Australia Student visa (500) is the primary pack, using the real 2 Oct 2026 rule change; UK becomes a stretch pack (data only, zero engine changes).
@@ -15,7 +17,7 @@
 - Engine vs Pack split; country packs as JSON data files (v3.1: Australia primary, UK stretch).
 - Rule versioning, impact explainability (condition match), approval invalidation.
 - Decision Receipt per decision.
-- Three impact metrics (Active Cases at Risk, Rule Changes Reviewed, Median Review Time).
+- Three impact metrics (as built: Cases needing review, Rule changes reviewed, Median review time; D-024).
 - One case = one canonical JSM request; tasks as linked work items.
 - Phase 0 kill criteria with fallbacks; feature freeze Dec 19; submit by Dec 22 8 PM IST.
 - Judge access plan (install link + prepared demo site).

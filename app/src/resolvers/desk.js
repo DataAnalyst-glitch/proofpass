@@ -43,6 +43,14 @@ export const jiraAsUser = {
     if (!r.ok) throw new Error(`permission check HTTP ${r.status}`);
     return r.json;
   },
+  // First-run guard: only a clear 404 means the project is missing; any other answer is treated as unknown (not blocking).
+  projectExists: async (key) => {
+    if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(key)) return false;
+    const r = await jiraJson(route`/rest/api/3/project/${key}`);
+    if (r.status === 404) return false;
+    if (!r.ok) throw new Error('project check HTTP ' + r.status);
+    return true;
+  },
   // Site admin (global ADMINISTER permission), for the demo-metrics reset (D-031). Fails closed.
   isSiteAdmin: async () => {
     const r = await jiraJson(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);

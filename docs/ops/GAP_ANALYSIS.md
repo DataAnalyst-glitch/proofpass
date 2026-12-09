@@ -2,6 +2,8 @@
 
 Docs and read-only research only. Repo state: commit 5247681, app 5.9.x on **development**, `npm test` 281 pass / 0 fail (run 2026-12-10). Sources: docs 01–18, docs/12 (D-003…D-039), docs/08, OWNER_CHECK_MASTER, docs/submission/*, README, manifest, plus the pages named below. Anything not backed by the repo or an official page is marked UNVERIFIED.
 
+> **Update, Part 1 (2026-12-10, D-041).** The rules were read in Chrome (docs/submission/RULES_VERIFIED.md). Corrections to this analysis: (1) the install link **is required** by the rules, so production deploy + Sharing is mandatory; (2) **no public repo and no judge test accounts are required** by the rules (both optional extras); (3) the development TTL is **90 days after the last deployment**, enforced from 2027-02-01, so it does not by itself break judging (Jan 5 to Feb 3); (4) Marketplace: a submitted app cannot also be shared by install link, see UK_AND_MARKETPLACE_FEASIBILITY.md; (5) a first-run guard for missing ADV/PPW was built; (6) new risk: all 5 rules use source S1, so an install whose S1 live check is blocked confirms no rule change (PRODUCTION_PLAN R1).
+
 ---
 ## ONE-PAGE SUMMARY
 

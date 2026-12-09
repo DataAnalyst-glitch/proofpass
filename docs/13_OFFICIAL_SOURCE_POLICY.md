@@ -3,7 +3,7 @@
 ## Preferred source hierarchy
 Use primary government and institution sources first. Examples to verify for each claim:
 - Primary pack (v3.1): Australia — Department of Home Affairs (immi.homeaffairs.gov.au) Student visa subclass 500 pages, and Study Australia (studyaustralia.gov.au) official updates.
-- Stretch pack: UK — GOV.UK Student route pages.
+- UK — GOV.UK Student route pages: **Roadmap, not built** (D-041). No UK source is fetched by the app.
 - USA/Canada are out of scope.
 
 ## Source record

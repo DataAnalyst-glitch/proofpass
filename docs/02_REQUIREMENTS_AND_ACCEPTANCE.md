@@ -1,17 +1,19 @@
 # 02 — Requirements and acceptance criteria (v3)
 
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists.
+
 ## Epic A — Case model and intake
 - One student = one case. The JSM request the student raises (or the counsellor raises on their behalf) is the canonical Case record. Journey tasks are linked Jira work items. No second case store.
-- Intake request type collects only: name, intended intake, programme/provider (free text), CoE status, English test status, application location (onshore/offshore), current visa type (if onshore), family members included (yes/no), counsellor-visible notes. No ID numbers, no financial figures, no files.
-- On case creation, tasks are generated from the active country pack template (idempotent: re-running does not duplicate tasks).
+- **As built:** ProofPass ships no intake request type; a counsellor records the case facts in Today's Desk (enums, booleans, YYYY-MM; no names, notes or files). **Roadmap, not built:** the intake form below. Original plan: the intake request type collects only: name, intended intake, programme/provider (free text), CoE status, English test status, application location (onshore/offshore), current visa type (if onshore), family members included (yes/no), counsellor-visible notes. No ID numbers, no financial figures, no files.
+- **Roadmap, not built:** generating journey tasks from a pack template on case creation. Today the only task ProofPass creates is the PPW follow-up on an explicit Confirm (idempotent).
 
-**Accept:** one request → exactly one case + one set of tasks; re-trigger creates no duplicates; intake form contains no sensitive fields.
+**Accept (as built):** one request = one case (facts in the `proofpass.case` property); a repeated Confirm creates no duplicate task; no sensitive fields are stored.
 
 ## Epic B — Today's Desk (counsellor, JSM queue page)
-- Header counts: At Risk, Need Review, Overdue.
+- Header metrics (as built, D-024): Cases needing review, Rule changes reviewed (X of N), Median review time. **Roadmap, not built:** an Overdue count.
 - Priority queue: each row = case key, severity, reason, evidence link, next action.
 - Ranking is deterministic and documented (severity, then due date, then age). No AI ranking.
-- Warning types: `TASK_OVERDUE`, `REQUIRED_EVIDENCE_MISSING`, `VISA_PREP_GAP`, `RULE_CHANGE_REVIEW_PENDING`. Each warning names a concrete task, requirement or source; never inferred from inactivity.
+- Warnings (as built): affected by an unreviewed rule change, checklist item to check again, missing case facts. **Roadmap, not built:** `TASK_OVERDUE`, `REQUIRED_EVIDENCE_MISSING`, `VISA_PREP_GAP`. Each warning names a concrete task, requirement or source; never inferred from inactivity.
 - One-click open of a review from the queue.
 
 **Accept:** same data → same order; every row explains its reason; empty state shown when nothing is due; only licensed agents can open the page.
@@ -35,7 +37,7 @@
 
 **Accept:** no Jira write or student-visible update before approval; replayed approval creates no duplicates; new version requires new review; every decision has a receipt.
 
-## Epic E — Readiness rubric
+## Epic E — Readiness rubric (**Roadmap, not built**; replaced by the evidence checklist, D-022 §3)
 - Categories (AU pack): Offer & CoE, English Test, Genuine Student statement, Financial Capacity, Health Cover (OSHC), Visa Application, Pre-departure. (UK stretch pack: Offer & CAS, English Test, Academic Documents, Financial Evidence, Visa Application, Pre-departure.)
 - Each category: complete / required / blocked / unknown counts and a deterministic percentage, with the missing items listed.
 - Label always shown: **Task/document completeness only — not an admission or visa probability.**
@@ -43,24 +45,24 @@
 **Accept:** calculation reproducible from task data; missing items listed; label visible wherever the percentage appears.
 
 ## Epic F — Student portal (JSM customer portal)
-- Request detail panel on the student's own case: progress, readiness rubric, approved next steps, evidence status.
+- Request detail panel on the student's own case (as built): the updates the counsellor approved and published, with official sources and the disclaimer. **Roadmap, not built:** progress and readiness rubric.
 - Shows only approved, student-visible content; staff notes and unapproved proposals never appear.
-- Header/subheader: general ProofPass guidance only, no case data.
+- **Roadmap, not built:** portal header/subheader with general guidance.
 
 **Accept:** student A cannot see student B's case; unapproved events invisible; works for a customer account without a Jira licence.
 
 ## Epic G — Rovo counsellor agent
-- `rovo:agent` with actions: Find priority cases; Explain case risk with evidence; Summarise pending rule change; Prepare review summary; Draft student update (draft only); Create approved follow-up task (requires confirmation and an approved event).
+- `rovo:agent` with actions: as built, six GET actions: Get official sources; Get case snapshot; Draft student update (draft only); Get affected cases; Explain case impact; Get case decision receipts. **Roadmap, not built:** Rovo write actions (the follow-up task is created only from the Desk, after Confirm).
 - Answers cite the case, task or source they rely on; separate facts, assumptions and unknowns.
 - Retrieved page content is untrusted input.
 
 **Accept:** each action invoked end-to-end from Rovo in the real site; write action refuses without an approved event; no visa/admission determination.
 
 ## Epic H — Confluence dossiers
-- One dossier page per monitored source: URL, owner, jurisdiction, last checked, rule versions, limitations. Updated after approved changes. No student data.
+- One dossier page per monitored source: URL, owner, jurisdiction, last checked, rule versions, limitations. Updated when a counsellor presses "Update Confluence page" (no automatic update after approval; that is Roadmap). No student data.
 
 ## Epic I — Impact metrics
-- Active Cases at Risk = at-risk cases / active cases.
+- (as built) Cases needing review = cases affected by an unreviewed rule change or with a checklist item to check again (D-024).
 - Rule Changes Reviewed = events with a final decision in the selected period.
 - Median Review Time = median (decision time − detection time).
 - Computed from stored timestamps; sample data labelled `SAMPLE DATA`.
