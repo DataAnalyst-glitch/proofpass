@@ -132,6 +132,29 @@ test('get-official-sources: last confirmed + failed live check reported honestly
   assert.equal((await fresh.a.getOfficialSources()).sources[0].staleReason, 'never_checked');
 });
 
+test('get-official-sources: blocked source never reads as a live check 200 (S1 analysis)', async () => {
+  const s = await setup();
+  let src = (await s.a.getOfficialSources()).sources[0];
+  assert.equal(src.label, 'OFFICIAL SOURCE – live check');
+  assert.deepEqual(src.latestLiveCheck, { status: 'ok', httpStatus: 200, at: src.latestLiveCheck.at, reason: null });
+  assert.equal(src.lastConfirmed.basis, 'live check');
+  s.now.advance(6 * HOURS);
+  await runLiveCheck({ pack, fetchPage: blockedFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs: s.kvs, now: s.now });
+  src = (await s.a.getOfficialSources()).sources[0];
+  assert.equal(src.label, 'OFFICIAL SOURCE – last confirmed result (latest live check blocked)');
+  assert.equal(src.latestLiveCheck.status, 'blocked');
+  assert.equal(src.latestLiveCheck.httpStatus, 403);
+  assert.equal(src.liveCheckFailed, true);
+  assert.equal(src.lastConfirmed.at, '2026-12-08T03:00:00.000Z');
+  assert.equal('httpStatus' in src, false, 'no top-level httpStatus');
+  assert.equal('fetchedAt' in src, false, 'no top-level fetchedAt');
+  assert.ok(!JSON.stringify(src).includes('live check 200'));
+  s.now.advance(8 * 24 * HOURS);
+  src = (await s.a.getOfficialSources()).sources[0];
+  assert.equal(src.needsNewLiveCheck, true);
+  assert.equal(src.staleReason, 'older_than_7_days');
+});
+
 test('draft-student-update and case snapshot still work from source states', async () => {
   const s = await setup();
   const d = await s.a.draftStudentUpdate({ requestKey: 'ADV-1', topic: 'source-update' });
@@ -225,4 +248,13 @@ test('P18 get-case-receipts ADV-2: nothing sent to the student, even after a con
   assert.equal((await (await setup({ agent: false })).a.getCaseReceipts({ requestKey: 'ADV-2' })).refused, true);
   assert.equal((await a.getCaseReceipts({ requestKey: 'ADV-9' })).refused, true, 'not visible to the caller');
   assert.equal((await a.getCaseReceipts({ requestKey: 'OTHER-1' })).refused, true);
+});
+
+test('get-official-sources: blocked and never confirmed is labelled as not confirmed (qa defect 2)', async () => {
+  const s = await setup({ confirmed: false });
+  await runLiveCheck({ pack, fetchPage: blockedFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs: s.kvs, now: s.now });
+  const src = (await s.a.getOfficialSources()).sources[0];
+  assert.equal(src.lastConfirmed, null);
+  assert.equal(src.label, 'OFFICIAL SOURCE – not confirmed yet');
+  assert.equal(src.latestLiveCheck.status, 'blocked');
 });

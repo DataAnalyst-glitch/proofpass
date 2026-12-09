@@ -60,3 +60,5 @@ The Desk and case window were re-worded and calmed. Use these names when recordi
 - Row 11 (sources): the blocked source now reads "Live check blocked by the site (HTTP 403); showing the last confirmed result from <date>" with a neutral "Live check blocked" label, and a one-line summary above the case table.
 - Row 22 (publish): three steps, "Approve and publish to student" then "Yes, publish to the student"; a "Published on <date>" message appears in the window header. After publishing, the button stays off ("Published").
 - New shot: top of the case window with the "Why this case is flagged" box and "Show official wording" collapsed.
+
+- Note on sources: Official pages verified at build time on 2026-12-08 (identical content hash re-checked 2026-12-09); the site currently blocks the app's live check for S1 (HTTP 403), so ProofPass shows the last confirmed result and says so; S2 is live-verified. ProofPass never claims a live check that did not happen.

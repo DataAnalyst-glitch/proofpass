@@ -38,7 +38,7 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english' }
     t.nextStep,
     '',
     t.sourcesHeading,
-    ...citations.map((x) => `- ${x.title}: ${x.url}${x.lastConfirmedAt ? ` (checked ${day(x.lastConfirmedAt)})` : ''}`),
+    ...citations.map((x) => `- ${x.title}: ${x.url}${x.lastConfirmedAt ? ` (last confirmed ${day(x.lastConfirmedAt)})` : ''}`),
     '',
     STUDENT_DISCLAIMER,
   ];

@@ -128,3 +128,7 @@ This check replaces the earlier owner checks B, C and D, and the Phase 1/2 owner
 | 18 | | |
 
 Steps 3–6 and 8–12 have already been shown working live by Claude Code on 2026-12-08 (v5.5.0–5.6.0). Two exceptions: step 2's student login, and step 11, which was seen as a request participant rather than as the student's own login. The Rovo prompts (steps 7 and 13–17) have **not** been run live in Rovo chat. Only their action outputs are unit-tested.
+
+## Re-run after D-039 (honest source labels)
+- [ ] Rovo chat P1 and P3: S1 must read "last confirmed <date>; the latest live check was blocked by the site", never "live check 200". Not yet run.
+- [ ] Desk: three metric cards and the Start here card show light tints; text readable.

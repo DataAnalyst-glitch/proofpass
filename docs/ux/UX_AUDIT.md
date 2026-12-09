@@ -102,3 +102,8 @@ Honest limits: this is my own walk, not a test with a person, so hesitation poin
 
 ## Restore
 After the live test: `--reset-review --apply` removed 1 receipt property, 1 student-update property, 1 comment and 1 follow-up task (PPW-5) from ADV-2 and restored the SAMPLE facts; "Reset demo metrics" (the app's admin button, typed confirmation) cleared the SAMPLE decision count; `--verify` printed VERIFY OK; the dry run shows 0 to remove; participants on ADV-2 are 0.
+
+## Part 3: card tints (2026-12-09, D-039)
+Owner feedback: metric cards felt empty. Tokens (default light theme values read from the installed @atlaskit/tokens): "Cases needing review" `color.background.accent.orange.subtlest` (#FFF5DB), "Rule changes reviewed" `accent.blue.subtlest` (#E9F2FE), "Median review time" `accent.purple.subtlest` (#F8EEFE; also used for the first card when nothing needs review). Before: `elevation.surface.sunken` with a border. After: tint only, no border, no shadow. Start here card: blue subtlest background, thin information border kept. Case "Why this case is flagged" box: blue subtlest. Only the "6" and its "Needs attention" lozenge stay danger-coloured.
+Contrast computed from token values (WCAG formula): body text #292A2E on the tints 12.6 to 13.2:1; subtle text #505258 6.9 to 7.2:1; danger text #AE2E24 5.7 to 6.0:1. All AA. Dark mode not measured.
+Screenshots: docs/ux/tints/before-desk.jpg, after-desk.jpg, after-case-window.jpg. Smoke check (D-037): Desk, case window, Official wording expanded, Student update tab all rendered, no console errors.

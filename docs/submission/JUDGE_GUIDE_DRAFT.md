@@ -14,3 +14,6 @@
 
 **What to notice:** code decides and AI explains; GET-only agent actions; no personal data in the agent's answers; every item is labelled.
 **Phase 1 placeholders:** ranked cases, change detection, approval → tasks, decision receipt.
+
+## Official sources: what is verified and how
+Official pages verified at build time on 2026-12-08 (identical content hash re-checked 2026-12-09). The site currently blocks the app's live check for S1 (HTTP 403), so ProofPass shows the last confirmed result and says so; S2 is live-verified. ProofPass never claims a live check that did not happen. After 7 days without a successful live check a source reads "needs a new live check".

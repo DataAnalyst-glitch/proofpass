@@ -20,13 +20,14 @@ export const emptyUpdates = () => ({ schema: UPDATES_SCHEMA, updates: [] });
 export const textHash = (text) => sha256Hex(String(text)).slice(0, 16);
 
 const URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s)]+|\bwww\.[^\s)]+/gi;
-const CHECKED_DATE = /\(checked \d{4}-\d{2}-\d{2}\)/g;
+// "(last confirmed ...)" is the current server form; "(checked ...)" stays accepted so updates published earlier still verify.
+const CHECKED_DATE = /\((?:last confirmed|checked) \d{4}-\d{2}-\d{2}\)/g;
 const ISO_DATE = /\b\d{4}[/.-]\d{1,2}[/.-]\d{1,2}\b/;
 
 // Screening for any text shown to the student (security review H1/M1):
 // - every link must be EXACTLY one of the allowed citation URLs (official, allowlisted host);
 // - the WHOLE text (not per line, not truncated) is checked for personal data; the only date allowed is the
-//   server-generated "(checked YYYY-MM-DD)" form.
+//   server-generated "(last confirmed YYYY-MM-DD)" form (older "(checked YYYY-MM-DD)" still accepted).
 export const screenStudentText = (text, { allowedUrls = [] } = {}) => {
   if (typeof text !== 'string' || !text.trim()) return ['text: required'];
   if (text.length > MAX_TEXT) return [`text: at most ${MAX_TEXT} characters`];

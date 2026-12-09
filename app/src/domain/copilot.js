@@ -57,7 +57,7 @@ const REASON_TEXT = {
   fetch_failed: 'could not be reached at the last check',
   http_error: 'returned an error at the last check',
   check_failed: 'could not be read at the last check',
-  older_than_7_days: 'was last checked more than 7 days ago',
+  older_than_7_days: 'was last confirmed more than 7 days ago and needs a new live check',
 };
 
 export const officialSourcesOutput = (records, now = new Date()) => {
@@ -129,7 +129,7 @@ export const draftStudentUpdate = async ({ requestKey, topic }, jira, records, n
   const map = byId(records);
   const citations = SOURCES.map((s) => citation(s, map.get(s.sourceId), now));
   const srcLines = citations
-    .map((c, i) => `- ${SOURCES[i].title}: ${c.url} (${c.lastCheckedAt ? `last checked ${c.lastCheckedAt}` : 'not checked yet'})`)
+    .map((c, i) => `- ${SOURCES[i].title}: ${c.url} (${c.lastCheckedAt && !['fetch_failed', 'http_error', 'check_failed'].includes(c.staleReason) ? `last confirmed ${c.lastCheckedAt}` : 'not confirmed yet'})`)
     .join('\n');
   const staleLines = citations.filter((c) => c.staleReason).map((c) => `${c.sourceId} ${REASON_TEXT[c.staleReason]}`);
   const staleNote = staleLines.length ? `\nNote: ${staleLines.join('; ')}, so this information may be out of date.` : '';
@@ -178,22 +178,59 @@ export const fromSourceState = (st) => {
     lastAttemptAt: st.lastAttemptAt ?? null,
     liveCheckFailed: failed,
     liveCheckFailure: failed ? st.lastAttempt.reason : null,
+    // For the honest agent output (sourcesFromStates): what the latest live check did, and how the last confirmation came about.
+    latestAttempt: st.lastAttempt ? { ok: Boolean(st.lastAttempt.ok), httpStatus: st.lastAttempt.httpStatus ?? null, blocked: Boolean(st.lastAttempt.blocked), reason: st.lastAttempt.reason ?? null } : null,
+    derivedFromChanges: Boolean(st.derivedFromChanges),
   };
   if (st.lastConfirmedAt) return { sourceId: st.sourceId, fetchedAt: st.lastConfirmedAt, httpStatus: 200, sha256: st.lastConfirmedSha256 ?? 'confirmed', error: null, ...extra, hashKnown: Boolean(st.lastConfirmedSha256) };
   if (st.lastAttemptAt) return { sourceId: st.sourceId, fetchedAt: st.lastAttemptAt, httpStatus: st.lastAttempt?.httpStatus ?? null, sha256: null, error: st.lastAttempt?.reason ?? 'failed', ...extra };
   return null;
 };
 
+// Honest per-source output (D-019, S1 analysis): the latest live check and the last confirmed result are reported
+// SEPARATELY. There is no top-level httpStatus/fetchedAt, so a blocked source can never read as "live check 200".
+// lastConfirmed.basis: 'live check' (the app read the page) or 'earlier impact check' (migrated from an earlier
+// rule-change confirmation; no content hash was kept).
+export const SOURCE_LABELS = Object.freeze({
+  live: SOURCE_LABEL,
+  blocked: 'OFFICIAL SOURCE – last confirmed result (latest live check blocked)',
+  failed: 'OFFICIAL SOURCE – last confirmed result (latest live check failed)',
+  earlier: 'OFFICIAL SOURCE – last confirmed result (earlier impact check)',
+  none: 'OFFICIAL SOURCE – not confirmed yet',
+});
 export const sourcesFromStates = (sourceStates, now = new Date()) => {
   const records = Object.values(sourceStates ?? {}).map(fromSourceState).filter(Boolean);
   const out = officialSourcesOutput(records, now);
   const byIdMap = byId(records);
   out.sources = out.sources.map((s) => {
     const r = byIdMap.get(s.sourceId);
+    const la = r?.latestAttempt ?? null;
+    const failed = Boolean(r?.liveCheckFailed);
+    const latestLiveCheck = !r || !r.lastAttemptAt
+      ? { status: 'not_run', httpStatus: null, at: null, reason: null }
+      : la?.ok
+        ? { status: 'ok', httpStatus: la.httpStatus ?? null, at: r.lastAttemptAt, reason: null }
+        : { status: la?.blocked ? 'blocked' : 'failed', httpStatus: la?.httpStatus ?? null, at: r.lastAttemptAt, reason: la?.reason ?? r.liveCheckFailure ?? null };
+    const lastConfirmed = r?.lastConfirmedAt
+      ? { at: r.lastConfirmedAt, basis: r.derivedFromChanges ? 'earlier impact check' : 'live check', hasContentHash: r.hashKnown === true, hashShort: s.hashShort }
+      : null;
+    const label = failed && !lastConfirmed ? SOURCE_LABELS.none
+      : failed ? (latestLiveCheck.status === 'blocked' ? SOURCE_LABELS.blocked : SOURCE_LABELS.failed)
+      : !lastConfirmed ? SOURCE_LABELS.none
+      : lastConfirmed.basis === 'live check' ? SOURCE_LABELS.live : SOURCE_LABELS.earlier;
     return {
-      ...s,
-      lastConfirmedAt: r?.lastConfirmedAt ?? null,
-      liveCheckFailed: Boolean(r?.liveCheckFailed),
+      sourceId: s.sourceId,
+      title: s.title,
+      url: s.url,
+      label,
+      lastConfirmed,
+      latestLiveCheck,
+      lastConfirmedAt: lastConfirmed?.at ?? null,
+      hashShort: s.hashShort,
+      stale: s.stale,
+      staleReason: s.staleReason,
+      needsNewLiveCheck: s.stale,
+      liveCheckFailed: failed,
       liveCheckFailure: r?.liveCheckFailure ?? null,
     };
   });

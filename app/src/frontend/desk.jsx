@@ -37,9 +37,14 @@ import { invoke, rovo } from '@forge/bridge';
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
 const edge = { padding: 'space.200', borderRadius: 'border.radius.200', borderStyle: 'solid', borderWidth: 'border.width' };
-const metricTile = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border', width: '300px', minHeight: '9rem' });
+// Card tints: very light Atlassian accent "subtlest" tokens, no border, no shadow. Text stays the default dark neutral.
+const tileBase = { padding: 'space.200', borderRadius: 'border.radius.200', width: '300px', minHeight: '9rem' };
+const tintAttention = xcss({ ...tileBase, backgroundColor: 'color.background.accent.orange.subtlest' });
+const tintInfo = xcss({ ...tileBase, backgroundColor: 'color.background.accent.blue.subtlest' });
+const tintCalm = xcss({ ...tileBase, backgroundColor: 'color.background.accent.purple.subtlest' });
+const flagBox = xcss({ backgroundColor: 'color.background.accent.blue.subtlest', padding: 'space.200', borderRadius: 'border.radius.200' });
 const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
-const startCard = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border.information' });
+const startCard = xcss({ ...edge, backgroundColor: 'color.background.accent.blue.subtlest', borderColor: 'color.border.information' });
 const clearCard = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border' });
 
 const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Check again' };
@@ -80,8 +85,8 @@ const ErrorMessage = ({ result }) =>
 // Metric tile with a tooltip that explains how the number is calculated (also readable by screen readers).
 // Calm: every card has the same neutral look and structure. Only the "needs attention" number gets danger text and a small label.
 // The explanation sits in a Tooltip on a focusable button, so keyboard users get it too.
-const Metric = ({ value, label, explain, note, alert = false, status = null }) => (
-  <Box xcss={metricTile}>
+const Metric = ({ value, label, explain, note, tint, alert = false, status = null }) => (
+  <Box xcss={tint}>
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Heading as="h3" size="large" color={alert ? 'color.text.danger' : undefined}>{String(value)}</Heading>
@@ -391,7 +396,7 @@ const FlagSummary = ({ c }) => {
     : missing.length || missingChip ? 'Next: add the missing facts in the Case facts tab.'
     : 'Nothing needs your decision right now. Open the Student update tab if you want to tell the student.';
   return (
-    <Box xcss={tile}>
+    <Box xcss={flagBox}>
       <Stack space="space.100">
         <Heading as="h4" size="small">Why this case is flagged</Heading>
         {lines.map((l) => <Text key={l}>{l}</Text>)}
@@ -936,12 +941,14 @@ const App = () => {
           note={`Out of ${desk.cases.length} cases`}
           explain={METRIC_HELP.needing}
           alert={needing > 0}
+          tint={needing > 0 ? tintAttention : tintCalm}
           status={needing > 0 ? 'Needs attention' : 'All clear'}
         />
-        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" note="Confirmed on the live official page" explain={METRIC_HELP.reviewed} />
+        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" tint={tintInfo} note="Confirmed on the live official page" explain={METRIC_HELP.reviewed} />
         <Metric
           value={hours(desk.metrics.medianReviewMs)}
           label="Median review time"
+          tint={tintCalm}
           note={`Based on ${desk.metrics.decisionsRecorded} decision${desk.metrics.decisionsRecorded === 1 ? '' : 's'}`}
           explain={METRIC_HELP.median}
         />

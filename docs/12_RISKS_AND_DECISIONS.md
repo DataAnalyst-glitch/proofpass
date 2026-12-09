@@ -310,3 +310,9 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Done (wording only, Desk UI):** the source row now states the date of the latest live check and, when the last confirmed result is older than 7 days, "needs a new live check". A blocked source is never called confirmed today.
 - **Proposed, not done:** agent label and stale text, student draft "last confirmed", judge-guide paragraph (B plus C, about 3 h). Build-time capture may be quoted as a separate labelled fact; it is not a live check.
 - **Decision requested from the owner:** approve B plus C; and whether to press "Check sources now" once before 2026-12-15.
+
+## D-039 — Honest source labels and card tints (2026-12-09)
+- Agent/MCP `get-official-sources`: removed top-level `httpStatus`/`fetchedAt`; added `lastConfirmed {at, basis: live check | earlier impact check, hasContentHash, hashShort}`, `latestLiveCheck {status ok|blocked|failed|not_run, httpStatus, at, reason}`, `needsNewLiveCheck`; label is "OFFICIAL SOURCE – last confirmed result (latest live check blocked)" when the latest check failed. `liveCheckFailed` kept.
+- Stale text: "was last confirmed more than 7 days ago and needs a new live check". Student drafts: "(last confirmed <date>)"; the student-text screen accepts both forms so already-published SAMPLE updates still verify. No pack, quote, hash, scope or module change.
+- Desk cards use accent subtlest tints (orange/blue/purple); Start here and the case "Why flagged" box use blue subtlest. Contrast (computed from token values): text 12.6 to 13.2:1, danger text 5.7 to 6.0:1.
+- Not run: Rovo chat golden prompts P1/P3 (owner step).
