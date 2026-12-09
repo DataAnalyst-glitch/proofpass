@@ -272,3 +272,14 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Source discrepancy:** https://codegeist.devpost.com/rules serves the **Codegeist 2024** rules (no MCP prize). The 2026 rules are at **https://codegeist2026.devpost.com/rules**. Always use the 2026 URL.
 - **Forge docs checked (2026-12-08):** https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/ and https://developer.atlassian.com/platform/forge/build-a-hello-world-rovo-mcp/. `rovo:mcp` exposes existing actions as tools, hosted at `https://mcp.atlassian.com/forge/<appId>` with OAuth 2.1. Rovo Studio custom agents can use the tools.
 - **Not changed:** code, manifest, scopes, deploy.
+
+## D-034 — Positioning: Atlassian is the platform, ProofPass is the study-abroad domain layer (owner, 2026-12-09)
+- **Decision:** position ProofPass as the study-abroad domain layer inside Jira Service Management. Atlassian provides the platform (cases, queues, portal, Rovo, Confluence); ProofPass adds the visa rules, the affected-case check and the approval flow.
+- **Tagline (exact):** "ProofPass: every student's case, every rule change, one desk."
+- **Subline:** "Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved."
+- **Name kept: ProofPass.** Reason: a rename would force redoing the Marketplace listing, the docs and the video.
+- **No team graph view.** Not built. Teamwork Graph stays out of scope (see docs/01).
+- **Multi-consultancy story:** each consultancy installs ProofPass on its own Atlassian site. Data is isolated per site by Forge. D-009 is unchanged: no personal data outside Jira.
+- **Wording rule:** the terms "student profile", "CRM" and "Teamwork Graph" are not used in positioning text.
+- **Where applied:** Today's Desk header (UI text only, app 5.7.0 on development, no manifest change), README first line, docs/submission/JUDGE_GUIDE_DRAFT.md, docs/submission/VIDEO_SHOTS.md (first slide).
+- **Not changed:** scopes, modules, app name, manifest. The manifest has no app-level description field; the only description is the Rovo agent's, which was left as is (see report).

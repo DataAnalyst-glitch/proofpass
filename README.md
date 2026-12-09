@@ -1,9 +1,13 @@
-# ProofPass — Final Locked Build Pack (v3.1)
+# ProofPass: every student's case, every rule change, one desk.
+
+Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.
+
+*ProofPass — Final Locked Build Pack (v3.1)*
 
 **Full name:** ProofPass — Study Abroad Counsellor Desk
 **Positioning:** The Evidence-Driven Advisory Desk for Global Student Mobility.
 **One-line pitch (first 5 s of video):** "ProofPass helps study-abroad counsellors catch visa rule changes and prove every decision."
-**Tagline:** Every student case. Every rule change. Every decision — backed by evidence.
+**Tagline:** ProofPass: every student's case, every rule change, one desk. (replaces the earlier evidence tagline, D-034)
 **Product promise (kept from v1/v2):** From First Dream to First Flight.
 
 ProofPass is a Forge app for study-abroad counsellors and consultancies, built on Jira Service Management (JSM), Jira, Confluence and Rovo. Counsellors run every student case from a daily work queue (**Today's Desk**). When an official student-visa rule source changes (initial pack: Australia Student visa subclass 500), **Journey Pulse** detects it, shows which cases may be affected and why, and nothing reaches Jira or the student until a counsellor confirms it. Students follow their own case, evidence and approved next steps in the JSM customer portal, with no Jira licence.

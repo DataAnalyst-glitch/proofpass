@@ -765,6 +765,8 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
+        <Heading size="large">ProofPass: every student's case, every rule change, one desk.</Heading>
+        <Text>Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.</Text>
         {anySample && (
           <Inline>
             <Lozenge appearance="new">SAMPLE DATA</Lozenge>

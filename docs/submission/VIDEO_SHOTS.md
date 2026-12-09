@@ -1,5 +1,8 @@
 # Video shots — captured so far (DRAFT)
 
+**First slide (title card):** ProofPass: every student's case, every rule change, one desk.
+Subline: Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.
+
 This lists shots that have actually been shown working. It is not a script. Recording must use the **demo site** (one-atlas-zugj), with SAMPLE DATA only.
 
 | # | Shot | Shown working in | Status | Notes |

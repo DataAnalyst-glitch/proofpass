@@ -1,5 +1,7 @@
 # Judge guide — 60-second test path (DRAFT skeleton)
 
+**ProofPass: every student's case, every rule change, one desk.** Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.
+
 **Site:** https://one-atlas-zugj.atlassian.net (Forge demo site, SAMPLE DATA only; expires 2027-03-07). Judge accounts and access: TBD (inviting judges to a demo site is NOT VERIFIED).
 
 1. **(10 s) Today's Desk:** Jira → JSM project **ProofPass Advisory (ADV)** → sidebar **Today's Desk**. You see the SAMPLE requests ADV-1/ADV-2.
