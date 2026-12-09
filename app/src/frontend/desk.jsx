@@ -37,13 +37,10 @@ import { invoke, rovo } from '@forge/bridge';
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
 const edge = { padding: 'space.200', borderRadius: 'border.radius.200', borderStyle: 'solid', borderWidth: 'border.width' };
-const metricNeutral = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border', width: '300px' });
-const metricDanger = xcss({ ...edge, backgroundColor: 'color.background.danger.subtler', borderColor: 'color.border.danger', width: '300px' });
-const startCard = xcss({ ...edge, backgroundColor: 'color.background.danger.subtler', borderColor: 'color.border.danger' });
-const clearCard = xcss({ ...edge, backgroundColor: 'color.background.success.subtler', borderColor: 'color.border.success' });
-const topDanger = xcss({ padding: 'space.050', borderRadius: 'border.radius', backgroundColor: 'color.background.danger.subtler' });
-const topWarning = xcss({ padding: 'space.050', borderRadius: 'border.radius', backgroundColor: 'color.background.warning.subtler' });
+const metricTile = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border', width: '300px', minHeight: '9rem' });
 const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
+const startCard = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border.information' });
+const clearCard = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border' });
 
 const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Check again' };
 // Display-only plain wording for server-built labels (no logic change): "re-verify" becomes "check again", "superseded" becomes "replaced".
@@ -81,17 +78,17 @@ const ErrorMessage = ({ result }) =>
   ) : null;
 
 // Metric tile with a tooltip that explains how the number is calculated (also readable by screen readers).
-// Colour follows meaning (danger = needs attention, neutral = information) and a text status always repeats it.
+// Calm: every card has the same neutral look and structure. Only the "needs attention" number gets danger text and a small label.
 // The explanation sits in a Tooltip on a focusable button, so keyboard users get it too.
-const Metric = ({ value, label, explain, tone = 'neutral', status = null, note = null }) => (
-  <Box xcss={tone === 'danger' ? metricDanger : metricNeutral}>
+const Metric = ({ value, label, explain, note, alert = false, status = null }) => (
+  <Box xcss={metricTile}>
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Heading as="h3" size="large">{String(value)}</Heading>
-        {status && <Lozenge appearance={tone === 'danger' ? 'danger' : 'success'} isBold>{status}</Lozenge>}
+        <Heading as="h3" size="large" color={alert ? 'color.text.danger' : undefined}>{String(value)}</Heading>
+        {status && <Lozenge appearance={alert ? 'danger' : 'default'}>{status}</Lozenge>}
       </Inline>
       <Text weight="bold">{label}</Text>
-      {note && <Text size="small" color="color.text.subtle">{note}</Text>}
+      <Text size="small" color="color.text.subtle">{note}</Text>
       <Inline>
         <Tooltip content={explain}>
           <Button appearance="subtle" spacing="compact">How is this counted?</Button>
@@ -119,14 +116,16 @@ const Lines = ({ text }) => (
   </Stack>
 );
 
-const StudentUpdate = ({ c, onReload }) => {
+const StudentUpdate = ({ c, onReload, onNotice }) => {
   const [draft, setDraft] = useState(null);
   const [variant, setVariant] = useState('english');
   const [telugu, setTelugu] = useState('');
+  const [showTelugu, setShowTelugu] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  const [sentKey, setSentKey] = useState(null);
   const [rovoNote, setRovoNote] = useState(null);
   const loadDraft = async () => setDraft(await invoke('draftStudentUpdate', { requestKey: c.requestKey }));
   // Tab panels mount when the case window opens, so rebuild the draft whenever the case's decisions, checklist or
@@ -137,6 +136,12 @@ const StudentUpdate = ({ c, onReload }) => {
   if (draft === null) return <Spinner label="Building the draft from the case's confirmed decisions" />;
   if (draft.error || draft.refused) return <ErrorMessage result={draft.error ? draft : { error: draft.reason ?? 'Not allowed.' }} />;
   const current = variant === 'simple' ? draft.simple : draft.english;
+  const versionName = variant === 'simple' ? 'Simple English' : 'English';
+  const withTelugu = Boolean(telugu.trim()) && variant === 'english';
+  // The same text cannot be published twice by accident: after a publish the button stays off until the text changes
+  // (the server is idempotent as well and answers "already published").
+  const thisKey = `${variant}|${withTelugu}|${current.text}`;
+  const alreadySent = sentKey === thisKey || result?.alreadyPublished === true;
 
   const openTranslation = async () => {
     setRovoNote(null);
@@ -160,61 +165,92 @@ const StudentUpdate = ({ c, onReload }) => {
     setResult(r);
     setConfirming(false);
     setBusy(false);
-    if (r?.published) { setTelugu(''); setReviewed(false); await onReload(); await loadDraft(); }
+    if (r?.published) { onNotice(`Published on ${day(r.updates[0]?.publishedAt)}. The student sees it in the portal panel for ${c.requestKey}.`); setSentKey(thisKey); setTelugu(''); setReviewed(false); setShowTelugu(false); await onReload(); await loadDraft(); }
   };
-  const teluguBlocked = variant === 'english' && telugu.trim() && !reviewed;
+  const teluguBlocked = withTelugu && !reviewed;
+  const publishedDay = result?.published ? day(result.updates[0]?.publishedAt) : null;
 
   return (
-    <Stack space="space.200">
-      <SectionMessage appearance="information">
-        <Text>Nothing here reaches the student until you choose Approve & publish and confirm. The text is built from the pack template, this case's current confirmed decisions, its checklist and the official sources.</Text>
-      </SectionMessage>
-      {result?.published && <SectionMessage appearance="success"><Text>{`Published to the student portal: ${result.updates.map((u) => u.title).join(' + ')}.`}</Text></SectionMessage>}
-      {result?.alreadyPublished && <SectionMessage appearance="information"><Text>Already published. Nothing new was sent.</Text></SectionMessage>}
-      <ErrorMessage result={result} />
-      <Label labelFor="variant">Version</Label>
-      <RadioGroup name="variant" options={VARIANT_OPTIONS} value={variant} onChange={(e) => { setVariant(e.target.value); setConfirming(false); }} />
-      <Box xcss={tile}>
-        <Stack space="space.100">
-          <Inline space="space.100"><Lozenge appearance="moved">{current.label}</Lozenge><Strong>{current.title}</Strong></Inline>
-          <Lines text={current.text} />
-        </Stack>
-      </Box>
-      {variant === 'english' && (
-        <Stack space="space.100">
-          <Heading size="small">Telugu version (optional)</Heading>
-          <Inline space="space.100" alignBlock="center">
-            <Button onClick={openTranslation}>Translate with ProofPass Copilot</Button>
-            {rovoNote && <Text>{rovoNote}</Text>}
+    <Stack space="space.250">
+      <Text>Nothing reaches the student until you approve it in step 3. The text is built from the pack template, this case's confirmed decisions, its checklist and the official sources.</Text>
+
+      <Stack space="space.100">
+        <Heading as="h4" size="small">Step 1 of 3: choose the version</Heading>
+        <Label labelFor="variant">Version for the student</Label>
+        <RadioGroup name="variant" options={VARIANT_OPTIONS} value={variant} onChange={(e) => { setVariant(e.target.value); setConfirming(false); }} />
+      </Stack>
+
+      <Stack space="space.100">
+        <Heading as="h4" size="small">Step 2 of 3: preview what the student will see</Heading>
+        <Box xcss={tile}>
+          <Stack space="space.100">
+            <Strong>{current.title}</Strong>
+            <Text size="small" color="color.text.subtle">{`Not shown to the student: the draft label "${current.label}". The student sees the title and text below${c.sampleData ? ', with a SAMPLE DATA label' : ''}.`}</Text>
+            <Lines text={current.text} />
+          </Stack>
+        </Box>
+        {variant === 'english' && (
+          <Stack space="space.100">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Button appearance="subtle" onClick={() => setShowTelugu(!showTelugu)}>{showTelugu ? 'Hide the Telugu version' : 'Add a reviewed Telugu version (optional)'}</Button>
+              {!showTelugu && withTelugu && <Text>A Telugu version is included.</Text>}
+            </Inline>
+            {showTelugu && (
+              <Stack space="space.100">
+                <Inline space="space.100" alignBlock="center" shouldWrap>
+                  <Button onClick={openTranslation}>Translate with ProofPass Copilot</Button>
+                  {rovoNote && <Text>{rovoNote}</Text>}
+                </Inline>
+                <Label labelFor={`te-${c.requestKey}`}>AI-assisted translation, reviewed by counsellor</Label>
+                <TextArea key={`te-${c.requestKey}-${c.studentUpdates.length}`} id={`te-${c.requestKey}`} maxLength={4000} onChange={(e) => setTelugu(e.target.value)} placeholder="Paste the translation here after reviewing it against the English text." />
+                <Checkbox value="reviewed" label="I reviewed this translation against the English text" isChecked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
+              </Stack>
+            )}
+          </Stack>
+        )}
+      </Stack>
+
+      <Stack space="space.100">
+        <Heading as="h4" size="small">Step 3 of 3: approve and publish</Heading>
+        {result?.published && (
+          <SectionMessage appearance="success" title={`Published on ${publishedDay}`}>
+            <Text>{`${result.updates.map((u) => u.title).join(' + ')} is now in the student's portal panel for ${c.requestKey}. ProofPass sends no email; the student sees it when they open the request in the portal.`}</Text>
+          </SectionMessage>
+        )}
+        {result?.alreadyPublished && <SectionMessage appearance="information" title="Already published"><Text>This exact text is already in the student's portal. Nothing new was sent.</Text></SectionMessage>}
+        <ErrorMessage result={result} />
+        {!confirming ? (
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Button appearance="primary" onClick={() => setConfirming(true)} isDisabled={busy || teluguBlocked || alreadySent}>Approve and publish to student</Button>
+            {alreadySent && <Lozenge appearance="success">Published</Lozenge>}
+            {teluguBlocked && <Text>Tick the review box to publish the translation.</Text>}
+            {alreadySent && <Text>This text is already published. Change the version or the case to publish something new.</Text>}
           </Inline>
-          <Label labelFor={`te-${c.requestKey}`}>AI-assisted translation — reviewed by counsellor</Label>
-          <TextArea key={`te-${c.requestKey}-${c.studentUpdates.length}`} id={`te-${c.requestKey}`} maxLength={4000} onChange={(e) => setTelugu(e.target.value)} placeholder="Paste the translation here after reviewing it against the English text." />
-          <Checkbox value="reviewed" label="I reviewed this translation against the English text" isChecked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
-        </Stack>
-      )}
-      {!confirming ? (
-        <Inline space="space.100">
-          <Button appearance="primary" onClick={() => setConfirming(true)} isDisabled={busy || Boolean(teluguBlocked)}>Approve & publish to student</Button>
-          {teluguBlocked && <Text>Tick the review box to publish the translation.</Text>}
-        </Inline>
-      ) : (
-        <SectionMessage appearance="warning" title="Publish to the student portal?">
-          <Text>{`The student on ${c.requestKey} will see the ${variant === 'simple' ? 'Simple English' : 'English'} text above${telugu.trim() && variant === 'english' ? ' and the reviewed Telugu translation' : ''} in their portal, with the official sources and the disclaimer. This cannot be unpublished from Today's Desk.`}</Text>
-          <Inline space="space.100">
-            <Button appearance="warning" onClick={publish} isDisabled={busy}>Yes, publish now</Button>
-            <Button appearance="subtle" onClick={() => setConfirming(false)}>Cancel</Button>
-          </Inline>
-        </SectionMessage>
-      )}
-      {busy && <Spinner label="Publishing" />}
-      <Heading size="small">{`Published to the student (${c.studentUpdates.length})`}</Heading>
-      {c.studentUpdates.length === 0 ? (
-        <Text>Nothing has been published to the student for this request.</Text>
-      ) : (
-        c.studentUpdates.map((u) => (
-          <Text key={u.updateId}>{`${day(u.publishedAt)} · ${u.title}${u.aiAssisted ? ' · AI-assisted translation, reviewed by counsellor' : ''}`}</Text>
-        ))
-      )}
+        ) : (
+          <SectionMessage appearance="warning" title="Publish this update to the student?">
+            <Stack space="space.100">
+              <Text>{`Who sees it: the requester of ${c.requestKey} and anyone added as a participant on that request, in the ProofPass panel of the customer portal. It shows the ${versionName} text above${withTelugu ? ' and the reviewed Telugu translation' : ''}, the official source links, and the line "This is an update from your counsellor, not a visa decision."`}</Text>
+              <Text>By publishing you confirm you have reviewed and approved this text. It cannot be unpublished: ProofPass has no unpublish. If something is wrong, publish a corrected update; the newest update is shown first.</Text>
+              <Inline space="space.100">
+                <Button appearance="primary" onClick={publish} isDisabled={busy}>Yes, publish to the student</Button>
+                <Button appearance="subtle" onClick={() => setConfirming(false)}>Cancel, do not publish</Button>
+              </Inline>
+            </Stack>
+          </SectionMessage>
+        )}
+        {busy && <Spinner label="Publishing" />}
+      </Stack>
+
+      <Stack space="space.100">
+        <Heading as="h4" size="small">{`Already published to the student (${c.studentUpdates.length})`}</Heading>
+        {c.studentUpdates.length === 0 ? (
+          <Text>Nothing has been published to the student for this request yet.</Text>
+        ) : (
+          c.studentUpdates.map((u) => (
+            <Text key={u.updateId}>{`${day(u.publishedAt)} · ${u.title}${u.aiAssisted ? ' · AI-assisted translation, reviewed by counsellor' : ''}`}</Text>
+          ))
+        )}
+      </Stack>
     </Stack>
   );
 };
@@ -261,10 +297,12 @@ const ResetMetrics = ({ onDone }) => {
   );
 };
 
-const Chips = ({ chips }) => (
+// Colour only what needs action (unreviewed or replaced decisions, counsellor confirmation); every other fact stays neutral.
+const ACTION_KINDS = ['affected', 'superseded', 'confirm'];
+const Chips = ({ chips, hide = [] }) => chips.filter((c) => !hide.includes(c.kind)).length === 0 ? <Text color="color.text.subtle">Nothing flagged</Text> : (
   <Inline space="space.050" shouldWrap>
-    {chips.map((c) => (
-      <Lozenge key={c.kind + c.text} appearance={c.appearance} maxWidth={360}>
+    {chips.filter((c) => !hide.includes(c.kind)).map((c) => (
+      <Lozenge key={c.kind + c.text} appearance={ACTION_KINDS.includes(c.kind) ? c.appearance : 'default'} maxWidth={360}>
         {plain(c.text)}
       </Lozenge>
     ))}
@@ -322,6 +360,46 @@ const Evidence = ({ impact }) => (
     </Box>
   </Inline>
 );
+
+// Official wording is collapsed by default; the verbatim quotes, links and dates are unchanged.
+const Wording = ({ impact }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <Stack space="space.100">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Button appearance="subtle" spacing="compact" onClick={() => setShow(!show)}>{`${show ? 'Hide' : 'Show'} official wording: ${impact.ruleTitle}`}</Button>
+        <Text size="small" color="color.text.subtle">{`Official source last confirmed ${day(impact.change.lastConfirmedAt)}`}</Text>
+      </Inline>
+      {show && <Evidence impact={impact} />}
+    </Stack>
+  );
+};
+
+// Plain-words summary built only from the engine output already on the case (no new logic).
+const FlagSummary = ({ c }) => {
+  const toDecide = c.impacts.filter((i) => i.review.canDecide);
+  const toCheck = c.checklist.filter((i) => i.displayStatus === 're_verify');
+  const missing = [...new Set(c.impacts.flatMap((i) => i.missingFacts))];
+  const missingChip = c.chips.find((k) => k.kind === 'missing');
+  const lines = [];
+  if (toDecide.length) lines.push(`${toDecide.length} official rule change${toDecide.length === 1 ? ' matches' : 's match'} this case's recorded facts and still need${toDecide.length === 1 ? 's' : ''} your decision: ${toDecide.map((i) => i.ruleTitle).join('; ')}.`);
+  if (toCheck.length) lines.push(`${toCheck.length} checklist item${toCheck.length === 1 ? '' : 's'} to check again, because an official source changed after you verified ${toCheck.length === 1 ? 'it' : 'them'}: ${toCheck.map((i) => i.title).join('; ')}.`);
+  if (missing.length) lines.push(`Missing case facts: ${missing.join(', ')}.`);
+  else if (missingChip) lines.push(`${plain(missingChip.text)}.`);
+  const next = toDecide.length ? 'Next: open the Rule changes tab and record a decision for each one.'
+    : toCheck.length ? 'Next: open the Checklist tab and check those items again.'
+    : missing.length || missingChip ? 'Next: add the missing facts in the Case facts tab.'
+    : 'Nothing needs your decision right now. Open the Student update tab if you want to tell the student.';
+  return (
+    <Box xcss={tile}>
+      <Stack space="space.100">
+        <Heading as="h4" size="small">Why this case is flagged</Heading>
+        {lines.map((l) => <Text key={l}>{l}</Text>)}
+        <Text weight="bold">{next}</Text>
+      </Stack>
+    </Box>
+  );
+};
 
 const decisionMessage = (r) => {
   if (r.alreadyDecided) return `Already ${r.receipt.decision}. Nothing new was created${r.taskKey ? `; the follow-up task stays ${r.taskKey}` : ''}.`;
@@ -476,7 +554,7 @@ const Impacts = ({ c, schema, onDecide, saving }) => {
                 <Text>The official wording was not found at the last successful check. The last confirmed result is shown.</Text>
               </SectionMessage>
             )}
-            <Evidence impact={i} />
+            <Wording impact={i} />
             {i.matched === true && <ReviewPanel c={c} i={i} schema={schema} onDecide={onDecide} saving={saving} />}
           </Stack>
         );
@@ -607,56 +685,70 @@ const FactsForm = ({ c, schema, onSave, saving }) => {
   );
 };
 
+const TAB_UPDATE = 4;
 const CaseModal = ({ c, desk, onClose, onReload }) => {
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState(null);
-  const run = async (name, payload, okText) => {
+  const [tab, setTab] = useState(0);
+  const run = async (name, payload, okText, next = null) => {
     if (saving) return; // one request at a time (double-click guard; the server is idempotent as well)
     setSaving(true);
     const r = await invoke(name, payload);
-    setResult(r?.error || r?.refused ? r : { ok: typeof okText === 'function' ? okText(r) : okText });
+    setResult(r?.error || r?.refused ? r : { ok: typeof okText === 'function' ? okText(r) : okText, next });
     if (!r?.error && !r?.refused) await onReload();
     setSaving(false);
   };
   return (
     <Modal onClose={onClose} width="x-large">
       <ModalHeader>
-        <ModalTitle>{`Review ${c.requestKey} · priority ${c.rank}`}</ModalTitle>
+        <Stack space="space.100">
+          <ModalTitle>{`Review ${c.requestKey} · priority ${c.rank}`}</ModalTitle>
+          {/* The result of the last action sits in the fixed header, so it is visible without scrolling. */}
+          {saving && <Spinner label="Saving" />}
+          {!saving && result?.ok && (
+            <SectionMessage appearance="success" title="Saved">
+              <Stack space="space.100">
+                <Text>{result.ok}</Text>
+                {result.next === 'update' && (
+                  <Inline space="space.100" alignBlock="center" shouldWrap>
+                    <Text weight="bold">Next: open the Student update tab to tell the student.</Text>
+                    <Button onClick={() => { setResult(null); setTab(TAB_UPDATE); }}>Go to Student update</Button>
+                  </Inline>
+                )}
+              </Stack>
+            </SectionMessage>
+          )}
+          {!saving && <ErrorMessage result={result} />}
+        </Stack>
       </ModalHeader>
       <ModalBody>
         <Stack space="space.200">
           <Inline space="space.100" shouldWrap>
-            {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+            {c.sampleData && <Lozenge appearance="default">SAMPLE DATA</Lozenge>}
             <Chips chips={c.chips} />
           </Inline>
-          {result?.ok && (
-            <SectionMessage appearance="success">
-              <Text>{result.ok}</Text>
-            </SectionMessage>
-          )}
-          <ErrorMessage result={result} />
-          {saving && <Spinner label="Saving" />}
-          <Tabs id={`case-${c.requestKey}`}>
+          <FlagSummary c={c} />
+          <Tabs id={`case-${c.requestKey}`} selected={tab} onChange={(i) => { setTab(i); setResult(null); }}>
             <TabList>
               <Tab>{`Rule changes (${c.impacts.length})`}</Tab>
-              <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to check again)`}</Tab>
+              <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to check)`}</Tab>
               <Tab>Case facts</Tab>
-              <Tab>{`Receipts (${c.receipts.length})`}</Tab>
-              <Tab>{`Student update (${c.studentUpdates.length} published)`}</Tab>
+              <Tab>{`Decisions (${c.receipts.length})`}</Tab>
+              <Tab>{`Student update (${c.studentUpdates.length} sent)`}</Tab>
             </TabList>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <Impacts c={c} schema={desk.factSchema} saving={saving} onDecide={(payload) => run('decideImpact', payload, decisionMessage)} />
+                <Impacts c={c} schema={desk.factSchema} saving={saving} onDecide={(payload) => run('decideImpact', payload, decisionMessage, 'update')} />
               </Box>
             </TabPanel>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <Checklist c={c} saving={saving} onSave={(itemId, status) => run('saveChecklistItem', { requestKey: c.requestKey, itemId, status }, 'Checklist status saved.')} />
+                <Checklist c={c} saving={saving} onSave={(itemId, status) => run('saveChecklistItem', { requestKey: c.requestKey, itemId, status }, 'Checklist status saved. Next: check the other items, or open the Student update tab.')} />
               </Box>
             </TabPanel>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <FactsForm c={c} schema={desk.factSchema} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved. Impact recalculated.')} />
+                <FactsForm c={c} schema={desk.factSchema} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved and the impact recalculated. Next: open the Rule changes tab.')} />
               </Box>
             </TabPanel>
             <TabPanel>
@@ -666,18 +758,13 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
             </TabPanel>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <StudentUpdate c={c} onReload={onReload} />
+                <StudentUpdate c={c} onReload={onReload} onNotice={(ok) => setResult({ ok, next: null })} />
               </Box>
             </TabPanel>
           </Tabs>
         </Stack>
       </ModalBody>
       <ModalFooter>
-        <Inline space="space.100" alignBlock="center" shouldWrap>
-          {saving && <Text>Saving…</Text>}
-          {!saving && result?.ok && <><Lozenge appearance="success" isBold>Saved</Lozenge><Text>Details are at the top of this window.</Text></>}
-          {!saving && (result?.error || result?.refused) && <><Lozenge appearance="danger" isBold>Not saved</Lozenge><Text>Read the message at the top of this window.</Text></>}
-        </Inline>
         <Link href={`/browse/${c.requestKey}`} openNewTab>{`Open ${c.requestKey} in Jira (new tab)`}</Link>
         <Button onClick={onClose}>Back to Today's Desk</Button>
       </ModalFooter>
@@ -730,7 +817,6 @@ const App = () => {
   const anySample = desk.cases.some((c) => c.sampleData);
   const needing = desk.metrics.casesNeedingReview;
   const top = desk.cases[0] ?? null;
-  const highlighted = Math.min(3, needing);
   const sourceCount = desk.sources.length;
   const confirmedCount = desk.sources.filter((s) => s.status === 'confirmed').length;
   const blockedCount = desk.sources.filter((s) => s.status === 'live_check_failed').length;
@@ -740,21 +826,23 @@ const App = () => {
     const content = (
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Text><Strong>{c.requestKey}</Strong></Text>
-        {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+        {c.sampleData && <Lozenge appearance="default">SAMPLE DATA</Lozenge>}
       </Inline>
     );
-    return i < highlighted ? <Box xcss={i === 0 ? topDanger : topWarning}>{content}</Box> : content;
+    return content;
   };
   const rows = desk.cases.map((c, i) => ({
     key: c.requestKey,
     cells: [
       {
         key: 'rank',
-        content: i < highlighted ? <Lozenge appearance={i === 0 ? 'danger' : 'warning'} isBold>{i === 0 ? `${c.rank} · Start here` : String(c.rank)}</Lozenge> : String(c.rank),
+        content: i === 0 && needing > 0 ? (
+          <Inline space="space.075" alignBlock="center" shouldWrap><Text weight="bold">{String(c.rank)}</Text><Lozenge appearance="inprogress">Start here</Lozenge></Inline>
+        ) : String(c.rank),
       },
       { key: 'key', content: caseCell(c, i) },
       { key: 'intake', content: c.facts.intakeMonth ?? 'Not recorded' },
-      { key: 'why', content: <Chips chips={c.chips} /> },
+      { key: 'why', content: <Chips chips={c.chips} hide={['intake']} /> },
       {
         key: 'actions',
         content: (
@@ -817,9 +905,9 @@ const App = () => {
         <Box xcss={startCard}>
           <Stack space="space.100">
             <Inline space="space.100" alignBlock="center" shouldWrap>
-              <Lozenge appearance="danger" isBold>Start here</Lozenge>
+              <Lozenge appearance="inprogress">Start here</Lozenge>
               <Heading as="h3" size="medium">{`Start with ${top.requestKey}: it is the most urgent case today`}</Heading>
-              {top.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+              {top.sampleData && <Lozenge appearance="default">SAMPLE DATA</Lozenge>}
             </Inline>
             <Chips chips={top.chips} />
             <Inline space="space.200" alignBlock="center" shouldWrap>
@@ -831,21 +919,22 @@ const App = () => {
       ) : (
         <Box xcss={clearCard}>
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Lozenge appearance="success" isBold>All clear</Lozenge>
+            <Lozenge appearance="success">All clear</Lozenge>
             <Text>No case needs review right now. Choose Check sources now to look for new rule changes.</Text>
           </Inline>
         </Box>
       )}
 
-      <Inline space="space.200" shouldWrap>
+      <Inline space="space.200" alignBlock="stretch" shouldWrap>
         <Metric
           value={needing}
           label="Cases needing review"
+          note={`Out of ${desk.cases.length} cases`}
           explain={METRIC_HELP.needing}
-          tone={needing > 0 ? 'danger' : 'neutral'}
+          alert={needing > 0}
           status={needing > 0 ? 'Needs attention' : 'All clear'}
         />
-        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" explain={METRIC_HELP.reviewed} />
+        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" note="Confirmed on the live official page" explain={METRIC_HELP.reviewed} />
         <Metric
           value={hours(desk.metrics.medianReviewMs)}
           label="Median review time"
@@ -855,7 +944,7 @@ const App = () => {
       </Inline>
 
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Lozenge appearance={blockedCount === 0 && confirmedCount === sourceCount ? 'success' : 'default'}>
+        <Lozenge appearance="default">
           {blockedCount === 0 && confirmedCount === sourceCount ? 'Sources confirmed' : 'Sources partly confirmed'}
         </Lozenge>
         <Text>

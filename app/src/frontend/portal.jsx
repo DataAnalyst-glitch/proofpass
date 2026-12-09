@@ -10,12 +10,12 @@ const LINK_LINE = /^- (.+?): (https:\/\/\S+)(.*)$/;
 const Line = ({ line, citations }) => {
   const m = LINK_LINE.exec(line);
   if (!m || !citations.some((c) => c.url === m[2])) return <Text>{line || ' '}</Text>;
+  // One link per row, with its checked date underneath, so it stays readable in the narrow portal side column.
   return (
-    <Inline space="space.050">
-      <Text>-</Text>
+    <Stack space="space.0">
       <Link href={m[2]} openNewTab>{m[1]}</Link>
-      <Text>{m[3]}</Text>
-    </Inline>
+      {m[3].trim() && <Text size="small" color="color.text.subtle">{m[3].trim()}</Text>}
+    </Stack>
   );
 };
 
@@ -24,11 +24,11 @@ const Update = ({ u }) => (
     <Stack space="space.100">
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Heading as="h4">{u.title}</Heading>
-        <Lozenge>{u.languageName}</Lozenge>
-        {u.label && <Lozenge appearance="new">{u.label}</Lozenge>}
+        {u.language !== 'en' && <Lozenge>{u.languageName}</Lozenge>}
+        {u.label && <Lozenge>{u.label}</Lozenge>}
       </Inline>
       {u.aiLabel && <SectionMessage appearance="information"><Text>{u.aiLabel}</Text></SectionMessage>}
-      <Text>{`Published ${String(u.publishedAt).slice(0, 10)}`}</Text>
+      <Text color="color.text.subtle">{`Sent by your counsellor on ${String(u.publishedAt).slice(0, 10)}`}</Text>
       {u.text.split('\n').map((line, i) => <Line key={`${u.updateId}-${i}`} line={line} citations={u.citations} />)}
     </Stack>
   </Box>
@@ -41,15 +41,15 @@ const App = () => {
     invoke('getCaseView').then(setResult).catch(() => setFailed(true));
   }, []);
 
-  if (failed) return <SectionMessage appearance="warning"><Text>Updates from your counsellor could not be loaded. Please refresh the page.</Text></SectionMessage>;
+  if (failed) return <SectionMessage appearance="warning"><Text>Updates from your counsellor could not be loaded. Please refresh the page. If it still does not load, contact your counsellor.</Text></SectionMessage>;
   if (result === null) return <Spinner label="Loading updates from your counsellor" />;
   if (!result.visible) return null;
   return (
     <Stack space="space.200">
       <Heading as="h3">Updates from your counsellor</Heading>
+      <SectionMessage appearance="information"><Text>{result.disclaimer}</Text></SectionMessage>
       {result.updates.length === 0 && <Text>{result.emptyText}</Text>}
       {result.updates.map((u) => <Update key={u.updateId} u={u} />)}
-      <Text>{result.disclaimer}</Text>
     </Stack>
   );
 };

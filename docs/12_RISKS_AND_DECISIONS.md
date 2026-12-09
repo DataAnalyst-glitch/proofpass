@@ -298,3 +298,9 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Not changed:** scopes, modules, manifest, resolvers, data, domain logic, tests, tagline, SAMPLE DATA labels, disclaimers. Server-built chip text is only re-worded on screen ("re-verify" to "check again", "superseded" to "replaced").
 - **Failed live check:** never hidden. Shown as a neutral "Live check blocked" lozenge plus "Live check blocked by the site (HTTP 403); showing the last confirmed result from <date>", and a summary line near the top of the page.
 - **Evidence:** docs/ux/UX_AUDIT.md, before/after screenshots in docs/ux/. App 5.9.0 on development.
+
+## D-037 — Calm visual pass and Part 2 UX (UI Kit only, 2026-12-09)
+- **Decision:** one strong colour per section; neutral cards, table and chips except unreviewed rule changes, replaced decisions and "Needs counsellor confirmation"; case window gets a "Why this case is flagged" box, collapsed official wording, and results in the fixed header; student update is three steps with a truthful confirmation (no unpublish exists, so none is promised); portal panel shows the disclaimer first and one link per row.
+- **Unchanged:** scopes, modules, manifest, engine, receipts, locks, data model, access checks, quotes (verbatim), tagline, SAMPLE DATA labels, disclaimer.
+- **Lesson:** a style constant deleted during the calm pass crashed the case window; caught by the keyboard walk, not by tests or lint. Add a UI smoke check (open a case, expand wording) to every UI deploy.
+- **Evidence:** docs/ux/UX_AUDIT.md (Part 2), docs/ux/part2/ screenshots, docs/phase2/UX_PART2_REPORT.md.

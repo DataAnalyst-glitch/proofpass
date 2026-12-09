@@ -46,3 +46,59 @@ Honest read: click counts barely move because the Desk was already shallow. The 
 - A full keyboard-only walk (Tab through every control) was not done; only open, Escape, focus return and Tab-after-close were checked in the browser.
 - Screen-reader labels: UI Kit Lozenge has no aria-label prop, so lozenges rely on their visible text. Button names include the case key ("Review ADV-5"). Not tested with a screen reader.
 - Student portal (tasks f, g): not exercised live.
+
+---
+
+# Part 2 and the calm pass (app 5.9.x, 2026-12-09)
+Screenshots: `docs/ux/part2/`. Everything below was done in UI Kit only. Live checks were on SAMPLE ADV-2 and the Desk; ADV-2 was restored afterwards (see Restore).
+
+## Calm pass (owner feedback: too much colour)
+Rules applied: one strong colour per section; red only for what needs action; every other fact neutral; text always repeats colour.
+| Before (Part 1) | After |
+|---|---|
+| Full-width red "Start here" banner | Neutral card with a thin blue border; blue "Start here" label; the one primary button |
+| Red-filled "Cases needing review" card, two plain cards of other heights | Three identical neutral cards, same height and structure (number, label, note, "How is this counted?"); only the number "6" is red text with a small "Needs attention" label |
+| Yellow and red fills on top-3 cells | No fills; a small "Start here" label on rank 1 only |
+| Every chip coloured, intake repeated in the chip and the column | Colour only for unreviewed rule changes, replaced decisions and "Needs counsellor confirmation"; all other facts neutral; intake chip removed from the table (the Intake column has it); a case with nothing else shows "Nothing flagged" |
+| SAMPLE DATA purple on every row | Purple once (page header); neutral on rows, card and window; label kept everywhere |
+| Sources summary lozenge green or grey | Neutral; blocked source still neutral with the plain sentence and date |
+Contrast and dark theme: all colours are Atlassian tokens (`color.text.danger`, `color.border.information`, `elevation.surface.sunken`), which are AA by design and switch with the theme. I did not measure contrast ratios and did not switch the site to dark theme: NOT VERIFIED.
+
+## Part 2 findings
+| # | Area | Finding | Severity | Fixed |
+|---|---|---|---|---|
+| 1 | Case window | No plain "why is this flagged" at the top; the reason was spread across chips and each rule block | major | yes: "Why this case is flagged" box built from existing impacts, checklist and chips, with a "Next:" line |
+| 2 | Case window | Two quote boxes repeated for every rule, so the window was very long | major | yes: "Show official wording" per rule, collapsed; quotes, links and dates unchanged |
+| 3 | Case window | After an action the result was at the top of a scrolling window | major | yes: result now sits in the fixed header, so it is visible without scrolling; includes a "Go to Student update" button after a decision |
+| 4 | Case window | Tab names: "Receipts", "(n published)" | minor | yes: "Decisions", "Student update (n sent)"; five tabs kept (merging would change structure) |
+| 5 | Publish | One long form; Telugu block always open; confirmation did not say who sees it | major | yes: three numbered steps; Telugu collapsed and optional; truthful confirmation (see wording) |
+| 6 | Publish | The success message was below the fold | major | yes: also shown in the header |
+| 7 | Publish | A second click on the same text could be tried | minor | yes: button stays off after publishing the same text, with a "Published" label (the server also answers "already published") |
+| 8 | Preview | The draft label ("Draft — needs counsellor approval") looked like part of what the student sees | minor | yes: shown as "Not shown to the student" |
+| 9 | Portal | Disclaimer only at the very bottom; language and SAMPLE labels in colour; the official link split over three lines in the narrow side column | major | yes: disclaimer first in a blue info box; "Sent by your counsellor on <date>"; one link per row with its date under it; language label only when not English |
+| 10 | Regression | My calm pass deleted the `quoteBox` style, so expanding official wording crashed the page. Found by the keyboard walk, fixed and redeployed. | blocker (caught before close) | yes |
+| 11 | Desk | "Why ranked" cell was empty for a case with only an intake fact | minor | yes: "Nothing flagged" |
+
+## Publish wording used (true to the code)
+"Who sees it: the requester of ADV-2 and anyone added as a participant on that request, in the ProofPass panel of the customer portal. It shows the English text above, the official source links, and the line 'This is an update from your counsellor, not a visa decision.' By publishing you confirm you have reviewed and approved this text. It cannot be unpublished: ProofPass has no unpublish. If something is wrong, publish a corrected update; the newest update is shown first."
+After publishing: "Published on <date>. ... ProofPass sends no email; the student sees it when they open the request in the portal."
+Checked in code: portal access is requester or participant only (`domain/case-view.js`, `domain/access.js`); no unpublish or notification code exists; the portal lists newest first.
+
+## Student portal panel (live, SAMPLE ADV-2, temporary participant)
+Method: added the owner's admin account as participant, viewed the portal, removed it (participants 0 each time). Seen: published state (disclaimer box, SAMPLE DATA label, sent date, plain text, one official link) and empty state ("No updates from your counsellor yet. Your counsellor will post updates about your request here."). No internal note, decision receipt, follow-up task or staff text appeared in the panel or the request activity. The panel sits in the narrow right-hand column of the portal, so it is always "mobile width": text wraps cleanly. Reading level: short sentences, "your counsellor", no rule IDs. NOT VERIFIED: the one-link-per-row change was deployed after the last published-state view (I saw the empty state only); a phone-sized browser window; a real student login.
+
+## Keyboard and screen reader
+Done in the browser: Tab to the Review button, Enter opens the window and focus moves inside it, Tab then Enter expands the official wording, Escape closes, and focus returns to the "Review ADV-5" button (ring seen). Tab order on the Desk: Review, Open in Jira, then the metric "How is this counted?" buttons, then the table. Buttons carry the case key in their name ("Review ADV-5", "Open ADV-5 in Jira"); the read_page tree showed the tabs, the combobox "Your decision" and the buttons with names. NOT DONE: Tab through every tab and the publish step by keyboard end to end; a real screen reader; checking the Telugu checkbox label by keyboard.
+
+## New-user test (me walking the 5 tasks cold on the live Desk)
+| Task | Clicks | Hesitation points |
+|---|---|---|
+| 1 Open the top case | 1 (Review ADV-5 in the Start card) | none |
+| 2 Understand why it is flagged | 0 extra (box at the top of the window) | the three-sentence box is clear; "Rule changes" tab is already open |
+| 3 Confirm a rule decision | 4 (Review, open the decision list, pick Confirm, press Confirm) | the decision list is a dropdown that opens over the note field; the "Saved" message appears in the header at once and offers "Go to Student update" |
+| 4 Publish a student update | 3 after the decision (Go to Student update, Approve and publish, Yes publish), 7 from the Desk | preview shows the draft in full; the Telugu step is collapsed so it does not distract; the "Not shown to the student" note is small |
+| 5 Check source freshness | 0 clicks, 0 scroll for the summary line; 1 scroll for the table | "Sources partly confirmed" is neutral, so a first-time user may not notice it; the detail row says what happened |
+Honest limits: this is my own walk, not a test with a person, so hesitation points are my judgement.
+
+## Restore
+After the live test: `--reset-review --apply` removed 1 receipt property, 1 student-update property, 1 comment and 1 follow-up task (PPW-5) from ADV-2 and restored the SAMPLE facts; "Reset demo metrics" (the app's admin button, typed confirmation) cleared the SAMPLE decision count; `--verify` printed VERIFY OK; the dry run shows 0 to remove; participants on ADV-2 are 0.

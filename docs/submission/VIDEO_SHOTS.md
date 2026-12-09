@@ -52,3 +52,11 @@ Restore after recording: `node tools/seed-demo.mjs --reset-review` (dry run), th
 | 24 | Customer portal ADV-2 → "Updates from your counsellor" card: Simple English + SAMPLE DATA lozenges, official link, disclaimer | Works (shown as a participant) | Use the request's customer account, or add yourself as participant and remove afterwards |
 | 25 | Reset demo metrics: typed confirmation → "Demo metrics reset (2 SAMPLE record(s) removed). Real metrics were not touched." | Works | Use after recording |
 Restore after recording: `node tools/seed-demo.mjs --reset-review --apply` (now also removes ProofPass SAMPLE student updates), then the desk's "Reset demo metrics (Jira admin)".
+
+## UI wording update (UX Part 2, app 5.9.x, 2026-12-09)
+The Desk and case window were re-worded and calmed. Use these names when recording (older rows above use the old ones):
+- "Re-verify" is now **"Check again"** (checklist tab says "Checklist (n to check)"). "Receipts" tab is now **"Decisions"**. "Check now" is **"Check sources now"**. "Update Confluence dossier" is **"Update Confluence page"**. Case window title: "Review ADV-5 · priority 1"; close button: **"Back to Today's Desk"**.
+- Row 7 (Desk): shot starts with the **"Start with ADV-5"** card and its one blue "Review ADV-5" button, then the three equal neutral metric cards (only the "6" is red with a small "Needs attention" label).
+- Row 11 (sources): the blocked source now reads "Live check blocked by the site (HTTP 403); showing the last confirmed result from <date>" with a neutral "Live check blocked" label, and a one-line summary above the case table.
+- Row 22 (publish): three steps, "Approve and publish to student" then "Yes, publish to the student"; a "Published on <date>" message appears in the window header. After publishing, the button stays off ("Published").
+- New shot: top of the case window with the "Why this case is flagged" box and "Show official wording" collapsed.
