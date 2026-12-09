@@ -855,13 +855,17 @@ const App = () => {
     ],
   }));
   // A failed live check is never hidden, but it is shown calmly: neutral lozenge, plain sentence, the date of the result still shown.
+  const STALE_DAYS = 7; // same threshold as the agent's stale rule (copilot.js STALE_AFTER_DAYS); display only
+  const isOld = (s) => s.lastConfirmedAt && Date.now() - Date.parse(s.lastConfirmedAt) > STALE_DAYS * 86400000;
   const sourceNote = (s) => {
     if (s.status === 'never_checked') return 'Not checked yet. Choose Check sources now.';
     if (s.status !== 'live_check_failed') return `Last confirmed ${utc(s.lastConfirmedAt)}`;
     const reason = s.lastAttemptReason ?? 'did not complete';
     const http = /HTTP \d+/.exec(reason)?.[0];
-    const what = /^blocked by the site/.test(reason) ? `Live check blocked by the site${http ? ` (${http})` : ''}` : `Live check did not complete (${reason})`;
-    return s.lastConfirmedAt ? `${what}; showing the last confirmed result from ${utc(s.lastConfirmedAt)}.` : `${what}; there is no confirmed result yet.`;
+    const what = /^blocked by the site/.test(reason) ? `blocked by the site${http ? ` (${http})` : ''}` : `did not complete (${reason})`;
+    const attempt = s.lastAttemptAt ? `The latest live check, on ${utc(s.lastAttemptAt)}, ${what}.` : `The latest live check ${what}.`;
+    if (!s.lastConfirmedAt) return `${attempt} There is no confirmed result yet.`;
+    return `${attempt} Showing the last confirmed result from ${utc(s.lastConfirmedAt)}.${isOld(s) ? ` That result is more than ${STALE_DAYS} days old: this source needs a new live check.` : ''}`;
   };
   const sourceRows = desk.sources.map((s) => ({
     key: s.sourceId,
@@ -881,7 +885,7 @@ const App = () => {
         key: 'status',
         content: (
           <Lozenge appearance={s.status === 'confirmed' ? 'success' : 'default'}>
-            {s.status === 'confirmed' ? 'Confirmed' : s.status === 'live_check_failed' ? 'Live check blocked' : 'Not checked yet'}
+            {s.status === 'confirmed' ? 'Confirmed' : s.status === 'live_check_failed' ? (isOld(s) ? 'Needs a new live check' : 'Live check blocked') : 'Not checked yet'}
           </Lozenge>
         ),
       },

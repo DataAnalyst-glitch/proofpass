@@ -304,3 +304,9 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Unchanged:** scopes, modules, manifest, engine, receipts, locks, data model, access checks, quotes (verbatim), tagline, SAMPLE DATA labels, disclaimer.
 - **Lesson:** a style constant deleted during the calm pass crashed the case window; caught by the keyboard walk, not by tests or lint. Add a UI smoke check (open a case, expand wording) to every UI deploy.
 - **Evidence:** docs/ux/UX_AUDIT.md (Part 2), docs/ux/part2/ screenshots, docs/phase2/UX_PART2_REPORT.md.
+
+## D-038 — AU500-S1 live-check block: analysis and wording (2026-12-09)
+- **Finding:** S1 is readable by an honest client from this PC (identical content hash to the build-time capture) but refused (403) from Forge egress on this site; S2 is not. No other official URL carries the same S1 text (studyaustralia.gov.au page 0 of 6 pack quotes; the Genuine Student sub-page 0 of 6). Full analysis: docs/ops/S1_BLOCK_ANALYSIS.md.
+- **Done (wording only, Desk UI):** the source row now states the date of the latest live check and, when the last confirmed result is older than 7 days, "needs a new live check". A blocked source is never called confirmed today.
+- **Proposed, not done:** agent label and stale text, student draft "last confirmed", judge-guide paragraph (B plus C, about 3 h). Build-time capture may be quoted as a separate labelled fact; it is not a live check.
+- **Decision requested from the owner:** approve B plus C; and whether to press "Check sources now" once before 2026-12-15.
