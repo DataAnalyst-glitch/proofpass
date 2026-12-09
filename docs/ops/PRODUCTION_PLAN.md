@@ -72,3 +72,14 @@ Target: steps 2–6 on Dec 12–14; step 7 by Dec 16; freeze Dec 19.
 
 ## 7. Owner-only steps (list)
 Approve deploy/installs; console Distribution → Sharing and link; admin enabling MCP tools on production; inviting judge accounts (optional); second-site install test; final re-read of the rules.
+
+---
+## RESULTS 2026-12-10 (Part 2B, real)
+- Pre-flight: git clean, npm test 302/302, eslint clean, forge lint no issues. Plan step 2 (Beta scope removal) was already done in Part 2A.
+- Demo reset: `seed-demo.mjs --reset-review` dry run 0/0/0/0, `--apply` removed nothing, `--verify` run.
+- `forge deploy -e production`: production 2.0.0 deployed; `forge install -e production --site one-atlas-zugj.atlassian.net --product jira|confluence --confirm-scopes`: both installed. Later production 2.1.0 (agent prompt rule for build-time capture; minor, auto-applied). `forge install list`: development (pvenkat, major 5, outdated), development (one-atlas-zugj, major 6), production (one-atlas-zugj, 2).
+- **Two installs on one site (VERIFIED, replaces the UNVERIFIED list above):** two queue entries "Today's Desk" and "Today's Desk DEV"; two agents both called "ProofPass Copilot" (different icons, no environment suffix); two ProofPass panels on the customer portal request (the development one shows "No updates yet"); two rows in Connected apps ("ProofPass [dev]" and "ProofPass"); storage is separate (production started empty). The production install ran its own live check. The daily scheduled trigger exists per installation (not observed: it fires once a day). This confirms the plan: only production should remain on a judge-visible site.
+- **R1 on a fresh production install (VERIFIED):** after "Check sources now" both sources were blocked (S1 and now also S2: HTTP 403 from Atlassian egress), the Desk flagged 6 cases (5 rule changes) with the build-time label and no claim of a live check.
+- MCP admin switch enabled for production (docs/mcp/MCP_SETUP.md). Production MCP call: pending owner re-authentication.
+- Console: Distribution already "Sharing with anyone", Jira required + Confluence, privacy policy set, Terms of Service "Not provided", Stores personal data = No. Link exists; not readable by the browser tool (see docs/submission/INSTALL_LINK.md, private).
+- Uninstall of the development install on the demo site: **NOT done** (waits for the production MCP check, rule: full PASS first).
