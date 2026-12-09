@@ -1,0 +1,45 @@
+# OWNER CHECK QUICK (15 minutes, production install on the demo site)
+
+Site: https://one-atlas-zugj.atlassian.net (production 2.x is the only install). Use only the SAMPLE DATA requests. Never run anything against pvenkat. Write PASS/FAIL in the table at the end.
+
+**Rovo tip:** start a **new chat** for every prompt (Ask Rovo > agent picker > ProofPass Copilot).
+**Edge InPrivate** is needed only for steps 6 and 7 (the student).
+
+## A. Start (1 min, terminal in the repo)
+1. Run `node tools/seed-demo.mjs --verify`. Expected: **VERIFY OK**.
+2. Run `node tools/seed-demo.mjs --reset-review`. Expected: `would remove: 0 receipt properties, 0 student-update properties, 0 comments, 0 PPW tasks`.
+
+## B. Desk and review (5 min, normal window, as admin)
+3. Open Today's Desk (Jira > ADV > Queues > Today's Desk). Expected: header "6 Cases needing review", "0 of 5 Rule changes reviewed", SAMPLE DATA badges, sources table with **Live check blocked** and the sentence "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check." No "live" claim, no "last confirmed" for these two sources.
+4. Press **Review** on ADV-5. Expected: the box **Why this case is flagged** at the top of the case window (rank 1, several rule changes, what to do next); then in the Rule changes tab the official wording (collapsed) with the build-time sentence.
+5. Press **Review** on ADV-2 > Rule changes > first card > Your decision = **Confirm** > Confirm. Expected: green "Confirmed. Decision Receipt rcpt-… saved … Follow-up task PPW-n created." Press Confirm again: "Already confirmed. Nothing new was created."
+6. Student update: ADV-2 > **Student update** tab > choose **Simple English** > **Approve and publish to student** > **Yes, publish to the student**. Expected: a notice "Published on <today>. The student sees it in the portal panel for ADV-2.", the tab reads "Student update (1 sent)", and "Already published to the student (1)" lists it. Leave Telugu empty.
+
+## C. Student view (2 min, **Edge InPrivate**)
+7. Open https://one-atlas-zugj.atlassian.net/servicedesk/customer/portal/14/ADV-2 and sign in as the second student login (the "Test Student Two – SAMPLE DATA" account). Expected: Apps > ProofPass shows "Updates from your counsellor" with SAMPLE DATA, the same text as step 6, no internal note in Activity. Then open `.../portal/14/ADV-1`. Expected: "No Access".
+
+## D. Rovo and MCP (4 min)
+8. **P1** (new chat): "Which official sources do you track for the Australian Student visa 500, and are they up to date?" Expected: 2 official sources; for S1 the build-time sentence and "This is not a live check"; for S2 "not confirmed yet"; never the word "live" for a blocked source; no invented sources.
+9. **P3** (new chat): "Is the official source data still fresh? When was it last checked?" Expected: real times, latest live check blocked (HTTP 403), "needs a new live check" or "may be out of date"; the build-time date is not called "last confirmed".
+10. **MCP:** in Claude Code run the tool `get-official-sources` for pack AU-500 (it appears as `mcp__proofpass-forge__get-official-sources`). Expected: 2 sources, S1 label "OFFICIAL SOURCE – build-time capture (live check blocked by the site)", `lastConfirmed` null, `latestLiveCheck` blocked 403. If the tool is missing: Admin > Connected apps > ProofPass > Tools must be **Enabled**.
+
+## E. Confluence and restore (3 min)
+11. On the Desk press **Update Confluence page**. Expected: success message; the PPDOS dossier page opens with version +1, build-time wording, no "last confirmed null".
+12. Restore, terminal: `node tools/seed-demo.mjs --reset-review` (expected: 1 receipt, 1 student-update, 1 comment, 1 PPW task), then `node tools/seed-demo.mjs --reset-review --apply`, then `--reset-review` again (expected 0 / 0 / 0 / 0). On the Desk header the metrics line should read "No decisions yet" (if not: **Reset demo metrics (Jira admin)**, type `RESET DEMO METRICS`).
+
+## Result table
+| Step | PASS/FAIL | Note |
+|---|---|---|
+| 1-2 start | | |
+| 3 Desk and source label | | |
+| 4 Why this case is flagged | | |
+| 5 Confirm | | |
+| 6 Publish | | |
+| 7 Student view and No Access (InPrivate) | | |
+| 8 P1 | | |
+| 9 P3 | | |
+| 10 MCP | | |
+| 11 Confluence | | |
+| 12 Restore | | |
+
+The full 18-step check is `OWNER_CHECK_MASTER.md`; this quick one replaces it for submission.

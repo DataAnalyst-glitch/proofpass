@@ -1,4 +1,4 @@
-# Video shots — captured so far (DRAFT)
+# Video shots — captured so far (DRAFT, SUPERSEDED by `VIDEO_SCRIPT_FINAL.md`; older rows may use outdated source wording)
 
 **First slide (title card):** ProofPass: every student's case, every rule change, one desk.
 Subline: Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.

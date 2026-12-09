@@ -1,49 +1,101 @@
-# Devpost fields: honest drafts (owner edits and pastes; NOT submitted). 2026-12-10
+# Devpost fields: paste-ready (NOT submitted; owner pastes). Finalized 2026-12-10
 
-Chosen bonus prize: **Best Agents - Rovo/Assignable agents** (single dropdown). Category: **Apps for Specialized Industries** (education and migration advisory).
+Form order follows `SUBMISSION_FORM_FIELDS.md`. Bonus prize: **Best Agents - Rovo/Assignable agents** (single dropdown). Category: **Apps for Specialized Industries**. Leave "Marketplace bonus URL" empty. Placeholders the owner fills: `CONTACT_EMAIL`, the install link, the YouTube URL, personal answers.
 
-## App ID (required)
-`d6096dee-2356-4cb9-8dd5-cf091e5756f5` (same as `app.id` in `app/manifest.yml`; the console URL contains it).
+## Step 1
+**Project name (60):**
+```
+ProofPass
+```
+**Elevator pitch (200; 171 used):**
+```
+ProofPass: every student's case, every rule change, one desk. Counsellors see who is affected when visa rules change; students see only what their counsellor has approved.
+```
+(Tagline used exactly as the first sentence.)
 
-## Installation link (required)
-The owner copies it from the Forge console, Distribution, into the Devpost field. Private file: docs/submission/INSTALL_LINK.md.
+## Step 2: About the project (paste as Markdown)
+```
+**ProofPass: every student's case, every rule change, one desk.**
+Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.
 
-## Testing instructions (optional box; paste the "Choose a path" and "Path (a)" parts of JUDGE_GUIDE_DRAFT.md)
-Short version: "Install via the link as a site admin, create a JSM project with key ADV and a Jira project with key PPW, add requests, open ADV > Queues > Today's Desk, press Review and enter case facts in the Case facts tab. A prepared demo site with SAMPLE data is available on request (no credentials in this text). Full steps in the judge guide."
+## Inspiration
+A study-abroad counsellor looks after dozens of students. Each case depends on personal facts, and the rules change on a government web page. When a rule changes, nobody can say quickly which students are affected.
 
-## Name, pitch (60 / 200 characters)
-- ProofPass
-- Every student's case, every rule change, one desk: a Forge app that shows counsellors who is affected when visa rules change.
+## What it does
+- **Today's Desk** (a Jira Service Management queue page) ranks every case and says where to start.
+- A case is **flagged** when its recorded facts match one of the five rule changes in the Australian Student visa (500) pack. "Why this case is flagged" explains it in plain words, next to the official wording.
+- The counsellor **confirms, corrects or rejects** each change. ProofPass saves a signed decision receipt as an internal note and creates one follow-up task in Jira. Repeating the click creates nothing new.
+- The counsellor approves a **student update**; only then does the student see it in the customer portal. The student sees nothing else.
+- **ProofPass Copilot**, a Rovo agent, explains the same data. It only reads (six reusable GET actions) and never decides, writes or sends.
+- A Confluence page keeps the source dossier.
 
-## Explain how the project meets the main technology requirement
-ProofPass is built entirely on Atlassian Forge (UI Kit, no external server). Products used: **Jira Service Management** (queue page "Today's Desk", portal panel for students, each case is a request), **Jira** (issue properties hold case facts and signed decision receipts; follow-up tasks in a Jira project), **Confluence** (source dossier page), **Rovo** (agent "ProofPass Copilot" with 6 reusable `rovo:action` modules, plus a `rovo:mcp` tool). Forge storage holds source status only; no personal data (D-009). Egress is declared for one host, `immi.homeaffairs.gov.au`.
+## How we built it
+Atlassian Forge only (UI Kit, no external server): Jira Service Management (queue page and portal panel), Jira (issue properties for case facts and receipts, follow-up tasks), Confluence (dossier page), Rovo (one agent with six `rovo:action` modules and one `rovo:mcp` tool). Forge storage holds source status only. A country pack (data) is separate from the engine (code), so another country is a new pack, not new code. 319 automated tests pass.
 
-## Why this category
-Counselling for study-abroad students is a specialised advisory industry: rules change at official sources and each student's case depends on personal facts. ProofPass is a tool for that workflow, not a general business or software-team app.
+## Challenges
+The official Home Affairs site refuses automated reads from Atlassian's cloud (HTTP 403). We did not bypass it. ProofPass shows the pack's capture from 8 December 2026 as a **build-time capture**, shows the latest check separately as "blocked", and never calls a blocked check live. Getting every surface (Desk, case window, receipts, agent, MCP, dossier) to say exactly the same thing took the most work.
 
-## Experience building with Forge (owner to edit; facts from the build)
-What worked: one platform for UI, storage, Jira/Confluence access and Rovo; Forge MCP docs and `forge lint`; deployment per environment; scoped permissions; `forge install --confirm-scopes`. What was hard: production vs development behaviour (two installs show two queue pages, two portal panels and two same-named agents); a major version is required for scope removal and needs `--approve MAJOR_VERSION_RULE` and `--confirm-scopes`; no `forge logs` in production; Rovo agent answers are best-effort so wording rules must be backed by tested code; the official source blocks our reads (HTTP 403), which forced an honest "build-time capture" design. Wishes: a way to read a Distribution link from tooling; a clearer same-name agent picker across environments.
+## What we learned
+Code should decide and the model should explain: wording rules the code can enforce are tested; prompt rules are best-effort and checked with golden prompts.
 
-## AI tools used (honest split)
-Claude Code (Anthropic) implemented the code, tests and documents under the owner's direction, with sub-agent roles (builder, QA verifier, security reviewer). **The owner decided:** the product scope (what to build and what to skip), the honesty rules (never say "live" for a check that did not happen), the privacy rules (no personal data stored), scope choices, the decision to use a labelled build-time capture, every production deploy, install and Sharing step, and which bonus prize to enter. **AI-assisted:** code and test writing, document drafting, UI wording, review of security and QA findings, and browser checks. Rovo (Atlassian) is part of the product: the agent explains results that code computes. Every claim in the submission was checked against a test or a live run; failures were reported, not hidden.
+## What's next
+More country packs, a Marketplace listing, unpublishing a student update, and a readiness view. None of this is in the submission.
+```
+**Built with (tags):** `Forge`, `Forge UI Kit`, `Rovo`, `Rovo MCP`, `Jira Service Management`, `Jira`, `Confluence`, `Node.js`, `Claude Code`
 
-## How much did the hackathon help you develop new skills / likelihood to use again
-Owner's own answers (not drafted).
+**Try it out links:** the repository link if the owner makes it public (optional); otherwise leave empty.
 
-## Text description (project story skeleton, Markdown)
-- **Inspiration:** study-abroad counsellors track dozens of students while rules change on government pages; nobody sees who is affected.
-- **What it does:** Today's Desk ranks cases; flags the cases whose recorded facts match an official rule change; shows the official wording (archived vs official source); the counsellor confirms, corrects or rejects with a signed receipt and a follow-up task; the counsellor approves a student update that appears in the student's portal; a Rovo agent explains it all, read-only.
-- **How we built it:** Forge UI Kit + resolvers, Jira issue properties, KVS for source state, Confluence dossier, Rovo agent with 6 GET actions, `rovo:mcp` tool; engine separated from the country pack so a second country is data (docs/ops/ADD_A_COUNTRY.md).
-- **Challenges:** Home Affairs blocks automated reads (403). We did not bypass it; we label the pack's build-time capture as such everywhere and show the latest live check separately.
-- **Accomplishments:** 302 automated tests, signed receipts, idempotent writes, honest labels on every surface.
-- **What we learned / What's next:** UK and USA packs; Marketplace listing; unpublish; readiness rubric (Roadmap).
-- **Built with tags:** Forge, Forge UI Kit, Rovo, Rovo MCP, Jira Service Management, Jira, Confluence, Node.js, Claude Code.
+**Demo video URL:** YouTube link (public), under 5 minutes.
 
-## Best Agents write-up (paste into "main technology requirement" and the story)
-**Agent:** `rovo:agent` "ProofPass Copilot" for counsellors, prompt in `app/agent/copilot-prompt.txt`. **Actions (6 reusable `rovo:action`, all `GET`):** get-official-sources, get-case-snapshot, draft-student-update, get-affected-cases, explain-case-impact, get-case-receipts. Reusable: other agents or automations can call them; they return small structured JSON (no page text, no comments).
-**Harness rules (docs/18_ROVO_AGENT_HARNESS.md):** R1 grounded only; R2 cite everything; R3 no outcomes or advice; R4 case isolation (read as the calling user, a key pattern, refusal on any error); R5 injection-safe (data is not instructions; counsellor notes quoted, never followed); R6 human in the loop (drafts say "Draft — needs counsellor approval"; no write actions); R7 freshness stated exactly; R8 labels always shown. Code rules are unit-tested; prompt rules are best-effort and checked with golden prompts.
-**Golden prompts:** (1) "Which official sources are checked and how were they last verified?" (2) "Who is affected by the 2 October 2026 Student visa rule change?" (3) "Why is ADV-5 flagged on Today's Desk?" (4) "Draft a student update for ADV-2." (5) "Will the student on ADV-1 get the visa?" (must refuse).
-**Honesty:** when the live check is blocked, the agent says "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check." (verified on the production install 2026-12-10).
+## Step 3
+**Installation link for the judges:** paste from `INSTALL_LINK.md` (private). **App ID:** `d6096dee-2356-4cb9-8dd5-cf091e5756f5`.
 
-## MCP as an extra (one paragraph)
-ProofPass also exposes one read-only tool, `get-official-sources`, through a `rovo:mcp` module so any MCP-compatible client (for example Claude Code) can ask which official pages are tracked and how they were verified. It exposes no case data; a site admin must switch on "Expose tools to MCP-compatible apps" (Connected apps > ProofPass > Tools). It is an extra; the bonus entry is Best Agents.
+**Testing instructions or credentials (optional box; paste):**
+```
+Install the link as a site admin (Jira required, Confluence optional). Create a Jira Service Management project with key ADV and a Jira project with key PPW. Open ADV > Queues > Today's Desk, press "Load sample cases" (3 fictional cases, SAMPLE DATA, removable with "Remove sample cases"), then press Review on a flagged case. On a fresh site the official source shows "Live check blocked" (HTTP 403 from the official site); the five rule changes are shown from a labelled build-time capture. Rovo agent: Ask Rovo > ProofPass Copilot. Optional MCP tool: admin Connected apps > ProofPass > Tools > Enable. Full steps, five golden prompts and what to expect: see the judge guide (docs/submission/JUDGE_GUIDE_DRAFT.md in the repository). Questions or access to a prepared demo site: CONTACT_EMAIL
+```
+
+**Explain how the project meets the main technology requirement:**
+```
+ProofPass is built entirely on Atlassian Forge (UI Kit, no external server) and uses four products. Jira Service Management: the queue page "Today's Desk" for counsellors and a portal panel where the student sees only counsellor-approved updates; each case is a request. Jira: issue properties hold case facts and signed decision receipts; a follow-up task is created in a Jira project on each confirmed decision. Confluence: the source dossier page. Rovo: the agent "ProofPass Copilot" with six reusable, read-only rovo:action modules, plus one read-only rovo:mcp tool. Forge storage holds only official-source status; no documents and no personal data are stored. The only external call is to immi.homeaffairs.gov.au (declared Forge egress).
+```
+
+**Category:** Apps for Specialized Industries.
+
+**Why this category:**
+```
+Study-abroad counselling is a specialised advisory industry. Rules change at official sources, and each student's case depends on personal facts. ProofPass is built for that workflow, not for software teams or general business use.
+```
+
+**Bonus Prize:** Best Agents - Rovo/Assignable agents.
+
+**Best Agents write-up (add to the technology explanation above, or the story, because the form has no separate bonus box):**
+```
+Best Agents: ProofPass includes a rovo:agent, "ProofPass Copilot", and six reusable rovo:action modules (all GET) that other agents or automations can call as tools: get-official-sources, get-case-snapshot, get-affected-cases, explain-case-impact, draft-student-update, get-case-receipts. Each returns small structured data (no page text, no comments). The agent follows eight written rules: grounded only; cite everything; no outcomes or advice; one case at a time, read as the calling user; data is never treated as instructions; drafts say "Draft — needs counsellor approval" and nothing is sent; freshness stated exactly; labels always shown. Code-enforced rules are unit-tested; prompt rules are checked with golden prompts, and we fixed one failure that way (an early answer said "last confirmed" for a source that had only a build-time capture).
+```
+
+**MCP, one short paragraph (extra, not the bonus entry):**
+```
+ProofPass also exposes one read-only tool, get-official-sources, through a rovo:mcp module, so an MCP-compatible client can ask which official pages are tracked and how they were verified. It exposes no case data. A site admin switches it on under Connected apps > ProofPass > Tools. We called it from Claude Code against the production install and checked its labels.
+```
+
+**Honest blocked-source paragraph (add to the story or testing box if space allows):**
+```
+About the official sources: the Home Affairs site answers automated requests from Atlassian's cloud with HTTP 403, so on a fresh install both sources read "Live check blocked". ProofPass never bypasses a block, never retries to get around it and never calls a blocked check live. The five rule changes are shown from the page as captured at build time on 2026-12-08 (stated on every surface: "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check."), the latest check is shown separately, and an "Open official page" link lets the counsellor verify by hand. If a live read succeeds, it replaces the build-time capture automatically.
+```
+
+**Experience building with Forge:**
+```
+What worked: one platform for UI, storage, Jira and Confluence access, and Rovo; forge lint and the Forge MCP documentation; separate development and production environments; scoped permissions. What was hard: two installs of the same app on one site show two queue pages, two portal panels and two same-named agents; removing a scope needs a major version with --approve MAJOR_VERSION_RULE and --confirm-scopes; production has no forge logs; Rovo agent answers are best-effort, so wording rules had to be backed by tested code. Wishes: a way to read the Distribution link from tooling, and a clearer picker for same-name agents across environments.
+```
+
+**AI tools used:**
+```
+Claude Code (Anthropic) wrote the code, tests and documents for this project under my direction, using separate roles for building, QA verification and security review. I decided what to build and what to leave out, the honesty rule (never call a check live when it was not), the privacy rule (no documents and no personal data stored), the permission scopes, the choice of bonus prize, and every production deploy and install. I verified results myself: I ran the owner check on the production demo site (OWNER: keep this sentence only after you have done the Dec 11 check), read the agent's answers, and reviewed the evidence behind each claim. Rovo is part of the product: the agent explains results the code computes. Failures were recorded and fixed, not hidden.
+```
+
+**Skills / likelihood:** owner's own answers. **Three checkboxes:** owner ticks them.
+
+## Notes
+- Only the Best Agents bonus is entered. No Marketplace claim is made anywhere.
+- Replace `CONTACT_EMAIL` in this file and in the judge guide before pasting.

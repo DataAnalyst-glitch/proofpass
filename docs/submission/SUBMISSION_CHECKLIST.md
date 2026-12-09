@@ -19,7 +19,7 @@
 | App ID from the Developer Console (required field) | owner-only | read it from the console; manifest app.id is the same value |
 | Answers: Forge experience, AI tools used, skills/likelihood questions (required) | not started | free text; see SUBMISSION_FORM_FIELDS.md |
 | Submitter type, country, organization, start date, new vs existing | not started | answer New |
-| "Explain how your project meets the main technology requirement" | not started | Forge modules list + scopes in README |
+| "Explain how your project meets the main technology requirement" | drafted | paste from `DEVPOST_FIELDS_DRAFT.md` |
 | English language for all materials | ready | Telugu text appears only as an optional, counsellor-reviewed feature; do not show unreviewed Telugu |
 | Repository link | optional (no rule found) | public repo only after rules verified; fresh-history copy (email in history, D-025) |
 | "Built with" list | in progress | Forge, UI Kit, Rovo agent, rovo:mcp, JSM, Jira, Confluence, Node, Claude Code (D-006) |

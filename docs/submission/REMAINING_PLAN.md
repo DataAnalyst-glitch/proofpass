@@ -1,32 +1,57 @@
-# Remaining plan: 2026-12-10 to 2026-12-22 (internal submit 2026-12-22 20:00 IST)
+# Remaining plan: submit on Tue 2026-12-14 (written 2026-12-10)
 
-Real deadline: 2026-12-22 12:00 PT (= 2026-12-23 00:30 IST). Feature freeze 2026-12-19. **No feature work is planned after this.** Only fixes for defects found in testing, each with a Jira key and a recorded decision.
+Real deadline stays 2026-12-22 12:00 PT (= 2026-12-23 00:30 IST) as buffer. Feature freeze is now. **No feature work is planned after this.** Only a defect found in the checks below is fixed, each with a Jira key and a recorded decision. Bonus prize: **Best Agents** (single dropdown); MCP is the short extra paragraph. No friend pilot.
 
-## Only the owner can do
-| Date | Task | Notes |
-|---|---|---|
-| Dec 11 | Copy the production install link into `docs/submission/INSTALL_LINK.md` and the Devpost field | I cannot read it from tooling |
-| Dec 11 | Set `CONTACT_EMAIL` in the judge guide | |
-| Dec 12-13 | Second-site test on pvenkat: install via the link as a different admin, run **Load sample cases**, Check sources, Copilot | pvenkat holds development v5; tell me the result, I do not touch it |
-| Dec 13 | Owner check (`OWNER_CHECK_MASTER.md`) | |
-| Dec 14 | Decide the bonus prize (see `BONUS_PRIZE_OPTIONS.md`) | |
-| Dec 15-17 | Record the video: under 5 minutes, no music, no logos, public on YouTube; upload | shots in `VIDEO_SHOTS.md` |
-| Dec 18 | Open the Devpost "Create project" flow and paste or screenshot the real field list, since the form was never seen | |
-| Dec 19-21 | Fill the Devpost form: name, pitch, personal fields (A8, A9, F7, F16, F17), links, video, bonus write-up | |
-| Dec 21 | Confirm India eligibility (RULES_VERIFIED, UNVERIFIED legal point) | do this earlier if possible |
-| Dec 22 | Submit by 20:00 IST, then re-open the project and check it shows as submitted | |
-
-## I can do
-| Date | Task |
+| Day | Goal |
 |---|---|
-| Dec 11 | Read the scheduled-run result for S1/S2 on production with `forge logs -e production` and record the result and time in `docs/ops/S1_BLOCK_ANALYSIS.md` section 7 once the daily trigger has fired (not yet observed). If it has not fired by Dec 12, report it as a risk rather than triggering it by hand |
-| Dec 11-12 | Fix any wording defect the owner finds in the second-site test (Jira key first) |
-| Dec 12 | Final pass on `JUDGE_GUIDE_DRAFT.md` and `DEVPOST_FIELDS_DRAFT.md` after the bonus decision |
-| Dec 15 | Re-check the rules page for changes and update `RULES_VERIFIED.md` |
-| Dec 17 | Re-run `forge install list`, confirm the demo site has only production and the version is up to date |
-| Dec 19 | Freeze: tag the final commit, final daily report |
-| Dec 20-22 | Answer owner questions, no code changes |
+| Fri Dec 11 | Owner check (15 min) and pvenkat second-site test (25 min) |
+| Sat Dec 12 | Record and upload the video |
+| Sun Dec 13 | Fill the Devpost form (saved, not submitted) |
+| Mon Dec 14 | Final read, press Submit |
+
+## Owner tasks (only you can do these)
+
+### Fri Dec 11
+| # | Task | Exact clicks | Time |
+|---|---|---|---|
+| O1 | Copy the install link | Forge console > ProofPass > **Distribution** > "Installation link" > copy icon. Paste it on the `LINK:` line of `docs/submission/INSTALL_LINK.md` (gitignored). Do not paste it anywhere else yet | 3 min |
+| O2 | Choose `CONTACT_EMAIL` | Pick a mailbox you will read until Feb 2027. Tell me the address; I replace the placeholder in the judge guide and Devpost draft. Or replace it yourself with Find and Replace | 2 min |
+| O3 | Owner check | Follow `docs/OWNER_CHECK_QUICK.md`; fill its result table; tell me PASS/FAIL per line | 15 min |
+| O4 | pvenkat second-site test | Follow `docs/submission/PVENKAT_FRESH_INSTALL_TEST.md`; report back what it asks for | 25 min |
+
+### Sat Dec 12 (video)
+| # | Task | Exact clicks | Time |
+|---|---|---|---|
+| O5 | Prepare the screen | Edge InPrivate window, 1920x1080, bookmarks bar hidden, one tab. Run the restore from the quick check so the demo is clean | 10 min |
+| O6 | Record | Follow `docs/submission/VIDEO_SCRIPT_FINAL.md` with Xbox Game Bar (Win+G, record) or OBS. Two takes at most | 40 min |
+| O7 | Upload | studio.youtube.com > Create > Upload video > title and description from the script file > Visibility **Public** > Publish. Open the link in a private window and confirm it plays and is under 5 minutes | 20 min |
+
+### Sun Dec 13 (Devpost form)
+| # | Task | Exact clicks | Time |
+|---|---|---|---|
+| O8 | Open the draft | devpost.com > the Codegeist 2026 project (draft id 1343507) > Edit | 2 min |
+| O9 | Step 1 and 2 | Paste name, pitch, project story, Built with, video URL from `DEVPOST_FIELDS_DRAFT.md`. Thumbnail: a Desk screenshot, 3:2, no logos, no real names or emails | 20 min |
+| O10 | Step 3 | Paste the install link, App ID, technology explanation, category (Apps for Specialized Industries), why this category, bonus **Best Agents - Rovo/Assignable agents**, Forge experience, AI tools used, testing instructions. Leave "Marketplace bonus URL" empty | 25 min |
+| O11 | Your own answers | Submitter type and country, start date, "New" project, skills and likelihood answers, the three checkboxes (you must tick them yourself) | 10 min |
+| O12 | Eligibility | Confirm India is not prohibited for prizes (RULES_VERIFIED, UNVERIFIED legal point). Skip only if you accept the risk | 10 min |
+| O13 | Save | Press Save. Do **not** press Submit yet | 1 min |
+
+### Mon Dec 14 (submit)
+| # | Task | Exact clicks | Time |
+|---|---|---|---|
+| O14 | Final read | Read the whole draft once. Check: no install link in public text, no "live" for a blocked source, "5 rule changes", "6 GET actions" | 15 min |
+| O15 | Submit | Step 4 > tick the Official Rules and Terms box > **Submit project**. Reopen the project page and check it says submitted. Tell me | 5 min |
+
+## My tasks (Claude Code; every change gets a Jira key)
+| Day | Task |
+|---|---|
+| Dec 11 | Fix any wording defect from O3 or O4. Read the scheduled-run result for S1/S2 on production with `forge logs -e production` and record the result and UTC time in `docs/ops/S1_BLOCK_ANALYSIS.md` section 7 once the daily trigger has fired (it had not fired by 2026-12-09 21:40 UTC). If it has not fired by Dec 12 I report it as a risk and do not trigger it by hand |
+| Dec 11 | Replace `CONTACT_EMAIL` in the judge guide and Devpost draft as soon as you give me the address |
+| Dec 12 | Re-run `forge install list` (read only) and confirm the demo site still has only production |
+| Dec 13 | Re-check https://codegeist2026.devpost.com/rules for changes; update `RULES_VERIFIED.md` if needed |
+| Dec 14 | Stand by for questions. No code changes |
 
 ## Risks
-- S1/S2 stay blocked (HTTP 403) from Forge. The honest build-time wording covers this; no bypass.
-- The owner tasks cluster on Dec 15-21. The video is the longest one.
+- S1 and S2 stay blocked (HTTP 403) from Forge. The honest build-time wording covers this; no bypass.
+- The video is the longest task. If Dec 12 slips, Dec 13 can take the recording and Dec 14 the form, then the submission moves to Dec 15 to 16, still inside the buffer.
+- A defect found on Dec 11 costs a production deploy and a re-copy of the install link (`INSTALL_LINK.md` note). Avoid unless it is a wrong claim.

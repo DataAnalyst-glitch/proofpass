@@ -1,0 +1,40 @@
+# Submission consistency check (2026-12-10)
+
+Source of truth: `app/manifest.yml`, `app/packs/au-500.json`, `npm test` (319 pass, 0 fail, run 2026-12-10), `forge install list`.
+
+| Fact | Truth | Judge guide | Devpost draft | Video script | RULES_AUDIT | Result |
+|---|---|---|---|---|---|---|
+| Rule changes in the pack | 5 (`rules` array) | "five rule changes" | "five rule changes" | "five rule changes" | n/a | consistent |
+| Rovo actions | 6, all `GET` | n/a | "six reusable GET actions" | not stated | "6 reusable" | consistent |
+| MCP tools | 1 (`get-official-sources`) | "only tool" | "one read-only tool" | "One read-only tool" | "1 tool" | consistent |
+| Scopes | 7: read:jira-work, write:jira-work, read:servicedesk-request, storage:app, read:space:confluence, read:page:confluence, write:page:confluence | not listed | not listed | not listed | not listed | not stated in submission text (README lists them); no conflict |
+| Egress host | `immi.homeaffairs.gov.au` (one remote, fetch) | named | named | not stated | "immi.homeaffairs.gov.au only" | consistent |
+| Tests | 319 pass | n/a | "319" (was 302, fixed) | n/a | n/a | fixed |
+| Installs | demo site: production only; pvenkat: development v5 | path (a) says one install should exist | n/a | n/a | n/a | consistent |
+| S1 wording | "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check." | same sentence | same sentence | spoken in shot 8 and 10 | n/a | consistent |
+| S2 wording | "not confirmed yet" (no capture, latest check blocked) | "may be blocked too" | via Copilot paragraph | "not confirmed yet" | n/a | consistent |
+| Bonus prize | Best Agents; MCP extra | n/a | yes | n/a | updated 2026-12-10 | consistent |
+| Submit date | 2026-12-14; deadline 2026-12-22 12:00 PT | n/a | n/a | n/a | updated | consistent |
+
+## Wording fixes made in this pass
+- Devpost draft: "302 automated tests" became "319".
+- RULES_AUDIT B7 and the closing note: removed "production MCP proof pending" (it passed 2026-12-10).
+- SUBMISSION_CHECKLIST: technology explanation row marked drafted.
+- VIDEO_SHOTS: marked superseded by `VIDEO_SCRIPT_FINAL.md` (its older rows use outdated source wording).
+- Case-window label: the UI heading is "Why this case is flagged"; owner check, pvenkat test and video script now use it.
+
+## Words searched in submission docs
+"six": only "six reusable GET actions", "six cases needing review" and the video note "do not say six rule changes" (all correct). "CRM", "student profile": none in product text. "Teamwork Graph": only in rule quotes and "not pursued" lines of older internal files (RULES_VERIFIED, RULES_AUDIT A1, SUBMISSION_CHECKLIST, BONUS_PRIZE_OPTIONS, SUBMISSION_FORM_FIELDS); none of the seven files reviewed by QA contains it. "live": used for a source only as "not a live check", "the live check is blocked", "Live check blocked", or as the old VIDEO_SHOTS "working live" (meaning running; superseded).
+
+## Owner decisions needed
+1. **CONTACT_EMAIL** (judge guide path (c) and testing box).
+2. **Shot 9 (MCP) in the video:** plain terminal cropped to the JSON, or only the admin Tools page (no third-party branding either way).
+3. **pvenkat:** accept two installs (production plus development v5) or uninstall development there yourself.
+4. **AI tools paragraph:** keep the sentence "I ran the owner check…" only if true after Dec 11.
+5. **Repository link** in "Try it out": add only if you make the repo public.
+6. **India eligibility** (UNVERIFIED legal point in RULES_VERIFIED).
+7. **Terms of Service:** left "Not provided" (not required for Sharing).
+8. **Thumbnail** (3:2, no logos, no real names or emails).
+
+## QA pass (qa-verifier, 2026-12-10)
+Fixed: publish button and confirmation labels, publish notice text, tab names (Decisions, Checklist), "Check again", decision button names, removed the "press Load sample cases again" step (the button is hidden once cases exist; idempotency is covered by unit tests), removed the invented "needs review" flag text, preview wording in the video. Not verified by QA: runtime strings from Rovo, MCP and the portal, and the exact seeded numbers; the owner check on Dec 11 covers them. Shots 2 and 3 use the seeded demo site (ADV-5); no judge-facing text promises ADV-5.
