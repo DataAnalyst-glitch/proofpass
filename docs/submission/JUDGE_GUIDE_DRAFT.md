@@ -23,7 +23,10 @@ If `ADV` is missing, Today's Desk shows "ProofPass needs the demo project ADV" w
 **What to notice:** code decides and AI explains; the agent's actions are read-only; no personal data in the agent's answers; every item is labelled SAMPLE DATA.
 
 ## Official sources: what is verified and how
-Official pages verified at build time on 2026-12-08 (identical content hash re-checked 2026-12-09). The site currently blocks the app's live check for S1 (HTTP 403), so ProofPass shows the last confirmed result and says so; S2 is live-verified. After 7 days without a successful live check a source reads "needs a new live check". ProofPass never claims a live check that did not happen.
+Which rules are verified how (D-042, docs/ops/R1_BUILD_TIME_FALLBACK.md):
+- **Live-verified through the changes page (S2): none of the five rules.** S2 is read live (HTTP 200) and shown as a live confirmation, but it has topic-level text only, not the wording of the rules.
+- **All five rules (R1 to R5) quote the student-500 page (S1).** Verified from the official page at build time on 2026-12-08; quotes and hashes are unchanged. While the site blocks the app's live check for S1 (HTTP 403) and an installation has never read it live, ProofPass uses that capture and says so everywhere: "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site" (Desk source row, case window, decision receipt, agent/MCP output, student draft). It never calls this "live" or "last confirmed". If the page can be read live on a site, the live confirmation replaces it automatically.
+- On the demo site S1 also has an earlier confirmed read (2026-12-08), shown as "last confirmed", with the latest attempt (HTTP 403) shown next to it. After 7 days without a successful live check a source reads "needs a new live check".
 
 ## Not built (Roadmap)
 Readiness percentage rubric, journey task generation, overdue warnings, portal header, Rovo write actions, UK pack, Marketplace listing, student notification e-mails. See README.

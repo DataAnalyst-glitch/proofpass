@@ -39,6 +39,12 @@ export const fetchCounter = (impl) => {
 };
 export const okFetch = () => fetchCounter(async (url) => ({ ok: true, status: 200, html: PAGES[url], blocked: false }));
 export const blockedFetch = () => fetchCounter(async () => ({ ok: false, status: 403, html: '<html>Access Denied</html>', blocked: true }));
+// S1 (student-500) blocked by the site (403), every other source readable: the R1 situation (D-042).
+export const s1BlockedS2Ok = () => {
+  const ok = okFetch();
+  const s1 = pack.sources.find((s) => s.sourceId === 'AU500-S1').url;
+  return fetchCounter(async (url) => (url === s1 ? { ok: false, status: 403, html: 'Access Denied', blocked: true } : ok(url)));
+};
 export const timeoutFetch = () => fetchCounter(async () => { throw new Error('timeout after 15000 ms'); });
 
 export const searchResponse = (cases) => ({

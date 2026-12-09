@@ -11,17 +11,17 @@ import { NOT_AGENT, AGENT_PERMISSION } from '../../domain/guard.js';
 import { RESET_CONFIRM } from '../student-core.js';
 import { AGGREGATE_KEY, LEGACY_AGGREGATE_KEY, SIGNING_KEY } from '../review-core.js';
 import { STUDENT_UPDATES_PROPERTY, STUDENT_DISCLAIMER, validatePack, objectSignature } from '../../engine/index.js';
-import { pack, samples, memKvs, clock, okFetch, searchResponse, HOURS } from './helpers.js';
+import { pack, samples, memKvs, clock, okFetch, s1BlockedS2Ok, searchResponse, HOURS } from './helpers.js';
 
 const R1 = 'AU500-R1-ONSHORE-LODGEMENT';
 const ctx = { extension: { project: { key: 'ADV' } } };
 const OUTCOME = /\b(ineligible|eligible for|will be (granted|refused)|refus\w*|approved for|your chances|probability|guarantee)\b/i;
 const TELUGU = 'నమస్కారం. ఇది మీ అభ్యర్థన ADV-2 గురించిన సమాచారం.';
 
-const setup = async ({ agent = true, admin = false } = {}) => {
+const setup = async ({ agent = true, admin = false, s1Blocked = false } = {}) => {
   const kvs = memKvs();
   const now = clock();
-  await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now });
+  await runLiveCheck({ pack, fetchPage: s1Blocked ? s1BlockedS2Ok() : okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now });
   now.advance(26 * HOURS);
   const props = new Map(samples.cases.map((c) => [`${c.requestKey}|proofpass.case`, structuredClone(c.facts)]));
   const get = (k, p) => (props.has(`${k}|${p}`) ? { ok: true, status: 200, value: structuredClone(props.get(`${k}|${p}`)) } : { ok: false, status: 404, value: null });
@@ -47,7 +47,7 @@ const setup = async ({ agent = true, admin = false } = {}) => {
     addComment: async () => ({ ok: true, status: 201, id: '1' }),
   };
   const logs = [];
-  const h = makeDeskHandlers({ pack, kvs, now, log: (l) => logs.push(l), fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', jira, confluence: {} });
+  const h = makeDeskHandlers({ pack, kvs, now, log: (l) => logs.push(l), fetchPage: s1Blocked ? s1BlockedS2Ok() : okFetch(), allowedHost: 'immi.homeaffairs.gov.au', jira, confluence: {} });
   const call = (name, payload) => h[name]({ context: ctx, payload });
   const actions = makeActions({ pack, kvs, jira: { getMyPermissions: perms, searchCases: search, getIssue: async () => ({ ok: true, status: 'Open', projectKey: 'ADV', summary: 'SAMPLE DATA' }) }, now: () => new Date(now()), log: () => {}, logError: () => {} });
   const portal = async (key = 'ADV-2', viewer = 'qm:sample:adv2-reporter') => getCaseView(
@@ -271,4 +271,22 @@ test('buildStudentDraft: superseded or rejected receipts are not mentioned; chec
   assert.match(d.text, /- Confirmation of Enrolment \(CoE\): your counsellor will check this again because official information changed/);
   assert.doesNotMatch(d.text, /Health examinations/);
   assert.equal(d.citations.length, pack.sources.length);
+});
+
+test('R1 fallback end to end (D-042): S1 blocked, fresh storage -> confirm, receipt and student draft say build-time capture, never live', async () => {
+  const s = await setup({ s1Blocked: true });
+  const out = await s.confirmR1();
+  assert.equal(out.saved, true, JSON.stringify(out));
+  const receipt = s.props.get('ADV-2|proofpass.receipts').receipts[0];
+  assert.equal(receipt.evidence[0].label, 'OFFICIAL SOURCE');
+  assert.equal(receipt.evidence[0].lastConfirmedAt, null);
+  const { receiptLines } = await import('../../domain/receipts.js');
+  const lines = receiptLines(receipt).join('\n');
+  assert.match(lines, /build-time capture of the official page; the live check was blocked by the site/);
+  assert.doesNotMatch(lines, /last confirmed \d{4}/);
+  const d = await s.call('draftStudentUpdate', { requestKey: 'ADV-2' });
+  assert.match(d.english.text, /student-500 \(verified from the official page at build time on 2026-12-08\)/);
+  assert.doesNotMatch(d.english.text + d.simple.text, /last confirmed|live check/i);
+  const pub = await s.call('publishStudentUpdate', { requestKey: 'ADV-2', variant: 'english', confirm: true });
+  assert.equal(pub.published, true, JSON.stringify(pub));
 });

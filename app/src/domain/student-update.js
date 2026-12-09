@@ -19,12 +19,14 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english' }
 
   const citations = [];
   const seen = new Set();
-  const add = (title, url, lastConfirmedAt) => { if (!seen.has(url)) { seen.add(url); citations.push({ title, url, lastConfirmedAt: lastConfirmedAt ?? null }); } };
+  const buildTimeAt = new Map(); // url -> capture date, when the official wording comes from the build-time capture (D-042)
+  const add = (title, url, lastConfirmedAt, capturedAt = null) => { if (!seen.has(url)) { seen.add(url); citations.push({ title, url, lastConfirmedAt: lastConfirmedAt ?? null }); if (capturedAt) buildTimeAt.set(url, capturedAt); } };
   for (const r of byRule.values()) {
     const live = r.evidence.find((e) => e.label === 'OFFICIAL SOURCE');
     const rule = pack.rules.find((x) => x.ruleId === r.ruleId);
     const src = pack.sources.find((s) => s.sourceId === rule?.sourceId);
-    if (live) add(src?.title ?? 'Official page', live.url, live.lastConfirmedAt);
+    const ver = rule?.versions.find((v) => v.versionId === r.ruleVersion);
+    if (live) add(src?.title ?? 'Official page', live.url, live.lastConfirmedAt, live.lastConfirmedAt ? null : ver?.evidence?.capturedAt ?? null);
   }
   if (!citations.length) for (const s of pack.sources) add(s.title, s.url, sources.find((x) => x.sourceId === s.sourceId)?.lastConfirmedAt ?? null);
 
@@ -38,7 +40,7 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english' }
     t.nextStep,
     '',
     t.sourcesHeading,
-    ...citations.map((x) => `- ${x.title}: ${x.url}${x.lastConfirmedAt ? ` (last confirmed ${day(x.lastConfirmedAt)})` : ''}`),
+    ...citations.map((x) => `- ${x.title}: ${x.url}${x.lastConfirmedAt ? ` (last confirmed ${day(x.lastConfirmedAt)})` : buildTimeAt.has(x.url) ? ` (verified from the official page at build time on ${day(buildTimeAt.get(x.url))})` : ''}`),
     '',
     STUDENT_DISCLAIMER,
   ];

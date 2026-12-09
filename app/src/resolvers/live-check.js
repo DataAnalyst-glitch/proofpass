@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { evaluatePackEvidence, detectChanges, mergeChangeEvent, ruleVersionRecords, containsQuote, changeIdFor } from '../engine/index.js';
 import { checkSource } from './impact-core.js';
 import { cooldownState, COOLDOWN_MS } from '../domain/guard.js';
+import { BUILD_TIME_BASIS } from '../domain/build-time.js';
 
 export const APP_VERSION = '0.6.0';
 // Honest User-Agent (D-019): identifies ProofPass and a contact address; never impersonates a browser.
@@ -132,6 +133,7 @@ export const loadEngineState = async ({ pack, kvs }) => {
     if (c && c.lastConfirmedAt) changes.push(c);
   }
   const sourceStates = {};
+  const buildTime = {}; // sourceId -> capture date, for rules served from the build-time capture (R1 fallback, D-042)
   for (const s of pack.sources) {
     const st = await kvs.get(sourceStateKey(pack.packId, s.sourceId));
     // Migration: before D-019 only ChangeEvents recorded confirmation times (Phase 1 Part 1 impact check).
@@ -146,5 +148,22 @@ export const loadEngineState = async ({ pack, kvs }) => {
       };
     }
   }
+  // R1 fallback: a source whose live check is blocked/failed and that has NEVER been confirmed live uses the pack's own
+  // evidence, labelled "build-time capture". Never for a source that was read live or has an earlier confirmation.
+  for (const rule of pack.rules) {
+    const st = sourceStates[rule.sourceId];
+    if (!st || st.lastConfirmedAt || !st.lastAttempt || st.lastAttempt.ok) continue;
+    if (changes.some((c) => c.ruleId === rule.ruleId)) continue;
+    const { changes: made } = detectChanges({
+      pack: { ...pack, rules: [rule] }, detectedAt: null,
+      evidenceByRule: { [rule.ruleId]: rule.versions.map((v) => ({ versionId: v.versionId, state: 'quote_present' })) },
+    });
+    for (const c of made) {
+      const capturedAt = c.evidence.to.capturedAt;
+      changes.push({ ...c, lastConfirmedAt: null, lastEvidenceState: 'build_time_capture', basis: BUILD_TIME_BASIS, buildTimeCapturedAt: capturedAt });
+      buildTime[rule.sourceId] = !buildTime[rule.sourceId] || capturedAt > buildTime[rule.sourceId] ? capturedAt : buildTime[rule.sourceId];
+    }
+  }
+  for (const [id, at] of Object.entries(buildTime)) sourceStates[id] = { ...sourceStates[id], buildTimeCapturedAt: at };
   return { changes, sourceStates };
 };

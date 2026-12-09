@@ -7,6 +7,7 @@ import {
 } from '../engine/index.js';
 import { cooldownState } from './guard.js';
 import { receiptView, STATE_TEXT } from './receipts.js';
+import { buildTimeText } from './build-time.js';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthText = (m) => (m ? `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}` : null);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -38,6 +39,8 @@ const impactView = ({ pack, result, rule, change, review, followUpTask }) => ({
     effectiveFrom: change.effectiveFrom,
     lastConfirmedAt: change.lastConfirmedAt,
     liveWordingMissing: change.lastEvidenceState === 'quote_missing',
+    basis: change.basis ?? 'live check',
+    verification: change.basis ? buildTimeText(change.buildTimeCapturedAt) : null,
   },
   // Review state is derived from the Decision Receipts (never stored separately). Decisions apply to matched impacts.
   review: {
@@ -85,10 +88,12 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
     const cd = cooldownState(st, now);
     const failed = st?.lastAttempt && !st.lastAttempt.ok;
     const t = (iso) => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
+    const bt = st?.buildTimeCapturedAt ?? null;
     let fallbackLabel = 'Not checked yet';
     if (st?.lastConfirmedAt && failed) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)}${st.derivedFromChanges ? ' (by the earlier impact check)' : ''} · live check failed (${st.lastAttempt.reason})`;
     else if (st?.lastConfirmedAt && st.derivedFromChanges) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)} (by the earlier impact check)`;
     else if (st?.lastConfirmedAt) fallbackLabel = `Last confirmed ${t(st.lastConfirmedAt)}`;
+    else if (failed && bt) fallbackLabel = `${buildTimeText(bt)} · live check failed (${st.lastAttempt.reason})`;
     else if (failed) fallbackLabel = `Never confirmed · live check failed (${st.lastAttempt.reason})`;
     return {
       sourceId: s.sourceId,
@@ -97,6 +102,8 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
       label: 'OFFICIAL SOURCE',
       status: !st?.lastConfirmedAt && !st?.lastAttempt ? 'never_checked' : failed ? 'live_check_failed' : 'confirmed',
       lastConfirmedAt: st?.lastConfirmedAt ?? null,
+      buildTimeCapturedAt: bt,
+      buildTimeText: bt ? buildTimeText(bt) : null,
       lastAttemptAt: st?.lastAttemptAt ?? null,
       lastAttemptReason: failed ? st.lastAttempt.reason : null,
       fingerprint: st?.lastConfirmedSha256 ? st.lastConfirmedSha256.slice(0, 12) : null,
@@ -190,7 +197,7 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
       decisionsRecorded: aggregates?.counts ? Object.values(aggregates.counts).reduce((a, b) => a + b, 0) : 0,
       medianReviewMs: medianMs(aggregates?.durationsMs ?? []),
     },
-    changes: changes.map((c) => ({ changeId: c.changeId, ruleId: c.ruleId, ruleTitle: rules.get(c.ruleId)?.title ?? c.ruleId, effectiveFrom: c.effectiveFrom, detectedAt: c.detectedAt, lastConfirmedAt: c.lastConfirmedAt, reviewState: reviewedChanges.has(c.changeId) ? 'reviewed' : 'awaiting_review', liveWordingMissing: c.lastEvidenceState === 'quote_missing' })),
+    changes: changes.map((c) => ({ changeId: c.changeId, ruleId: c.ruleId, ruleTitle: rules.get(c.ruleId)?.title ?? c.ruleId, effectiveFrom: c.effectiveFrom, detectedAt: c.detectedAt, lastConfirmedAt: c.lastConfirmedAt, basis: c.basis ?? 'live check', buildTimeCapturedAt: c.buildTimeCapturedAt ?? null, reviewState: reviewedChanges.has(c.changeId) ? 'reviewed' : 'awaiting_review', liveWordingMissing: c.lastEvidenceState === 'quote_missing' })),
     sources: sourcePanel({ pack, sourceStates, now }),
     checkNowAllowed: pack.sources.some((s) => !cooldownState(sourceStates[s.sourceId], now).inCooldown),
     factSchema: Object.entries(pack.caseSchema.facts).map(([name, def]) => ({ name, label: def.label ?? name, type: def.type, values: def.values ?? null, valueLabels: def.valueLabels ?? null })),

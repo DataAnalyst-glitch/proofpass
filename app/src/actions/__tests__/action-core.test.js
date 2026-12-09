@@ -189,7 +189,7 @@ test('manifest declares the GET actions on the agent, the daily scheduled check,
   }
   assert.match(m, /scheduledTrigger:\n\s+- key: [a-z-]+\n\s+function: daily-source-check\n\s+interval: day/);
   const scopes = m.split('scopes:')[1].split('external:')[0].match(/- ([a-z:.-]+)/g).map((x) => x.slice(2));
-  assert.deepEqual(scopes, ['read:jira-work', 'write:issue.property:jira', 'write:jira-work', 'read:servicedesk-request', 'storage:app', 'read:space:confluence', 'read:page:confluence', 'write:page:confluence']);
+  assert.deepEqual(scopes, ['read:jira-work', 'write:jira-work', 'read:servicedesk-request', 'storage:app', 'read:space:confluence', 'read:page:confluence', 'write:page:confluence']);
   assert.doesNotMatch(m, /manage:jira|write:servicedesk-request/);
 });
 
@@ -250,11 +250,12 @@ test('P18 get-case-receipts ADV-2: nothing sent to the student, even after a con
   assert.equal((await a.getCaseReceipts({ requestKey: 'OTHER-1' })).refused, true);
 });
 
-test('get-official-sources: blocked and never confirmed is labelled as not confirmed (qa defect 2)', async () => {
+test('get-official-sources: blocked and never confirmed is labelled build-time capture, never live (qa defect 2, D-042)', async () => {
   const s = await setup({ confirmed: false });
   await runLiveCheck({ pack, fetchPage: blockedFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs: s.kvs, now: s.now });
   const src = (await s.a.getOfficialSources()).sources[0];
   assert.equal(src.lastConfirmed, null);
-  assert.equal(src.label, 'OFFICIAL SOURCE – not confirmed yet');
+  assert.equal(src.label, 'OFFICIAL SOURCE – build-time capture (live check blocked by the site)');
+  assert.match(src.buildTimeCapture.text, /^Verified from the official page at build time on 2026-12-08; the live check is blocked by the site$/);
   assert.equal(src.latestLiveCheck.status, 'blocked');
 });

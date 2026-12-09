@@ -2,6 +2,7 @@
 // Pure functions + injected "as the calling user" Jira reader. Outputs are small,
 // structured JSON: no raw page text, no comments, no names/emails/accountIds (R4, R5, D-009).
 import { SOURCES } from './sources.js';
+import { BUILD_TIME_BASIS, buildTimeText } from './build-time.js';
 
 export const PACK = 'AU-500';
 export const PACK_PROJECT_KEY = 'ADV';
@@ -181,6 +182,7 @@ export const fromSourceState = (st) => {
     // For the honest agent output (sourcesFromStates): what the latest live check did, and how the last confirmation came about.
     latestAttempt: st.lastAttempt ? { ok: Boolean(st.lastAttempt.ok), httpStatus: st.lastAttempt.httpStatus ?? null, blocked: Boolean(st.lastAttempt.blocked), reason: st.lastAttempt.reason ?? null } : null,
     derivedFromChanges: Boolean(st.derivedFromChanges),
+    buildTimeCapturedAt: st.buildTimeCapturedAt ?? null,
   };
   if (st.lastConfirmedAt) return { sourceId: st.sourceId, fetchedAt: st.lastConfirmedAt, httpStatus: 200, sha256: st.lastConfirmedSha256 ?? 'confirmed', error: null, ...extra, hashKnown: Boolean(st.lastConfirmedSha256) };
   if (st.lastAttemptAt) return { sourceId: st.sourceId, fetchedAt: st.lastAttemptAt, httpStatus: st.lastAttempt?.httpStatus ?? null, sha256: null, error: st.lastAttempt?.reason ?? 'failed', ...extra };
@@ -196,6 +198,7 @@ export const SOURCE_LABELS = Object.freeze({
   blocked: 'OFFICIAL SOURCE – last confirmed result (latest live check blocked)',
   failed: 'OFFICIAL SOURCE – last confirmed result (latest live check failed)',
   earlier: 'OFFICIAL SOURCE – last confirmed result (earlier impact check)',
+  buildTime: 'OFFICIAL SOURCE – build-time capture (live check blocked by the site)',
   none: 'OFFICIAL SOURCE – not confirmed yet',
 });
 export const sourcesFromStates = (sourceStates, now = new Date()) => {
@@ -214,7 +217,9 @@ export const sourcesFromStates = (sourceStates, now = new Date()) => {
     const lastConfirmed = r?.lastConfirmedAt
       ? { at: r.lastConfirmedAt, basis: r.derivedFromChanges ? 'earlier impact check' : 'live check', hasContentHash: r.hashKnown === true, hashShort: s.hashShort }
       : null;
-    const label = failed && !lastConfirmed ? SOURCE_LABELS.none
+    const bt = r?.buildTimeCapturedAt ?? null;
+    const label = failed && !lastConfirmed && bt ? SOURCE_LABELS.buildTime
+      : failed && !lastConfirmed ? SOURCE_LABELS.none
       : failed ? (latestLiveCheck.status === 'blocked' ? SOURCE_LABELS.blocked : SOURCE_LABELS.failed)
       : !lastConfirmed ? SOURCE_LABELS.none
       : lastConfirmed.basis === 'live check' ? SOURCE_LABELS.live : SOURCE_LABELS.earlier;
@@ -226,6 +231,7 @@ export const sourcesFromStates = (sourceStates, now = new Date()) => {
       lastConfirmed,
       latestLiveCheck,
       lastConfirmedAt: lastConfirmed?.at ?? null,
+      buildTimeCapture: bt ? { basis: BUILD_TIME_BASIS, capturedAt: bt, text: buildTimeText(bt) } : null,
       hashShort: s.hashShort,
       stale: s.stale,
       staleReason: s.staleReason,
@@ -261,7 +267,9 @@ export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
     return {
       ruleTitle: ch.ruleTitle,
       effectiveFrom: ch.effectiveFrom,
-      lastConfirmedOnLivePage: ch.lastConfirmedAt,
+      lastConfirmedOnLivePage: ch.basis === BUILD_TIME_BASIS ? null : ch.lastConfirmedAt,
+      basis: ch.basis ?? 'live check',
+      verification: ch.basis === BUILD_TIME_BASIS ? buildTimeText(ch.buildTimeCapturedAt) : null,
       reviewState: desk.changes.find((c) => c.changeId === ch.changeId)?.reviewState === 'reviewed' ? 'reviewed by counsellors' : 'awaiting counsellor review',
       needsCounsellorConfirmation: Boolean(any?.needsCounsellorConfirmation),
       affectedCount: affected.length,

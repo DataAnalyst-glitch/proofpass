@@ -54,3 +54,12 @@ test('missing source states render as "not checked yet"; failed check is shown w
   assert.match(buildDossierBody({ pack, sourceStates: {}, changes: [] }), /not checked yet/);
   assert.match(buildDossierBody({ pack, sourceStates: st('a'.repeat(64), '2026-12-08T10:00:00Z', false, 'blocked by the site, HTTP 403'), changes }), /live check failed \(blocked by the site, HTTP 403\)/);
 });
+
+test('build-time change (D-042): the dossier says build-time capture, never "confirmed on the live page" or "last confirmed null"', () => {
+  const at = '2026-12-08T01:35:58.315Z';
+  const changes = pack.rules.map((r) => ({ ruleId: r.ruleId, lastConfirmedAt: null, lastEvidenceState: 'build_time_capture', basis: 'build-time capture', buildTimeCapturedAt: at }));
+  const sourceStates = { 'AU500-S1': { lastConfirmedAt: null, lastAttempt: { ok: false, reason: 'blocked by the site (HTTP 403)' }, buildTimeCapturedAt: at } };
+  const body = buildDossierBody({ pack, sourceStates, changes });
+  assert.match(body, /Verified from the official page at build time on 2026-12-08; the live check is blocked by the site/);
+  assert.doesNotMatch(body, /confirmed on the live page|last confirmed null/);
+});

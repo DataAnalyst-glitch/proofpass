@@ -104,7 +104,7 @@ const Metric = ({ value, label, explain, note, tint, alert = false, status = nul
 );
 const METRIC_HELP = {
   needing: 'Cases with at least one rule change that still needs a counsellor decision (including decisions that need a new review) or a checklist item to check again.',
-  reviewed: 'Rule changes confirmed on the live official page for which no flagged case still needs a decision.',
+  reviewed: 'Rule changes from the official pages (read live, or from the labelled build-time capture when the live check is blocked) for which no flagged case still needs a decision.',
   median: 'Median time from the rule change being detected (or a decision being replaced) to the counsellor decision. Anonymous counts only.',
 };
 const RANK_HELP = 'Cases are ordered by: rule changes still needing a decision (including decisions that need a new review), then checklist items to check again, then soonest intake, then missing case facts.';
@@ -373,7 +373,7 @@ const Wording = ({ impact }) => {
     <Stack space="space.100">
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Button appearance="subtle" spacing="compact" onClick={() => setShow(!show)}>{`${show ? 'Hide' : 'Show'} official wording: ${impact.ruleTitle}`}</Button>
-        <Text size="small" color="color.text.subtle">{`Official source last confirmed ${day(impact.change.lastConfirmedAt)}`}</Text>
+        <Text size="small" color="color.text.subtle">{impact.change.verification ?? `Official source last confirmed ${day(impact.change.lastConfirmedAt)}`}</Text>
       </Inline>
       {show && <Evidence impact={impact} />}
     </Stack>
@@ -507,7 +507,7 @@ const Receipts = ({ c }) => {
           <Inline space="space.200" shouldWrap>
             {r.evidence.map((e) => (
               <Link key={e.label} href={e.url} openNewTab>
-                {`${e.label} (${e.lastConfirmedAt ? `last confirmed ${utc(e.lastConfirmedAt)}` : `archived ${day(e.archivedAt)}`}, quote ${e.quoteHash.slice(0, 12)})`}
+                {`${e.label} (${e.lastConfirmedAt ? `last confirmed ${utc(e.lastConfirmedAt)}` : e.label === 'OFFICIAL SOURCE' ? 'build-time capture' : `archived ${day(e.archivedAt)}`}, quote ${e.quoteHash.slice(0, 12)})`}
               </Link>
             ))}
             {r.followUpTask && <Link href={`/browse/${r.followUpTask}`} openNewTab>{`Follow-up task ${r.followUpTask}`}</Link>}
@@ -888,6 +888,7 @@ const App = () => {
   const sourceNote = (s) => {
     if (s.status === 'never_checked') return 'Not checked yet. Choose Check sources now.';
     if (s.status !== 'live_check_failed') return `Last confirmed ${utc(s.lastConfirmedAt)}`;
+    if (!s.lastConfirmedAt && s.buildTimeText) return `${s.buildTimeText}. This is not a live check.`;
     const reason = s.lastAttemptReason ?? 'did not complete';
     const http = /HTTP \d+/.exec(reason)?.[0];
     const what = /^blocked by the site/.test(reason) ? `blocked by the site${http ? ` (${http})` : ''}` : `did not complete (${reason})`;
@@ -969,7 +970,7 @@ const App = () => {
           tint={needing > 0 ? tintAttention : tintCalm}
           status={needing > 0 ? 'Needs attention' : 'All clear'}
         />
-        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" tint={tintInfo} note="Confirmed on the live official page" explain={METRIC_HELP.reviewed} />
+        <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" tint={tintInfo} note={desk.changes.some((c) => c.basis === 'build-time capture') ? 'From the official page (build-time capture)' : 'Confirmed on the live official page'} explain={METRIC_HELP.reviewed} />
         <Metric
           value={hours(desk.metrics.medianReviewMs)}
           label="Median review time"
@@ -1028,10 +1029,10 @@ const App = () => {
         <DynamicTable label="Official sources" head={sourceHead} rows={sourceRows} emptyView={<Text>No sources in this pack.</Text>} />
         {desk.changes.length === 0 ? (
           <SectionMessage appearance="information">
-            <Text>No rule change has been confirmed on the live official page yet.</Text>
+            <Text>No rule change has been read from an official page yet.</Text>
           </SectionMessage>
         ) : (
-          <Text>{`Rule changes confirmed on the live page: ${desk.changes.length} (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}); ${desk.metrics.ruleChangesReviewed} fully reviewed by counsellors.`}</Text>
+          <Text>{`Rule changes ${desk.changes.some((c) => c.basis === 'build-time capture') ? 'from the official page, build-time capture (the live check is blocked)' : 'confirmed on the live page'}: ${desk.changes.length} (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}); ${desk.metrics.ruleChangesReviewed} fully reviewed by counsellors.`}</Text>
         )}
         <ErrorMessage result={dossier} />
         {dossier && !dossier.error && !dossier.refused && (

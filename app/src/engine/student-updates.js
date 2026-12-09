@@ -21,7 +21,7 @@ export const textHash = (text) => sha256Hex(String(text)).slice(0, 16);
 
 const URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s)]+|\bwww\.[^\s)]+/gi;
 // "(last confirmed ...)" is the current server form; "(checked ...)" stays accepted so updates published earlier still verify.
-const CHECKED_DATE = /\((?:last confirmed|checked) \d{4}-\d{2}-\d{2}\)/g;
+const CHECKED_DATE = /\((?:last confirmed|checked|verified from the official page at build time on) \d{4}-\d{2}-\d{2}\)/g;
 const ISO_DATE = /\b\d{4}[/.-]\d{1,2}[/.-]\d{1,2}\b/;
 
 // Screening for any text shown to the student (security review H1/M1):

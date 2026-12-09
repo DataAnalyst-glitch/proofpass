@@ -43,7 +43,7 @@ export const receiptLines = (r) => {
     `Decision: ${DECISION_TEXT[r.decision]}.`,
     `Rule change: ${r.ruleTitle} (official version ${r.ruleVersion}${r.effectiveFrom ? `, from ${r.effectiveFrom}` : ''}).`,
     `Matched case facts: ${r.matchedConditions.length ? r.matchedConditions.join('; ') : 'none recorded'}.`,
-    `Evidence: ${live.label} ${live.url} (quote hash ${short(live.quoteHash)}, last confirmed ${utc(live.lastConfirmedAt)}); ${archived.label} ${archived.url} (quote hash ${short(archived.quoteHash)}${archived.archivedAt ? `, archived ${archived.archivedAt}` : ''}).`,
+    `Evidence: ${live.label} ${live.url} (quote hash ${short(live.quoteHash)}, ${live.lastConfirmedAt ? `last confirmed ${utc(live.lastConfirmedAt)}` : 'build-time capture of the official page; the live check was blocked by the site'}); ${archived.label} ${archived.url} (quote hash ${short(archived.quoteHash)}${archived.archivedAt ? `, archived ${archived.archivedAt}` : ''}).`,
   ];
   if (r.reasonCode) lines.push(`Reason: ${REASON_TEXT[r.reasonCode]}.`);
   if (r.reEvaluation) lines.push(`Engine re-check after the correction: ${RESULT_TEXT[r.reEvaluation.before]} -> ${RESULT_TEXT[r.reEvaluation.after]}.`);

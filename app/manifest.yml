@@ -147,7 +147,6 @@ resources:
 permissions:
   scopes:
     - read:jira-work
-    - write:issue.property:jira
     - write:jira-work
     - read:servicedesk-request
     - storage:app

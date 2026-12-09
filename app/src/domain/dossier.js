@@ -4,6 +4,7 @@
 // confirmed fingerprint and check status, and each rule change's evidence state. Check times alone
 // (e.g. a re-check with the same result) never create a new version.
 import { sha256Hex } from '../engine/index.js';
+import { buildTimeText } from './build-time.js';
 
 export const DOSSIER_SPACE_KEY = 'PPDOS';
 export const DOSSIER_TITLE = 'SAMPLE DATA – Source dossier: AU Student visa 500';
@@ -16,7 +17,7 @@ export const esc = (v) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const sourceStatus = (st) => (!st || (!st.lastConfirmedAt && !st.lastAttempt) ? 'not checked yet' : st.lastAttempt && !st.lastAttempt.ok ? `live check failed (${st.lastAttempt.reason})` : 'confirmed');
+const sourceStatus = (st) => (st?.buildTimeCapturedAt && !st.lastConfirmedAt ? buildTimeText(st.buildTimeCapturedAt) : !st || (!st.lastConfirmedAt && !st.lastAttempt) ? 'not checked yet' : st.lastAttempt && !st.lastAttempt.ok ? `live check failed (${st.lastAttempt.reason})` : 'confirmed');
 
 export const dossierSignature = ({ pack, sourceStates = {}, changes = [] }) =>
   sha256Hex(JSON.stringify({
@@ -43,7 +44,7 @@ export const buildDossierBody = ({ pack, sourceStates = {}, changes = [] }) => {
       `<td>${r.status === 'needs_counsellor_confirmation' ? 'Needs counsellor confirmation' : 'Verified quote'}</td>` +
       `<td>${arch ? `<p><strong>ARCHIVED SNAPSHOT</strong> (archived ${esc(String(archivedAt ?? '').slice(0, 10))})</p><blockquote>${esc(arch.evidence.quote)}</blockquote><p><a href="${esc(arch.evidence.url)}">archived page</a></p>` : '-'}</td>` +
       `<td>${live ? `<p><strong>OFFICIAL SOURCE</strong> (from ${esc(live.effectiveFrom ?? 'date not stated')})</p><blockquote>${esc(live.evidence.quote)}</blockquote><p><a href="${esc(live.evidence.url)}">official page</a></p>` : '-'}</td>` +
-      `<td>${c ? `confirmed on the live page; last confirmed ${esc(c.lastConfirmedAt)}${c.lastEvidenceState === 'quote_missing' ? ' (wording not found at the last check)' : ''}` : 'not confirmed yet'}</td></tr>`;
+      `<td>${c?.basis ? esc(buildTimeText(c.buildTimeCapturedAt)) : c ? `confirmed on the live page; last confirmed ${esc(c.lastConfirmedAt)}${c.lastEvidenceState === 'quote_missing' ? ' (wording not found at the last check)' : ''}` : 'not confirmed yet'}</td></tr>`;
   }).join('');
   const checklistRows = (pack.checklist ?? []).map((i) =>
     `<tr><td>${esc(i.title)}</td><td>${esc(i.sourceId)}</td><td><blockquote>${esc(i.evidence.quote)}</blockquote></td></tr>`).join('');
