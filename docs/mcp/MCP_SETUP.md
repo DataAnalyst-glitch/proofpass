@@ -32,4 +32,11 @@ Then in a Claude Code session run `/mcp`, choose `proofpass-forge`, **Authentica
 Prerequisites: ProofPass installed on the site, a site admin has enabled tools (above), and the user has an Atlassian account on that site. The tool works as the signed-in user.
 
 ## Connection proof
-PENDING. The OAuth consent step needs the owner's browser; a real call result will be added here (sanitised) once consent is given. Never paste tokens into this file.
+Verified 2026-12-09: Claude Code connected to `proofpass-forge` via OAuth (`/mcp` reported "Signed in and connected"), and the `get-official-sources` tool was called with `pack: AU-500`. Sanitised result (no tokens, no account data; the tool returns only public source status):
+
+| Source | Title | HTTP status | Last checked (UTC) | Hash | Stale | Live check |
+|---|---|---|---|---|---|---|
+| AU500-S1 | Student visa (subclass 500) | 200 | 2026-12-08 01:56 | none | no | FAILED: "blocked by the site, HTTP 403" |
+| AU500-S2 | Changes to student visa application rules (500, 590) | 200 | 2026-12-08 23:21 | 74a8a5f131c9 | no | ok |
+
+Stale threshold: 7 days. Result: **no source is stale.** Caveat: AU500-S1's latest live check was blocked (HTTP 403), so it has no content hash and its "confirmed" time is not backed by a fresh content check; treat it as unverified until a live check succeeds.
