@@ -96,6 +96,33 @@ export const jiraAsUser = {
     const r = await jiraJson(route`/rest/api/3/issue`, { method: 'POST', body: JSON.stringify({ fields, properties }) });
     return { ok: r.ok, status: r.status, key: r.json?.key ?? null };
   },
+  // Sample cases (D-046): label-scoped search, issue types of the project, delete. Existing scopes only.
+  searchSamples: async (projectKey) => {
+    if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(projectKey)) return [];
+    const jql = `project = "${projectKey}" AND labels = "proofpass-sample" ORDER BY created ASC`;
+    const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=10&fields=summary,labels&properties=${CASE_PROPERTY}`);
+    if (!r.ok) throw new Error(`sample search failed (HTTP ${r.status})`);
+    return (r.json?.issues ?? []).map((i) => ({ key: i.key, summary: i.fields?.summary ?? '', labels: i.fields?.labels ?? [], caseLabel: i.properties?.[CASE_PROPERTY]?.label ?? null }));
+  },
+  getCaseIssue: async (key) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}?fields=status&properties=${CASE_PROPERTY},${RECEIPTS_PROPERTY},${STUDENT_UPDATES_PROPERTY}`);
+    return r.ok ? r.json : null;
+  },
+  getSample: async (key) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}?fields=summary,labels&properties=${CASE_PROPERTY}`);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`sample read HTTP ${r.status}`);
+    return { key: r.json.key, summary: r.json.fields?.summary ?? '', labels: r.json.fields?.labels ?? [], caseLabel: r.json.properties?.[CASE_PROPERTY]?.label ?? null };
+  },
+  listIssueTypes: async (projectKey) => {
+    const r = await jiraJson(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
+    if (!r.ok) throw new Error(`issue types HTTP ${r.status}`);
+    return r.json?.issueTypes ?? r.json?.values ?? [];
+  },
+  deleteIssue: async (key) => {
+    const r = await jiraJson(route`/rest/api/3/issue/${key}`, { method: 'DELETE' });
+    return { ok: r.ok, status: r.status };
+  },
   linkIssues: async (requestKey, taskKey) => {
     const r = await jiraJson(route`/rest/api/3/issueLink`, { method: 'POST', body: JSON.stringify({ type: { name: 'Relates' }, inwardIssue: { key: requestKey }, outwardIssue: { key: taskKey } }) });
     return { ok: r.ok, status: r.status };
@@ -145,7 +172,7 @@ const baseDeps = () => ({
 
 const handlers = makeDeskHandlers({ ...baseDeps(), jira: jiraAsUser, confluence });
 const resolver = new Resolver();
-for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact', 'draftStudentUpdate', 'publishStudentUpdate', 'resetDemoMetrics']) resolver.define(name, handlers[name]);
+for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact', 'draftStudentUpdate', 'publishStudentUpdate', 'resetDemoMetrics', 'loadSampleCases', 'removeSampleCases']) resolver.define(name, handlers[name]);
 export const handler = resolver.getDefinitions();
 
 // scheduledTrigger (daily): no user, no Jira; respects the same cooldown.

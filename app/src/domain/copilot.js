@@ -3,6 +3,7 @@
 // structured JSON: no raw page text, no comments, no names/emails/accountIds (R4, R5, D-009).
 import { SOURCES } from './sources.js';
 import { BUILD_TIME_BASIS, buildTimeText } from './build-time.js';
+import { statusSentence } from './status-sentence.js';
 
 export const PACK = 'AU-500';
 export const PACK_PROJECT_KEY = 'ADV';
@@ -223,15 +224,17 @@ export const sourcesFromStates = (sourceStates, now = new Date()) => {
       : failed ? (latestLiveCheck.status === 'blocked' ? SOURCE_LABELS.blocked : SOURCE_LABELS.failed)
       : !lastConfirmed ? SOURCE_LABELS.none
       : lastConfirmed.basis === 'live check' ? SOURCE_LABELS.live : SOURCE_LABELS.earlier;
+    const buildTimeCapture = bt ? { basis: BUILD_TIME_BASIS, capturedAt: bt, text: buildTimeText(bt) } : null;
     return {
       sourceId: s.sourceId,
       title: s.title,
       url: s.url,
       label,
+      statusSentence: statusSentence({ latestLiveCheck, lastConfirmed, buildTimeCapture, staleReason: s.staleReason }),
       lastConfirmed,
       latestLiveCheck,
       lastConfirmedAt: lastConfirmed?.at ?? null,
-      buildTimeCapture: bt ? { basis: BUILD_TIME_BASIS, capturedAt: bt, text: buildTimeText(bt) } : null,
+      buildTimeCapture,
       hashShort: s.hashShort,
       stale: s.stale,
       staleReason: s.staleReason,

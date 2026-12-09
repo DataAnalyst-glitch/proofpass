@@ -9,6 +9,7 @@ import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } 
 import { runLiveCheck, loadEngineState } from './live-check.js';
 import { toCaseRecords, saveCaseFacts, saveChecklistItem } from './impact-core.js';
 import { decideImpact, loadAggregates, signingKey } from './review-core.js';
+import { loadSampleCases, removeSampleCases, sampleStatus, markerKey } from './sample-core.js';
 import { draftStudentUpdate, publishStudentUpdate, resetDemoMetrics } from './student-core.js';
 
 export const WRITE_LIMIT = Object.freeze({ name: 'case-write', limit: 20, windowMs: 60 * 1000 });
@@ -39,7 +40,12 @@ export const makeDeskHandlers = (deps) => {
 
   const desk = async (projectKey) => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
-    const cases = toCaseRecords(await jira.searchCases(projectKey));
+    const found = await jira.searchCases(projectKey);
+    // Jira's search index lags after creation (seen live): sample cases this install just created are read directly.
+    const have = new Set((found?.issues ?? []).map((i) => i.key));
+    const marked = jira.getCaseIssue ? ((await kvs.get(markerKey(projectKey)))?.keys ?? []).filter((k) => !have.has(k)).slice(0, 3) : [];
+    const extra = (await Promise.all(marked.map((k) => jira.getCaseIssue(k).catch(() => null)))).filter(Boolean);
+    const cases = toCaseRecords({ issues: [...(found?.issues ?? []), ...extra] });
     const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: await loadAggregates(kvs, pack.packId), receiptKey: await signingKey(kvs) });
     log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} needingReview=${out.metrics.casesNeedingReview} reviewed=${out.metrics.ruleChangesReviewed} reVerify=${out.metrics.itemsToReVerify}`);
     return out;
@@ -59,7 +65,9 @@ export const makeDeskHandlers = (deps) => {
         return { setup };
       }
       const out = await desk(projectKey);
-      return setup ? { ...out, setup } : out;
+      // Sample-cases helper state: only a count (no keys, no names). A failed lookup never breaks the Desk.
+      const samples = await sampleStatus({ projectKey, kvs, jira }).then((x) => ({ count: x.count }), () => ({ count: 0 }));
+      return { ...out, sampleCases: samples, ...(setup ? { setup } : {}) };
     }),
 
     // Manual "Check now" (D-019): agents only, only outside the per-source cooldown, one attempt per source.
@@ -111,6 +119,20 @@ export const makeDeskHandlers = (deps) => {
       const limitedOut = await limited(DOSSIER_LIMIT);
       if (limitedOut) return limitedOut;
       return resetDemoMetrics({ pack, payload, kvs, log, jira });
+    }),
+
+    // First-run helper: at most 3 SAMPLE DATA cases, label-checked, idempotent, reversible. Agents only, rate-limited.
+    loadSampleCases: agentOnly('loadSampleCases', async ({ projectKey }) => {
+      if (projectKey !== 'ADV') return { ok: false, error: 'Sample cases can only be loaded in the ADV project.', code: 'wrong_project' };
+      const limitedOut = await limited(DOSSIER_LIMIT);
+      if (limitedOut) return limitedOut;
+      return loadSampleCases({ pack, projectKey, kvs, now, log, jira });
+    }),
+    removeSampleCases: agentOnly('removeSampleCases', async ({ projectKey }) => {
+      if (projectKey !== 'ADV') return { ok: false, error: 'Sample cases can only be loaded in the ADV project.', code: 'wrong_project' };
+      const limitedOut = await limited(DOSSIER_LIMIT);
+      if (limitedOut) return limitedOut;
+      return removeSampleCases({ projectKey, kvs, now, log, jira });
     }),
 
     writeDossier: agentOnly('writeDossier', async () => {

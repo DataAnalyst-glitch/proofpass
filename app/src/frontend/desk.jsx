@@ -777,6 +777,50 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
   );
 };
 
+// ---------- first-run sample cases (P360-57, D-046) ----------
+// Creates at most 3 fictional SAMPLE DATA cases in this project (existing permissions only). Safe to click twice; removable.
+const SampleCases = ({ desk, onDone }) => {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const count = desk.sampleCases?.count ?? 0;
+  const run = async (name) => {
+    setBusy(true);
+    const r = await invoke(name);
+    setResult(r);
+    setBusy(false);
+    await onDone();
+  };
+  return (
+    <Stack space="space.100">
+      {count === 0 && desk.cases.length === 0 && (
+        <SectionMessage appearance="information" title="No cases yet. Try ProofPass with sample cases">
+          <Stack space="space.100">
+            <Text>This creates 3 fictional requests in this project, each labelled SAMPLE DATA, with case facts filled in. They contain no personal data. You can remove them again at any time.</Text>
+            <Inline><Button appearance="primary" isDisabled={busy} onClick={() => run('loadSampleCases')}>Load sample cases</Button></Inline>
+          </Stack>
+        </SectionMessage>
+      )}
+      {count > 0 && (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Text>{`${count} sample case${count === 1 ? '' : 's'} (SAMPLE DATA) in this project.`}</Text>
+          {confirmRemove ? (
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Text>{`Delete these ${count} sample case${count === 1 ? '' : 's'} permanently?`}</Text>
+              <Button appearance="danger" isDisabled={busy} onClick={() => { setConfirmRemove(false); run('removeSampleCases'); }}>Yes, delete them</Button>
+              <Button appearance="subtle" onClick={() => setConfirmRemove(false)}>Cancel</Button>
+            </Inline>
+          ) : (
+            <Button appearance="subtle" isDisabled={busy} onClick={() => setConfirmRemove(true)}>Remove sample cases</Button>
+          )}
+        </Inline>
+      )}
+      <ErrorMessage result={result?.ok === false ? result : null} />
+      {result?.ok && result.message && <SectionMessage appearance="success"><Text>{result.message}</Text></SectionMessage>}
+    </Stack>
+  );
+};
+
 // ---------- first-run guard (P360-54) ----------
 // One friendly message when the ADV or PPW project is missing. Text comes from the server; no case data.
 const SetupMessage = ({ setup }) => (
@@ -885,13 +929,14 @@ const App = () => {
   // A failed live check is never hidden, but it is shown calmly: neutral lozenge, plain sentence, the date of the result still shown.
   const STALE_DAYS = 7; // same threshold as the agent's stale rule (copilot.js STALE_AFTER_DAYS); display only
   const isOld = (s) => s.lastConfirmedAt && Date.now() - Date.parse(s.lastConfirmedAt) > STALE_DAYS * 86400000;
+  const BLOCKED_WHY = 'The official site blocks automated checks from this cloud, so ProofPass cannot read it live here. You can check the page by hand with the link below.';
   const sourceNote = (s) => {
     if (s.status === 'never_checked') return 'Not checked yet. Choose Check sources now.';
     if (s.status !== 'live_check_failed') return `Last confirmed ${utc(s.lastConfirmedAt)}`;
     if (!s.lastConfirmedAt && s.buildTimeText) return `${s.buildTimeText}. This is not a live check.`;
     const reason = s.lastAttemptReason ?? 'did not complete';
     const http = /HTTP \d+/.exec(reason)?.[0];
-    const what = /^blocked by the site/.test(reason) ? `blocked by the site${http ? ` (${http})` : ''}` : `did not complete (${reason})`;
+    const what = /^blocked by the site/.test(reason) ? `was blocked by the site${http ? ` (${http})` : ''}` : `did not complete (${reason})`;
     const attempt = s.lastAttemptAt ? `The latest live check, on ${utc(s.lastAttemptAt)}, ${what}.` : `The latest live check ${what}.`;
     if (!s.lastConfirmedAt) return `${attempt} There is no confirmed result yet.`;
     return `${attempt} Showing the last confirmed result from ${utc(s.lastConfirmedAt)}.${isOld(s) ? ` That result is more than ${STALE_DAYS} days old: this source needs a new live check.` : ''}`;
@@ -918,7 +963,16 @@ const App = () => {
           </Lozenge>
         ),
       },
-      { key: 'confirmed', content: sourceNote(s) },
+      {
+        key: 'confirmed',
+        content: s.status === 'live_check_failed' ? (
+          <Stack space="space.050">
+            <Text>{sourceNote(s)}</Text>
+            {/^blocked by the site/.test(s.lastAttemptReason ?? '') || (!s.lastAttemptReason && s.buildTimeText) ? <Text color="color.text.subtle">{BLOCKED_WHY}</Text> : null}
+            <Link href={s.url} openNewTab>Open official page</Link>
+          </Stack>
+        ) : sourceNote(s),
+      },
       { key: 'cooldown', content: s.cooldown.inCooldown ? `After ${utc(s.cooldown.nextAllowedAt)}` : 'Available now' },
     ],
   }));
@@ -935,6 +989,7 @@ const App = () => {
       </Stack>
 
       {desk.setup && <SetupMessage setup={desk.setup} />}
+      {desk.cases.length === 0 && <SampleCases desk={desk} onDone={load} />}
 
       {needing > 0 && top ? (
         <Box xcss={startCard}>
@@ -1055,6 +1110,7 @@ const App = () => {
         <Stack space="space.100">
           <Heading as="h3" size="small">Demo tools</Heading>
           <ResetMetrics onDone={load} />
+          {desk.cases.length > 0 && (desk.sampleCases?.count ?? 0) > 0 && <SampleCases desk={desk} onDone={load} />}
         </Stack>
       )}
 

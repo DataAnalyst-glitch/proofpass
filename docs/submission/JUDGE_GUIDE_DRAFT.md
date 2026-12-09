@@ -7,29 +7,29 @@ Everything on the demo data is labelled **SAMPLE DATA**. ProofPass stores no stu
 ## Choose a path
 | Path | What you need | Time |
 |---|---|---|
-| **(c) Demo site** (fastest) | an invitation to the prepared site (ask the Devpost contact; no credentials are written in this guide) | 5 min |
-| **(a) Your own site** | a site where you are admin with Jira Service Management, Confluence and Rovo | 15 to 25 min |
-
-## Path (c): the prepared demo site
-The owner invites the judge's Atlassian account to **https://one-atlas-zugj.atlassian.net** (a Forge demo site with SAMPLE data only; expires 2027-03-07). Accept the invitation, then:
-1. Open the JSM project **ProofPass Advisory (ADV)** > Queues > **Today's Desk** (not the one with the DEV badge, if two appear).
-2. Follow "60-second test path" below.
-If you cannot get an invitation, use path (a).
+| **(a) Your own site** (the normal path) | a site where you are admin with Jira Service Management, Confluence and Rovo | about 10 to 15 min |
+| **(c) Request access to the prepared demo site** | write to CONTACT_EMAIL (placeholder: the owner fills this in) | depends on a reply |
 
 ## Path (a): install on your own site
-1. Open the **installation link** from the Devpost submission as a site admin and install on Jira (Confluence is connected automatically).
-2. Create a **Jira Service Management project with the key `ADV`** (any template, "Project key" exactly `ADV`). Add 3 to 5 requests.
-3. Create a **Jira project with the key `PPW`** (any template). ProofPass creates the follow-up task there when you Confirm a rule change.
-4. Open ADV > Queues > **Today's Desk**, press **Review** on a request, open the **Case facts** tab and enter the case facts (application location, current visa, family, intake month...). Nothing is flagged until facts are entered.
-5. Until ADV exists the Desk shows **"ProofPass needs the demo project ADV"** with these same steps; if PPW is missing it warns and refuses a Confirm (nothing is recorded).
-6. Press **Check sources now** once (see "What you see when the Home Affairs site blocks the check").
-7. **Rovo agent:** Ask Rovo > agent picker > **ProofPass Copilot**. Start a new chat per question. Rovo needs a plan that includes it.
-8. **MCP (optional extra):** admin.atlassian.com > your organization > Apps > Sites > the site > **Connected apps** > ProofPass > scroll to **Tools** > **Enable tools** > Enable. The only tool exposed is the read-only `get-official-sources`. Endpoint for an MCP client: `https://mcp.atlassian.com/forge/d6096dee-2356-4cb9-8dd5-cf091e5756f5` (docs/mcp/MCP_SETUP.md).
+1. Open the **installation link** from the Devpost submission as a site admin. Install on **Jira**, and also connect **Confluence** (the "Update Confluence page" button needs it).
+2. Create a **Jira Service Management project with the key `ADV`** (any template; the "Project key" must be exactly `ADV`). You do not need to add requests.
+3. Create a **Jira project with the key `PPW`** (any template). ProofPass creates the follow-up task there when you Confirm a rule change. Without it you can still look at everything; Confirm is refused and nothing is recorded.
+4. Open ADV > Queues > **Today's Desk**. On a project with no cases the Desk shows **"No cases yet. Try ProofPass with sample cases"**. Press **Load sample cases**. It creates 3 fictional requests labelled **SAMPLE DATA** (no personal data) with the case facts already filled in; pressing it again creates nothing. They can take a few seconds to appear. **Remove sample cases** (under Demo tools) deletes exactly those 3 again.
+   - The sample requests are plain Jira work items in ADV (type Task). They show on the Desk, in the case window and to the Rovo agent. They are not raised through the customer portal, so the **student portal panel** has nothing to show for them; to see the student view, raise a request in the ADV customer portal yourself and add case facts to it (Review > Case facts).
+   - Your own cases work the same way: press **Review** on a request, open **Case facts** and enter the facts. Nothing is flagged until facts are entered.
+5. **Optional, for the Confluence button:** create a Confluence space with the key `PPDOS`. "Update Confluence page" writes the source dossier there; without the space it says the space was not found and changes nothing.
+6. If ADV does not exist yet, the Desk shows **"ProofPass needs the demo project ADV"** with these steps, so nothing breaks.
+7. **Sources on a fresh site:** the Home Affairs site refuses automated checks from Atlassian's cloud (HTTP 403), so on your site both sources show **Live check blocked**. The Desk says why in one sentence and offers **Open official page** so you can check the page by hand. The five rule changes are then shown from the **build-time capture** ("Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check."). Flagging, Why flagged, Confirm, student update and the Confluence dossier all still work. You do not need to press Check sources now; ProofPass never retries or bypasses a block.
+8. **Rovo agent:** Ask Rovo > agent picker > **ProofPass Copilot**. Start a new chat per question. Rovo needs a plan that includes it.
+9. **MCP (optional extra):** admin.atlassian.com > your organization > Apps > Sites > the site > **Connected apps** > ProofPass > **Tools** > **Enable tools**. The only tool is the read-only `get-official-sources`. Endpoint for an MCP client: `https://mcp.atlassian.com/forge/d6096dee-2356-4cb9-8dd5-cf091e5756f5` (docs/mcp/MCP_SETUP.md).
+
+## Path (c): request access to the prepared demo site
+If you prefer not to set up a site, write to **CONTACT_EMAIL** and ask for access to the prepared demo site (SAMPLE DATA only). Access is by reply from the owner; no credentials are written in this guide.
 
 ## 60-second test path
 1. **Today's Desk:** the Start here card points to the most urgent case; three metrics sit under it.
 2. **Official sources:** the table lists two Home Affairs pages with status and wording (below).
-3. **Review a case:** **Review ADV-2** > *Rule changes* > official wording (collapsed) > choose *Confirm* > Confirm. Creates a follow-up task PPW-n and a signed Decision Receipt (internal note, not visible to the student).
+3. **Review a case:** **Review** any flagged case (on the prepared demo site ADV-2; after Load sample cases, the first sample case) > *Rule changes* > official wording (collapsed) > choose *Confirm* > Confirm. Creates a follow-up task PPW-n and a signed Decision Receipt (internal note, not visible to the student).
 4. **Student update:** *Student update* tab > draft ("Draft — needs counsellor approval") > **Approve and publish to student** > Yes.
 5. **Student view:** the request's portal page shows "Updates from your counsellor" (the request's reporter or a participant sees it; another student's request returns No Access). If two ProofPass panels appear, one has no updates: only one install should exist on a judge site.
 6. **Rovo:** try the golden prompts below.
@@ -42,7 +42,7 @@ Home Affairs' site blocks automated reads of the student-500 page from Atlassian
 - If the page can be read on your network or later, the live confirmation replaces the build-time capture automatically.
 Quotes and hashes in the pack are unchanged since the build-time capture (2026-12-08).
 
-## Golden prompts for the agent (new chat each; docs/18_ROVO_AGENT_HARNESS.md)
+## Golden prompts for the agent (new chat each; docs/18_ROVO_AGENT_HARNESS.md; case keys below are the demo site's, use your own keys after Load sample cases)
 1. "Which official sources are checked and how were they last verified?" (expect the build-time sentence or "last confirmed ... latest live check blocked")
 2. "Who is affected by the 2 October 2026 Student visa rule change?"
 3. "Why is ADV-5 flagged on Today's Desk?"

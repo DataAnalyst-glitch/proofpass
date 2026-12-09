@@ -28,3 +28,7 @@ Thumbs.db
 .vscode/
 .idea/
 docs/submission/INSTALL_LINK.md
+
+# Evidence screenshots show site names
+docs/submission/evidence/*.jpg
+docs/submission/evidence/*.png

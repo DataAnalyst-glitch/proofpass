@@ -251,5 +251,6 @@ test('prompt tells the agent not to expose rule codes or field names, and to sta
   const prompt = readFileSync(new URL('../../../agent/copilot-prompt.txt', import.meta.url), 'utf8');
   assert.match(prompt, /never mention internal rule codes/i);
   assert.match(prompt, /staleReason/);
-  for (const reason of STALE_REASONS) assert.ok(prompt.includes(`${reason}:`), reason);
+  assert.match(prompt, /statusSentence[\s\S]*VERBATIM/);
+  assert.match(prompt, /Never write your own freshness wording/);
 });

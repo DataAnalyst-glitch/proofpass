@@ -54,3 +54,15 @@ Honest statement the product may make, separately from any live check: "Verified
 ## 6. Changed in this task
 - `app/src/frontend/desk.jsx` only: source note and status label wording (see section 3, "done"). No logic, data, pack, hash, quote, scope or module change. Deployed to development; Desk checked in the browser (blocked branch visible; the "more than 7 days" branch cannot show until about 2026-12-15 and was not seen).
 - Not changed: agent label, stale text, student draft, pack, evidence, manifest.
+
+## 7. Fresh-install audit: what a judge sees when both sources are blocked (P360-57, 2026-12-10)
+Read from the PRODUCTION Desk (2.5.0) on the demo site after the dev uninstall, in the browser (text copied, nothing pressed):
+| What a judge sees | Text on the Desk |
+|---|---|
+| Summary pill | "Sources partly confirmed: 0 of 2 official sources confirmed by the last live check; 2 blocked, so the last confirmed result is shown." |
+| S1 row | status "Live check blocked"; "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check."; calm reason "The official site blocks automated checks from this cloud, so ProofPass cannot read it live here. You can check the page by hand with the link below."; link **Open official page** |
+| S2 row | "Live check blocked"; "The latest live check, on 2026-12-09 20:47 UTC, was blocked by the site (HTTP 403). There is no confirmed result yet."; same reason and link |
+| Rule changes line | "Rule changes from the official page, build-time capture (the live check is blocked): 5 (from 2026-10-02); 0 fully reviewed by counsellors." |
+Flows still working on the blocked production install (Part 2B golden path, repeated in part here): 6 cases flagged, "Why flagged" in the case window (expanded official wording shows "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site"), Confirm with receipt and PPW task, student update, Confluence dossier, Rovo answers (six runs, `docs/eval/GOLDEN_P1_P3_RELEASE_2C.md`).
+Changed in this task (wording and link only, no retry, no bypass): each blocked source row now has the one-sentence reason and an **Open official page** link; "blocked by the site" became "was blocked by the site". Nothing fetches more often; "Check sources now" was not pressed on production.
+**Scheduled run (not yet observed):** `forge logs -e production` shows only one live-check run so far (trigger=manual, 2026-12-09 20:47 UTC, attempted=2 ok=0 failed=2). No scheduled run has fired on the production install yet (the daily trigger had not run by 2026-12-09 21:40 UTC). To record: after the next scheduled run read the Desk status (S1 and S2 "Latest live check" times) and the log line `liveCheck trigger=scheduled`; expected, if the block holds, `ok=0 failed=2`. This section must be completed by that reading (time and result) and is NOT claimed here.

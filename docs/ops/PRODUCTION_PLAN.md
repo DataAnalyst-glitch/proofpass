@@ -83,3 +83,10 @@ Approve deploy/installs; console Distribution → Sharing and link; admin enabli
 - MCP admin switch enabled for production (docs/mcp/MCP_SETUP.md). Production MCP call: pending owner re-authentication.
 - Console: Distribution already "Sharing with anyone", Jira required + Confluence, privacy policy set, Terms of Service "Not provided", Stores personal data = No. Link exists; not readable by the browser tool (see docs/submission/INSTALL_LINK.md, private).
 - Uninstall of the development install on the demo site: **NOT done** (waits for the production MCP check, rule: full PASS first).
+
+---
+## RESULTS 2026-12-10 (Part 2C, real)
+- Development install **uninstalled from the demo site** (installation e51131a2…, Jira and Confluence); dev S2 evidence saved first. `forge install list`: 1 production install on one-atlas-zugj (Jira required, Confluence), development on pvenkat v5 unchanged. Plan step 6 DONE; the two-installs confusion (two Desks, two agents) is gone on the demo site.
+- Production redeployed: 2.2.0 (statusSentence), 2.4.0 (sample cases, blocked-source wording), 2.5.0 (wording fix). Minor upgrades, no consent. `forge eligibility` note on deploy ("not eligible for Runs on Atlassian") is from external egress and is expected.
+- P1/P3 six fresh-chat runs PASS (`docs/eval/GOLDEN_P1_P3_RELEASE_2C.md`); D-037 UI smoke on production 2.4.0 PASS (Desk, case window, expanded wording, Case facts tab; 2.5.0 changed one word).
+- Still open: production MCP proof (owner `/mcp` re-authentication), scheduled-run reading, install link copy, second-site fresh-install test, video.
