@@ -36,10 +36,18 @@ import { invoke, rovo } from '@forge/bridge';
 
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
-const metricTile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', width: '300px' });
+const edge = { padding: 'space.200', borderRadius: 'border.radius.200', borderStyle: 'solid', borderWidth: 'border.width' };
+const metricNeutral = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border', width: '300px' });
+const metricDanger = xcss({ ...edge, backgroundColor: 'color.background.danger.subtler', borderColor: 'color.border.danger', width: '300px' });
+const startCard = xcss({ ...edge, backgroundColor: 'color.background.danger.subtler', borderColor: 'color.border.danger' });
+const clearCard = xcss({ ...edge, backgroundColor: 'color.background.success.subtler', borderColor: 'color.border.success' });
+const topDanger = xcss({ padding: 'space.050', borderRadius: 'border.radius', backgroundColor: 'color.background.danger.subtler' });
+const topWarning = xcss({ padding: 'space.050', borderRadius: 'border.radius', backgroundColor: 'color.background.warning.subtler' });
 const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
 
-const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Re-verify' };
+const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Check again' };
+// Display-only plain wording for server-built labels (no logic change): "re-verify" becomes "check again", "superseded" becomes "replaced".
+const plain = (text) => String(text).replace(/re-verify/gi, (m) => (m[0] === 'R' ? 'Check again' : 'check again')).replace(/superseded/gi, (m) => (m[0] === 'S' ? 'Replaced' : 'replaced'));
 const STATUS_APPEARANCE = { not_started: 'default', collected: 'inprogress', verified_by_counsellor: 'success', re_verify: 'moved' };
 const RESULT = { true: ['Needs counsellor review', 'removed'], unknown: ['Cannot tell yet', 'inprogress'], false: ['Not matched', 'default'] };
 const STATUS_OPTIONS = ['not_started', 'collected', 'verified_by_counsellor'].map((v) => ({ label: STATUS_TEXT[v], value: v }));
@@ -73,22 +81,31 @@ const ErrorMessage = ({ result }) =>
   ) : null;
 
 // Metric tile with a tooltip that explains how the number is calculated (also readable by screen readers).
-const Metric = ({ value, label, explain }) => (
-  <Tooltip content={explain}>
-    <Box xcss={metricTile}>
-      <Stack space="space.050">
-        <Heading size="large">{String(value)}</Heading>
-        <Text>{label}</Text>
-        <Text size="small">{explain}</Text>
-      </Stack>
-    </Box>
-  </Tooltip>
+// Colour follows meaning (danger = needs attention, neutral = information) and a text status always repeats it.
+// The explanation sits in a Tooltip on a focusable button, so keyboard users get it too.
+const Metric = ({ value, label, explain, tone = 'neutral', status = null, note = null }) => (
+  <Box xcss={tone === 'danger' ? metricDanger : metricNeutral}>
+    <Stack space="space.050">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Heading as="h3" size="large">{String(value)}</Heading>
+        {status && <Lozenge appearance={tone === 'danger' ? 'danger' : 'success'} isBold>{status}</Lozenge>}
+      </Inline>
+      <Text weight="bold">{label}</Text>
+      {note && <Text size="small" color="color.text.subtle">{note}</Text>}
+      <Inline>
+        <Tooltip content={explain}>
+          <Button appearance="subtle" spacing="compact">How is this counted?</Button>
+        </Tooltip>
+      </Inline>
+    </Stack>
+  </Box>
 );
 const METRIC_HELP = {
-  needing: 'Cases with at least one rule change still needing a counsellor decision (including superseded decisions) or a checklist item to re-verify.',
+  needing: 'Cases with at least one rule change that still needs a counsellor decision (including decisions that need a new review) or a checklist item to check again.',
   reviewed: 'Rule changes confirmed on the live official page for which no flagged case still needs a decision.',
-  median: 'Median time from the rule change being detected (or a decision being superseded) to the counsellor decision. Anonymous counts only.',
+  median: 'Median time from the rule change being detected (or a decision being replaced) to the counsellor decision. Anonymous counts only.',
 };
+const RANK_HELP = 'Cases are ordered by: rule changes still needing a decision (including decisions that need a new review), then checklist items to check again, then soonest intake, then missing case facts.';
 
 // ---------- student update (draft -> counsellor review -> Approve & publish) ----------
 const COPILOT = { type: 'forge', agentName: 'ProofPass Copilot', agentKey: 'proofpass-copilot' };
@@ -248,7 +265,7 @@ const Chips = ({ chips }) => (
   <Inline space="space.050" shouldWrap>
     {chips.map((c) => (
       <Lozenge key={c.kind + c.text} appearance={c.appearance} maxWidth={360}>
-        {c.text}
+        {plain(c.text)}
       </Lozenge>
     ))}
   </Inline>
@@ -256,11 +273,11 @@ const Chips = ({ chips }) => (
 
 const caseHead = {
   cells: [
-    { key: 'rank', content: '#' },
+    { key: 'rank', content: 'Priority' },
     { key: 'key', content: 'Case' },
     { key: 'intake', content: 'Intake' },
     { key: 'why', content: 'Why ranked' },
-    { key: 'actions', content: 'Actions' },
+    { key: 'actions', content: 'Open' },
   ],
 };
 
@@ -268,8 +285,8 @@ const sourceHead = {
   cells: [
     { key: 'source', content: 'Official source' },
     { key: 'status', content: 'Status' },
-    { key: 'confirmed', content: 'Last confirmed' },
-    { key: 'cooldown', content: 'Next live check' },
+    { key: 'confirmed', content: 'Status details' },
+    { key: 'cooldown', content: 'Next check allowed' },
   ],
 };
 
@@ -329,12 +346,12 @@ const ReviewPanel = ({ c, i, schema, onDecide, saving }) => {
   return (
     <Stack space="space.100">
       <Inline space="space.100" shouldWrap alignBlock="center">
-        <Lozenge appearance={REVIEW_APPEARANCE[r.state]} maxWidth={360}>{r.stateText}</Lozenge>
-        {r.followUpTask && <Link href={`/browse/${r.followUpTask}`}>{`Follow-up task ${r.followUpTask}`}</Link>}
+        <Lozenge appearance={REVIEW_APPEARANCE[r.state]} maxWidth={360}>{plain(r.stateText)}</Lozenge>
+        {r.followUpTask && <Link href={`/browse/${r.followUpTask}`} openNewTab>{`Follow-up task ${r.followUpTask}`}</Link>}
       </Inline>
       {r.supersededReason && (
-        <SectionMessage appearance="warning" title="Decision superseded: needs re-review">
-          <Text>{r.supersededReason}</Text>
+        <SectionMessage appearance="warning" title="Decision replaced: needs a new review">
+          <Text>{plain(r.supersededReason)}</Text>
         </SectionMessage>
       )}
       {r.state === 'confirmed' && (
@@ -395,11 +412,11 @@ const Receipts = ({ c }) => {
         <Stack key={r.receiptId} space="space.075">
           <Inline space="space.100" shouldWrap alignBlock="center">
             <Strong>{r.decisionText}</Strong>
-            <Lozenge appearance={r.status === 'current' ? 'success' : 'removed'}>{r.status === 'current' ? 'Current' : 'Superseded: needs re-review'}</Lozenge>
+            <Lozenge appearance={r.status === 'current' ? 'success' : 'removed'}>{r.status === 'current' ? 'Current' : 'Replaced: needs a new review'}</Lozenge>
             {r.label && <Lozenge appearance="new">{r.label}</Lozenge>}
           </Inline>
           <Text>{`${r.ruleTitle} · official version ${r.ruleVersion} · decided ${utc(r.decidedAt)} · engine ${r.engineVersion} · ${r.receiptId}`}</Text>
-          {r.supersededReason && <Text>{`Why superseded: ${r.supersededReason}`}</Text>}
+          {r.supersededReason && <Text>{`Why replaced: ${plain(r.supersededReason)}`}</Text>}
           {r.reasonText && <Text>{`Reason: ${r.reasonText}`}</Text>}
           {r.reEvaluation && <Text>{`Engine re-check after the correction: ${r.reEvaluation.before} → ${r.reEvaluation.after}`}</Text>}
           {r.note && <Text>{`Note: ${r.note}`}</Text>}
@@ -410,7 +427,7 @@ const Receipts = ({ c }) => {
                 {`${e.label} (${e.lastConfirmedAt ? `last confirmed ${utc(e.lastConfirmedAt)}` : `archived ${day(e.archivedAt)}`}, quote ${e.quoteHash.slice(0, 12)})`}
               </Link>
             ))}
-            {r.followUpTask && <Link href={`/browse/${r.followUpTask}`}>{`Follow-up task ${r.followUpTask}`}</Link>}
+            {r.followUpTask && <Link href={`/browse/${r.followUpTask}`} openNewTab>{`Follow-up task ${r.followUpTask}`}</Link>}
           </Inline>
         </Stack>
       ))}
@@ -489,7 +506,7 @@ const Checklist = ({ c, onSave, saving }) => {
           <Stack space="space.050">
             <Lozenge appearance={STATUS_APPEARANCE[i.displayStatus]}>{STATUS_TEXT[i.displayStatus]}</Lozenge>
             {i.verifiedAt && <Text>{`Verified ${day(i.verifiedAt)}`}</Text>}
-            {i.reVerifyReason && <Text>{i.reVerifyReason}</Text>}
+            {i.reVerifyReason && <Text>{plain(i.reVerifyReason)}</Text>}
           </Stack>
         ),
       },
@@ -525,7 +542,7 @@ const Checklist = ({ c, onSave, saving }) => {
     <Stack space="space.150">
       <Text>
         Status only. ProofPass stores no files and no document contents; any file stays as a Jira attachment on the request. A verified item turns
-        to Re-verify when its official source changes after the verified date.
+        to Check again when its official source changes after the verified date.
       </Text>
       {c.factsStatus !== 'ok' && (
         <SectionMessage appearance="information">
@@ -604,7 +621,7 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
   return (
     <Modal onClose={onClose} width="x-large">
       <ModalHeader>
-        <ModalTitle>{`${c.requestKey} · rank ${c.rank}`}</ModalTitle>
+        <ModalTitle>{`Review ${c.requestKey} · priority ${c.rank}`}</ModalTitle>
       </ModalHeader>
       <ModalBody>
         <Stack space="space.200">
@@ -622,7 +639,7 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
           <Tabs id={`case-${c.requestKey}`}>
             <TabList>
               <Tab>{`Rule changes (${c.impacts.length})`}</Tab>
-              <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to re-verify)`}</Tab>
+              <Tab>{`Checklist (${c.checklist.filter((i) => i.displayStatus === 're_verify').length} to check again)`}</Tab>
               <Tab>Case facts</Tab>
               <Tab>{`Receipts (${c.receipts.length})`}</Tab>
               <Tab>{`Student update (${c.studentUpdates.length} published)`}</Tab>
@@ -656,10 +673,13 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
         </Stack>
       </ModalBody>
       <ModalFooter>
-        <Link href={`/browse/${c.requestKey}`}>{`Open ${c.requestKey} in Jira Service Management`}</Link>
-        <Button appearance="subtle" onClick={onClose}>
-          Close
-        </Button>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {saving && <Text>Saving…</Text>}
+          {!saving && result?.ok && <><Lozenge appearance="success" isBold>Saved</Lozenge><Text>Details are at the top of this window.</Text></>}
+          {!saving && (result?.error || result?.refused) && <><Lozenge appearance="danger" isBold>Not saved</Lozenge><Text>Read the message at the top of this window.</Text></>}
+        </Inline>
+        <Link href={`/browse/${c.requestKey}`} openNewTab>{`Open ${c.requestKey} in Jira (new tab)`}</Link>
+        <Button onClick={onClose}>Back to Today's Desk</Button>
       </ModalFooter>
     </Modal>
   );
@@ -700,41 +720,61 @@ const App = () => {
       <Stack space="space.200">
         <Heading size="large">Today's Desk</Heading>
         <ErrorMessage result={desk} />
-        <Button onClick={() => { setDesk(null); load(); }}>Try again</Button>
+        <Text>Nothing was changed. Try again; if it keeps failing, ask a Jira admin to check that ProofPass is installed on this site.</Text>
+        <Button appearance="primary" onClick={() => { setDesk(null); load(); }}>Try again</Button>
       </Stack>
     );
   }
 
   const open = desk.cases.find((c) => c.requestKey === openKey) ?? null;
   const anySample = desk.cases.some((c) => c.sampleData);
-  const rows = desk.cases.map((c) => ({
+  const needing = desk.metrics.casesNeedingReview;
+  const top = desk.cases[0] ?? null;
+  const highlighted = Math.min(3, needing);
+  const sourceCount = desk.sources.length;
+  const confirmedCount = desk.sources.filter((s) => s.status === 'confirmed').length;
+  const blockedCount = desk.sources.filter((s) => s.status === 'live_check_failed').length;
+  const nextCheck = desk.sources.filter((s) => s.cooldown.inCooldown).map((s) => s.cooldown.nextAllowedAt).sort()[0] ?? null;
+
+  const caseCell = (c, i) => {
+    const content = (
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Text><Strong>{c.requestKey}</Strong></Text>
+        {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+      </Inline>
+    );
+    return i < highlighted ? <Box xcss={i === 0 ? topDanger : topWarning}>{content}</Box> : content;
+  };
+  const rows = desk.cases.map((c, i) => ({
     key: c.requestKey,
     cells: [
-      { key: 'rank', content: String(c.rank) },
       {
-        key: 'key',
-        content: (
-          <Stack space="space.050">
-            <Text>
-              <Strong>{c.requestKey}</Strong>
-            </Text>
-            {c.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
-          </Stack>
-        ),
+        key: 'rank',
+        content: i < highlighted ? <Lozenge appearance={i === 0 ? 'danger' : 'warning'} isBold>{i === 0 ? `${c.rank} · Start here` : String(c.rank)}</Lozenge> : String(c.rank),
       },
+      { key: 'key', content: caseCell(c, i) },
       { key: 'intake', content: c.facts.intakeMonth ?? 'Not recorded' },
       { key: 'why', content: <Chips chips={c.chips} /> },
       {
         key: 'actions',
         content: (
-          <Inline space="space.100" alignBlock="center">
+          <Inline space="space.150" alignBlock="center">
             <Button onClick={() => setOpenKey(c.requestKey)}>{`Review ${c.requestKey}`}</Button>
-            <Link href={`/browse/${c.requestKey}`}>Open case</Link>
+            <Link href={`/browse/${c.requestKey}`} openNewTab>{`Open ${c.requestKey} in Jira`}</Link>
           </Inline>
         ),
       },
     ],
   }));
+  // A failed live check is never hidden, but it is shown calmly: neutral lozenge, plain sentence, the date of the result still shown.
+  const sourceNote = (s) => {
+    if (s.status === 'never_checked') return 'Not checked yet. Choose Check sources now.';
+    if (s.status !== 'live_check_failed') return `Last confirmed ${utc(s.lastConfirmedAt)}`;
+    const reason = s.lastAttemptReason ?? 'did not complete';
+    const http = /HTTP \d+/.exec(reason)?.[0];
+    const what = /^blocked by the site/.test(reason) ? `Live check blocked by the site${http ? ` (${http})` : ''}` : `Live check did not complete (${reason})`;
+    return s.lastConfirmedAt ? `${what}; showing the last confirmed result from ${utc(s.lastConfirmedAt)}.` : `${what}; there is no confirmed result yet.`;
+  };
   const sourceRows = desk.sources.map((s) => ({
     key: s.sourceId,
     cells: [
@@ -745,69 +785,118 @@ const App = () => {
             <Link href={s.url} openNewTab>
               {s.title}
             </Link>
-            <Text>{`${s.label} · ${s.sourceId}${s.fingerprint ? ` · fingerprint ${s.fingerprint}` : ''}`}</Text>
+            <Text>{`${s.label} · ${s.sourceId}${s.fingerprint ? ` · page snapshot ${s.fingerprint}` : ''}`}</Text>
           </Stack>
         ),
       },
       {
         key: 'status',
         content: (
-          <Lozenge appearance={s.status === 'confirmed' ? 'success' : s.status === 'live_check_failed' ? 'moved' : 'default'}>
-            {s.status === 'confirmed' ? 'Confirmed' : s.status === 'live_check_failed' ? 'Live check failed' : 'Not checked yet'}
+          <Lozenge appearance={s.status === 'confirmed' ? 'success' : 'default'}>
+            {s.status === 'confirmed' ? 'Confirmed' : s.status === 'live_check_failed' ? 'Live check blocked' : 'Not checked yet'}
           </Lozenge>
         ),
       },
-      { key: 'confirmed', content: s.fallbackLabel },
+      { key: 'confirmed', content: sourceNote(s) },
       { key: 'cooldown', content: s.cooldown.inCooldown ? `After ${utc(s.cooldown.nextAllowedAt)}` : 'Available now' },
     ],
   }));
 
   return (
     <Stack space="space.300">
-      <Stack space="space.100">
-        <Heading size="large">ProofPass: every student's case, every rule change, one desk.</Heading>
-        <Text>Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved.</Text>
-        {anySample && (
-          <Inline>
-            <Lozenge appearance="new">SAMPLE DATA</Lozenge>
-          </Inline>
-        )}
-        <Text>{`${desk.packTitle} · pack ${desk.packVersion}. A flagged case needs counsellor review; ProofPass never decides outcomes.`}</Text>
+      <Stack space="space.075">
+        <Heading as="h2" size="large">ProofPass: every student's case, every rule change, one desk.</Heading>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          {anySample && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+          <Text color="color.text.subtle">{`${desk.packTitle} · pack ${desk.packVersion}`}</Text>
+        </Inline>
+        <Text color="color.text.subtle">A flagged case needs counsellor review; ProofPass never decides outcomes. Students see only what their counsellor approves.</Text>
       </Stack>
 
+      {needing > 0 && top ? (
+        <Box xcss={startCard}>
+          <Stack space="space.100">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Lozenge appearance="danger" isBold>Start here</Lozenge>
+              <Heading as="h3" size="medium">{`Start with ${top.requestKey}: it is the most urgent case today`}</Heading>
+              {top.sampleData && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+            </Inline>
+            <Chips chips={top.chips} />
+            <Inline space="space.200" alignBlock="center" shouldWrap>
+              <Button appearance="primary" onClick={() => setOpenKey(top.requestKey)}>{`Review ${top.requestKey}`}</Button>
+              <Link href={`/browse/${top.requestKey}`} openNewTab>{`Open ${top.requestKey} in Jira`}</Link>
+            </Inline>
+          </Stack>
+        </Box>
+      ) : (
+        <Box xcss={clearCard}>
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Lozenge appearance="success" isBold>All clear</Lozenge>
+            <Text>No case needs review right now. Choose Check sources now to look for new rule changes.</Text>
+          </Inline>
+        </Box>
+      )}
+
       <Inline space="space.200" shouldWrap>
-        <Metric value={desk.metrics.casesNeedingReview} label="Cases needing review" explain={METRIC_HELP.needing} />
+        <Metric
+          value={needing}
+          label="Cases needing review"
+          explain={METRIC_HELP.needing}
+          tone={needing > 0 ? 'danger' : 'neutral'}
+          status={needing > 0 ? 'Needs attention' : 'All clear'}
+        />
         <Metric value={`${desk.metrics.ruleChangesReviewed} of ${desk.metrics.ruleChangesTotal}`} label="Rule changes reviewed" explain={METRIC_HELP.reviewed} />
-        <Metric value={hours(desk.metrics.medianReviewMs)} label={`Median review time (${desk.metrics.decisionsRecorded} decisions)`} explain={METRIC_HELP.median} />
+        <Metric
+          value={hours(desk.metrics.medianReviewMs)}
+          label="Median review time"
+          note={`Based on ${desk.metrics.decisionsRecorded} decision${desk.metrics.decisionsRecorded === 1 ? '' : 's'}`}
+          explain={METRIC_HELP.median}
+        />
       </Inline>
-      {anySample && <ResetMetrics onDone={load} />}
+
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Lozenge appearance={blockedCount === 0 && confirmedCount === sourceCount ? 'success' : 'default'}>
+          {blockedCount === 0 && confirmedCount === sourceCount ? 'Sources confirmed' : 'Sources partly confirmed'}
+        </Lozenge>
+        <Text>
+          {blockedCount === 0 && confirmedCount === sourceCount
+            ? `All ${sourceCount} official sources were confirmed by the last live check.`
+            : `${confirmedCount} of ${sourceCount} official sources confirmed by the last live check${blockedCount ? `; ${blockedCount} blocked, so the last confirmed result is shown` : ''}. Details are under Official sources.`}
+        </Text>
+      </Inline>
 
       <Stack space="space.100">
-        <Heading size="medium">Cases, most urgent first</Heading>
-        <Text>Ranked by: rule changes still needing a decision (including superseded decisions), then items to re-verify, then soonest intake, then missing case facts.</Text>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Heading as="h3" size="medium">Cases, most urgent first</Heading>
+          <Tooltip content={RANK_HELP}>
+            <Button appearance="subtle" spacing="compact">How are cases ordered?</Button>
+          </Tooltip>
+        </Inline>
         <DynamicTable
-          label="Cases ranked by urgency"
+          label="Cases ordered by urgency"
           head={caseHead}
           rows={rows}
-          emptyView={<EmptyState header="No cases yet" description="Requests in this service project appear here once created." />}
+          emptyView={<EmptyState header="No cases yet" description="Cases appear here once requests exist in this service project. Create a request, then reload this page." />}
         />
       </Stack>
 
       <Stack space="space.100">
-        <Heading size="medium">Official sources</Heading>
-        <Text>Checked once a day and at most every 6 hours per source. If a live check fails, the last confirmed result is used and labelled.</Text>
-        <Inline space="space.100">
-          <Button appearance="primary" onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>
-            {desk.checkNowAllowed ? 'Check now' : 'Check now (cooling down)'}
-          </Button>
-          <Button onClick={writeDossier} isDisabled={writing}>
-            Update Confluence dossier
-          </Button>
+        <Heading as="h3" size="medium">Official sources</Heading>
+        <Text>Checked once a day, and at most every 6 hours per source. If a live check fails, the last confirmed result is shown and labelled.</Text>
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Button onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>Check sources now</Button>
+          <Button onClick={writeDossier} isDisabled={writing}>Update Confluence page</Button>
+          {!desk.checkNowAllowed && <Text>{nextCheck ? `Checking is available again after ${utc(nextCheck)}.` : 'Checking is not available right now.'}</Text>}
         </Inline>
-        {checking && <Spinner label="Checking official sources" />}
+        {(checking || writing) && <Spinner label={checking ? 'Checking official sources' : 'Updating the Confluence page'} />}
         {checkResult?.refused && (
-          <SectionMessage appearance="information">
-            <Text>{`${checkResult.message ?? 'Not allowed right now.'}${checkResult.nextAllowedAt ? ` Next check after ${utc(checkResult.nextAllowedAt)}.` : ''}`}</Text>
+          <SectionMessage appearance="information" title="Check not started">
+            <Text>{`${checkResult.message ?? 'Not allowed right now.'}${checkResult.nextAllowedAt ? ` Try again after ${utc(checkResult.nextAllowedAt)}.` : ''}`}</Text>
+          </SectionMessage>
+        )}
+        {checkResult?.desk && !checkResult.error && !checkResult.refused && (
+          <SectionMessage appearance="success" title="Check finished">
+            <Text>The table below shows the result for each source. A blocked source keeps its last confirmed result.</Text>
           </SectionMessage>
         )}
         <ErrorMessage result={checkResult} />
@@ -821,20 +910,27 @@ const App = () => {
         )}
         <ErrorMessage result={dossier} />
         {dossier && !dossier.error && !dossier.refused && (
-          <SectionMessage appearance="success">
+          <SectionMessage appearance="success" title="Confluence page saved">
             <Text>
               {dossier.action === 'noop'
-                ? `Dossier unchanged (version ${dossier.version}): no source fingerprint or status changed.`
-                : `Dossier ${dossier.action === 'create' ? 'created' : 'updated'} (version ${dossier.version}).`}
+                ? `Nothing changed (version ${dossier.version}): no source status changed since the last update.`
+                : `Page ${dossier.action === 'create' ? 'created' : 'updated'} (version ${dossier.version}).`}
             </Text>
             {dossier.url && (
               <Link href={dossier.url} openNewTab>
-                Open dossier page
+                Open the Confluence page
               </Link>
             )}
           </SectionMessage>
         )}
       </Stack>
+
+      {anySample && (
+        <Stack space="space.100">
+          <Heading as="h3" size="small">Demo tools</Heading>
+          <ResetMetrics onDone={load} />
+        </Stack>
+      )}
 
       <ModalTransition>{open && <CaseModal key={open.requestKey} c={open} desk={desk} onClose={() => setOpenKey(null)} onReload={load} />}</ModalTransition>
     </Stack>

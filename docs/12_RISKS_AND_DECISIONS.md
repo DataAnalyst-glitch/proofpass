@@ -292,3 +292,9 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Admin note:** enabling "Expose tools to MCP-compatible apps" on one-atlas-zugj was done 2026-12-09. Atlassian's page warns it permits "any action the app is capable of" (the `tools` list limits what is exposed).
 - **Runs on Atlassian:** the 2026 rules do not mention it (no prize, bonus or requirement). Forge docs: eligibility needs no external egress except analytics; the badge is automatic and only labels the Marketplace listing. Not changed.
 - **Kill criteria (any one stops MCP and reverts the manifest):** deploy rejected; new scope needed; more than 3 h total; existing tests break; external client cannot connect and call the tool after the admin switch. None triggered so far; live client proof pending owner consent.
+
+## D-036 — UX polish of Today's Desk, UI Kit only (Part 1, 2026-12-09)
+- **Decision:** improve clarity and navigation of the Desk with UI Kit components and Atlassian colour tokens only. One primary action (Review on the "Start here" card), metric cards coloured by meaning with text status, explanations moved into Tooltips, top 3 rows highlighted, plain wording, calm labelled failed live check, footer save status, "Back to Today's Desk", Jira links in a new tab.
+- **Not changed:** scopes, modules, manifest, resolvers, data, domain logic, tests, tagline, SAMPLE DATA labels, disclaimers. Server-built chip text is only re-worded on screen ("re-verify" to "check again", "superseded" to "replaced").
+- **Failed live check:** never hidden. Shown as a neutral "Live check blocked" lozenge plus "Live check blocked by the site (HTTP 403); showing the last confirmed result from <date>", and a summary line near the top of the page.
+- **Evidence:** docs/ux/UX_AUDIT.md, before/after screenshots in docs/ux/. App 5.9.0 on development.
