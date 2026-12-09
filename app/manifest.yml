@@ -15,6 +15,11 @@ modules:
       title: ProofPass
       unlicensedAccess:
         - customer
+  rovo:mcp:
+    - key: proofpass-mcp
+      name: ProofPass Official Sources
+      tools:
+        - get-official-sources
   rovo:agent:
     - key: proofpass-copilot
       name: ProofPass Copilot
@@ -159,6 +164,13 @@ remotes:
     operations:
       - fetch
 app:
+  rovo:
+    tag: ppass
+    description: Official AU Student visa (500) source status for study-abroad counsellors
+    keywords:
+      - visa
+      - sources
+      - study-abroad
   runtime:
     name: nodejs24.x
     memoryMB: 256
