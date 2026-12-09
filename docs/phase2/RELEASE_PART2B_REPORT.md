@@ -10,7 +10,7 @@
 | 5 | Student update publish | PASS | "Student update (1 sent)" |
 | 6 | Portal panel (temporary participant, removed after, participants 0) | PASS | text "(verified from the official page at build time on 2026-12-08)"; note two panels with two installs |
 | 7 | Rovo ProofPass Copilot, golden question 1 | PASS after fix | first answer said "Last confirmed on ..." (FAIL); prompt rule added, prod 2.1.0; second answer used the build-time sentence and "This is not a live check" |
-| 8 | MCP get-official-sources on production | **PENDING (owner)** | admin switch Enabled; Claude Code exposes only `_development`; needs re-authentication |
+| 8 | MCP get-official-sources on production | PASS (2026-12-10) | Claude Code lists `mcp__proofpass-forge__get-official-sources` (no `_development` suffix). Call returned: S1 label "OFFICIAL SOURCE – build-time capture (live check blocked by the site)", `latestLiveCheck` blocked 403 at 2026-12-09T20:47Z, `lastConfirmed` null, build-time capture 2026-12-08, stale true; S2 "not confirmed yet", no capture. No "live" wording for blocked sources; latestLiveCheck and lastConfirmed kept separate. |
 | 9 | Confluence dossier button | PASS | page version 2, build-time wording, no "last confirmed null" |
 | 10 | Restore | PASS | `--reset-review --apply` removed 1/1/1/1; dry run 0/0/0/0; Desk metrics reset ("Based on 0 decisions") |
 

@@ -23,6 +23,7 @@
 4. Sample requests have no request type, so they do not appear in the customer portal (student panel).
 5. S2 has no build-time capture in app state; its sentence says so plainly.
 6. I briefly closed P360-56 by mistake and reopened it (MCP proof pending).
+   Update 2026-12-10: MCP proof on production now PASS (see Part 2B report row 8).
 
 ## Security/privacy
 No new scopes or egress; sample data fictional; KVS holds issue keys only. Optional low items not done: ISO validation inside `status-sentence.js`.
