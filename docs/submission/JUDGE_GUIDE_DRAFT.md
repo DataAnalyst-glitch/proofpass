@@ -20,7 +20,7 @@ Everything on the demo data is labelled **SAMPLE DATA**. ProofPass stores no stu
 5. **Optional, for the Confluence button:** create a Confluence space; "Update Confluence page" writes the source dossier to the space named in Setup. Without it the button says the space was not found and changes nothing.
 6. If no case project is saved yet, the Setup checklist on the Desk shows what is done and what is next. Setup also has a student greeting (a fixed choice, no student name), a one-line sign-off and deadline alert days ("deadline" means the start of the intake month).
 7. **Manual check (optional):** in the Official sources table, **Open official page** and **Record my check** give you the page and the wording to look for. Recording "present" or "not present" shows a *Manual check* line with the date. It is a person's check, never shown as a live check, and expires visually after 7 days.
-8. **Sources on a fresh site:** the Home Affairs site refuses automated checks from Atlassian's cloud (HTTP 403), so on your site both sources show **Live check blocked**. The Desk says why in one sentence and offers **Open official page** so you can check the page by hand. The five rule changes are then shown from the **build-time capture** ("Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check."). Flagging, Why flagged, Confirm, student update and the Confluence dossier all still work. You do not need to press Check sources now; ProofPass never retries or bypasses a block.
+8. **Sources on a fresh site:** the Home Affairs site may refuse automated checks from Atlassian's cloud (HTTP 403). On your site the sources show either **Live check blocked** or **Confirmed**; either is correct. If blocked, the Desk says why in one sentence and offers **Open official page** so you can check the page by hand. The five rule changes are then shown from the **build-time capture** ("Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check."). Flagging, Why flagged, Confirm, student update and the Confluence dossier all still work. You do not need to press Check sources now; ProofPass never retries or bypasses a block.
 8. **Rovo agent:** Ask Rovo > agent picker > **ProofPass Copilot**. Start a new chat per question. Rovo needs a plan that includes it.
 9. **MCP (optional extra):** admin.atlassian.com > your organization > Apps > Sites > the site > **Connected apps** > ProofPass > **Tools** > **Enable tools**. The only tool is the read-only `get-official-sources`. Endpoint for an MCP client: `https://mcp.atlassian.com/forge/d6096dee-2356-4cb9-8dd5-cf091e5756f5` (docs/mcp/MCP_SETUP.md).
 
@@ -37,10 +37,10 @@ If you prefer not to set up a site, write to **the contact listed in the Devpost
 7. **Confluence:** **Update Confluence page** writes the source dossier (the space named in Setup).
 
 ## What you see when the Home Affairs site blocks the check
-Home Affairs' site blocks automated reads of the student-500 page from Atlassian servers (HTTP 403) and may block the changes page too. ProofPass never bypasses a block and never calls a blocked check "live". The five rule changes (R1 to R5) all quote the student-500 page, and **no rule is live-verified through the changes page** (it has topic-level text only). So on a fresh install:
+Home Affairs' site may block automated reads of the student-500 page from Atlassian servers (HTTP 403) and may block the changes page too. Whether a read is blocked varies by site and time: in our tests some installs and some runs were blocked and others were read successfully. ProofPass never bypasses a block and never calls a blocked check "live". The five rule changes (R1 to R5) all quote the student-500 page, and **no rule is live-verified through the changes page** (it has topic-level text only). So, if your install is blocked:
 - The Desk flags cases using the **build-time capture**: *"Verified from the official page at build time on 2026-12-08; the live check is blocked by the site."* The same sentence appears in the source row, the case window, decision receipts, the Rovo/MCP answers, the student draft and the Confluence dossier. It never says "live" or "last confirmed" for these rules.
 - A blocked source shows **"Live check blocked"** and, if it was read live before, "last confirmed <time>" with the latest attempt (HTTP 403) next to it. After 7 days without a successful live check a source reads "needs a new live check".
-- If the page can be read on your network or later, the live confirmation replaces the build-time capture automatically.
+- If the read succeeds (now or later), the source shows **Confirmed** with a fingerprint, the Desk says the rule changes are confirmed on the live page, and the live confirmation replaces the build-time capture automatically. A successful read was seen on a test install on 2026-12-11; this does not mean every install, or the prepared demo site, will succeed.
 Quotes and hashes in the pack are unchanged since the build-time capture (2026-12-08).
 
 ## Golden prompts for the agent (new chat each; docs/18_ROVO_AGENT_HARNESS.md; ADV-n keys below are the prepared demo site's; use your own case keys)
@@ -52,6 +52,9 @@ Quotes and hashes in the pack are unchanged since the build-time capture (2026-1
 
 ## What to notice
 Code decides and AI explains; every agent action is read-only (`GET`); no personal data in answers; every item is labelled SAMPLE DATA; the student sees only what a counsellor approved; one human click per consequential step.
+
+## Known limitations
+- With no cases the Desk may show all rule changes as reviewed; this is a display quirk, not a decision record.
 
 ## Not built (Roadmap)
 Readiness percentage rubric, journey task generation, overdue warnings, portal header, Rovo write actions, UK and USA packs, Marketplace listing, student notification e-mails, unpublish for student updates. See README.

@@ -15,7 +15,7 @@ STEPS (about 10 to 15 minutes; any project keys work)
 
 WHAT TO KNOW
 All cases are SAMPLE DATA (fictional, no personal data).
-The Home Affairs website refuses automated access from Atlassian's cloud (HTTP 403), so both sources show "Live check blocked". ProofPass never bypasses this. The five rule changes come from a labelled build-time capture, verified on 2026-12-08, which is not a live check.
+The Home Affairs website may refuse automated access from Atlassian's cloud (HTTP 403). If so, a source shows "Live check blocked" and the five rule changes come from a labelled build-time capture, verified on 2026-12-08, which is not a live check. If the read succeeds, the source shows "Confirmed" with a fingerprint and the rule changes are confirmed on the live page. Both outcomes are correct. ProofPass never bypasses a block.
 Record my check is a manual check by a person. It is shown as a Manual check, never as a live check, and expires visually after 7 days.
 The "Intake starts in N days" badge appears only for intakes within the alert days (default 14, 7, 3), so sample cases will not show it.
 

@@ -16,7 +16,25 @@ pvenkat has **no ProofPass install**, so step 1 is a true fresh install of produ
 ## What cannot be tested on pvenkat
 - **Rovo Chat and the ProofPass Copilot agent:** the Free plan has no Rovo Chat. Skip all Rovo steps. Rovo and MCP are proven on the demo site (owner check steps 8 to 10).
 - **Student view:** needs a customer-portal login and a request raised in the portal; optional and not part of this test.
-- **Live source check:** it will be blocked (HTTP 403) here too; that is the expected result, not a failure.
+- **Live source check:** it may be blocked (HTTP 403) or confirmed; either is a correct result, not a failure (see the 2026-12-11 result below).
+
+## Result: 2026-12-11 run, PASSED (non-default keys ADVX and WORKX, version 2.8.0, production environment)
+Run by the owner on pvenkat on 2026-12-11 (about 12:29 to 12:33 UTC). Evidence: Forge log lines (counts only, no personal data) and the owner's report; no screenshot is stored in the repo.
+
+| Step | Result |
+|---|---|
+| Install (production install on pvenkat) with JSM project `ADVX` and Jira project `WORKX` | PASS |
+| Setup (case project ADVX, task project WORKX, AU pack) > Save | PASS: "Saved" notice shown (log: `saveSetup saved caseProject=ADVX taskProject=WORKX country=AU-500`) |
+| Load sample cases | PASS: 3 sample cases (log: `loadSampleCases created=3`) |
+| Review a flagged case | PASS |
+| Confirm, creating a follow-up task in `WORKX` | PASS (log: `decideImpact decision=confirmed … task=created comment=ok`) |
+| Remove sample cases | PASS (log: `removeSampleCases removed=3 failed=0`) |
+| `ADV` or `PPW` anywhere | None seen |
+
+Official sources on this site: after **Check sources now** (log: `liveCheck trigger=manual … attempted=2 ok=2 failed=0 confirmedChanges=5`, 12:31 UTC) both sources showed **Confirmed** (fingerprints 9d6a8438cd9e and 74a8a5f131c9), not "Live check blocked". The log lines carry no site id, so the attribution to pvenkat rests on the owner's report and on the cooldown arithmetic (a run on the production site at 12:31 would have been in cooldown after its 08:47 attempt).
+**Record my check:** the dialog was opened and cancelled; nothing was saved.
+**Not exercised:** non-admin view, student panel, Confluence "Update Confluence page" button, Rovo (Free plan).
+**What this does and does not show:** one pvenkat success on 2026-12-11 does not change production. The production install failed its scheduled checks on 2026-12-10 and 2026-12-11 (HTTP 403 for both sources). Home Affairs may block or allow automated reads, varying by site and time; the cause is unknown. Quirk seen at the end: after the sample cases were removed (zero cases) the Desk showed "5 of 5" rule changes reviewed although one decision was recorded; this is the known display quirk (docs/submission/JUDGE_GUIDE_DRAFT.md, Known limitations).
 
 ## New-consultancy path with NON-default keys (added 2026-12-11, for 2.8.0): do this instead of steps 2, 3 and 5 below
 This is the path a judge takes. Use keys that are NOT ADV or PPW, for example `ADVX` for the service project and `WORKX` for the work project.

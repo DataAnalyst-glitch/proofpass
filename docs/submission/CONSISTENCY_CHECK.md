@@ -59,3 +59,15 @@ Fixed: publish button and confirmation labels, publish notice text, tab names (D
 - Do not claim: personalised greetings, a document checklist, a "visa deadline", "student profile", "CRM", "Teamwork Graph". Words checked in the docs above: none appear as claims.
 - Observed in the 2.8.0 production smoke: 10 sample cases, ADV-5 first (4 unreviewed rule changes, 2 items to check again, intake 2027-07), 6 needing review, 0 of 5 reviewed, no decisions yet. NOT observed this release: Setup save, Saved notice, Record my check, student panel, badge, Confirm and publish.
 - Scheduled run observed: liveCheck trigger=scheduled on 2026-12-10 and 2026-12-11 (08:47 UTC), ok=0 failed=2.
+
+## Pass 2026-12-11 (P360-62): sources wording after the 12-11 12:31 UTC manual success
+Checked by grep over README, docs/OWNER_CHECK_QUICK.md and docs/submission/*.
+| Check | Result |
+|---|---|
+| No doc says the site "always"/"refuses"/"blocks" without may/can/sometimes (judge-facing files) | PASS. Remaining hits are the heading "What you see when the Home Affairs site blocks the check" (judge guide) and the allowed "sometimes refuses". Internal history files under docs/ops, docs/phase*, docs/eval and docs/12 keep their dated wording on purpose. |
+| "five rule changes" used, never "six rule changes" | PASS (only the video note "Do not say six rule changes") |
+| No ADV/PPW in judge-facing install text (testing box, Devpost fields) | PASS (Devpost step now says any keys, for example ADVX and WORKX). ADV-n keys remain only where labelled as the prepared demo site's (judge guide golden prompts, video, owner check). |
+| "live" used only when the Desk shows it | PASS: video script rule updated; the testing box, judge guide and Devpost draft use "live" only for "not a live check", "live check blocked" or "confirmed on the live page" |
+| No text says the 403 is gone, or that production succeeded | PASS |
+| Testing box under 4,000 characters | PASS (2,905) |
+Facts to keep consistent: 12-11 12:31 UTC manual check ok=2 on a test install (log has no site id); production scheduled checks failed on 12-10 and 12-11 08:47 UTC.

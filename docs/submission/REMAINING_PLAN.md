@@ -52,6 +52,6 @@ Real deadline stays 2026-12-22 12:00 PT (= 2026-12-23 00:30 IST) as buffer. Feat
 | Dec 14 | Stand by for questions. No code changes |
 
 ## Risks
-- S1 and S2 stay blocked (HTTP 403) from Forge. The honest build-time wording covers this; no bypass.
+- S1 and S2 may be blocked (HTTP 403) from Forge on some installs and some runs, and read successfully on others (seen 2026-12-11 on a test install; production was blocked on 2026-12-10 and 2026-12-11). The honest wording covers both outcomes; no bypass.
 - The video is the longest task. If Dec 12 slips, Dec 13 can take the recording and Dec 14 the form, then the submission moves to Dec 15 to 16, still inside the buffer.
 - A defect found on Dec 11 costs a production deploy and a re-copy of the install link (`INSTALL_LINK.md` note). Avoid unless it is a wrong claim.
