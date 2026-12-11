@@ -33,6 +33,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke, rovo, view } from '@forge/bridge';
+import { reviewedTail, showOwnDeskHeading } from '../domain/desk-display.js';
 
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
@@ -1093,7 +1094,7 @@ const App = () => {
   if (showSetup || (isAdmin && !setupInfo.saved && (desk.setup?.blocking || desk.code === 'not_agent'))) {
     return (
       <Stack space="space.200">
-        <Heading size="large">Today's Desk</Heading>
+        {showOwnDeskHeading(setupInfo) && <Heading size="large">Today's Desk</Heading>}
         <SetupForm setup={setupInfo} onSaved={onSetupSaved} onCancel={setupInfo.saved || desk.cases ? () => setShowSetup(false) : null} />
       </Stack>
     );
@@ -1347,7 +1348,7 @@ const App = () => {
             <Text>No rule change has been read from an official page yet.</Text>
           </SectionMessage>
         ) : (
-          <Text>{`Rule changes ${desk.changes.some((c) => c.basis === 'build-time capture') ? 'from the official page, build-time capture (the live check is blocked)' : 'confirmed on the live page'}: ${desk.changes.length} (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}); ${desk.metrics.ruleChangesReviewed} fully reviewed by counsellors.`}</Text>
+          <Text>{`Rule changes ${desk.changes.some((c) => c.basis === 'build-time capture') ? 'from the official page, build-time capture (the live check is blocked)' : 'confirmed on the live page'}: ${desk.changes.length} (from ${[...new Set(desk.changes.map((c) => c.effectiveFrom))].join(', ')}); ${reviewedTail(desk)}`}</Text>
         )}
         <ErrorMessage result={dossier} />
         {dossier && !dossier.error && !dossier.refused && (

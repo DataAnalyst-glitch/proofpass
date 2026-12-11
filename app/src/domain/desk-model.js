@@ -204,7 +204,11 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
   views.sort(compareCases);
   views.forEach((v, i) => { v.rank = i + 1; });
   // A rule change counts as reviewed when no matched case still needs a decision on it.
+  // 2.8.1 (D-053): with no case views nothing can be attributed to a rule change, so the METRIC counts none as reviewed
+  // (it used to be vacuously all of them). `reviewedChanges` itself, and so changes[].reviewState read by the agent, is unchanged.
   const reviewedChanges = new Set(changes.filter((ch) => !views.some((v) => v.impacts.some((i) => i.ruleId === ch.ruleId && i.review.needsDecision))).map((ch) => ch.changeId));
+
+  const reviewedMetric = views.length === 0 ? 0 : reviewedChanges.size;
 
   return {
     packId: pack.packId,
@@ -213,9 +217,9 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
     generatedAt: now,
     metrics: {
       casesNeedingReview: views.filter((v) => v.score.affected > 0 || v.score.reVerify > 0).length,
-      ruleChangesReviewed: reviewedChanges.size,
+      ruleChangesReviewed: reviewedMetric,
       ruleChangesTotal: changes.length,
-      ruleChangesAwaitingReview: changes.length - reviewedChanges.size,
+      ruleChangesAwaitingReview: changes.length - reviewedMetric,
       itemsToReVerify: views.reduce((n, v) => n + v.score.reVerify, 0),
       decisionsRecorded: aggregates?.counts ? Object.values(aggregates.counts).reduce((a, b) => a + b, 0) : 0,
       medianReviewMs: medianMs(aggregates?.durationsMs ?? []),
