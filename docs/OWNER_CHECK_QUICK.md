@@ -25,7 +25,7 @@ Site: https://one-atlas-zugj.atlassian.net (production 2.x is the only install).
 
 **Do not claim the block is gone; one pvenkat success does not change production.** On 2026-12-11 the pvenkat test install read both sources successfully, while the production install failed its scheduled checks on 2026-12-10 and 2026-12-11. Record what the production Desk shows today, and write the docs and the video to match that.
 
-**Known display quirk (not fixed, feature freeze):** with no cases the Desk may show all rule changes as reviewed ("5 of 5"); this is a display quirk, not a decision record. Never film or check an empty project for this number; do not remove the sample cases before filming.
+**Zero-case display (fixed in 2.8.1, D-053):** with no cases the Desk now reads "0 of 5" rule changes reviewed and "no cases yet, so none reviewed". Do not remove the sample cases before filming anyway.
 
 ## D2. Setup, manual check and student panel (added 2026-12-11, 2.8.0; owner only, 10 minutes)
 - **Setup save on a fresh site:** this must be done on a FRESH site (for example pvenkat, see PVENKAT_FRESH_INSTALL_TEST.md), not on the demo site, because saving changes the production config. Expected: "Saved. Open Today's Desk from <case project>" with a working link. UNVERIFIED on production until you do it.

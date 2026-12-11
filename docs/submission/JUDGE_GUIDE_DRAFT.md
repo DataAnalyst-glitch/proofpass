@@ -53,8 +53,5 @@ Quotes and hashes in the pack are unchanged since the build-time capture (2026-1
 ## What to notice
 Code decides and AI explains; every agent action is read-only (`GET`); no personal data in answers; every item is labelled SAMPLE DATA; the student sees only what a counsellor approved; one human click per consequential step.
 
-## Known limitations
-- With no cases the Desk may show all rule changes as reviewed; this is a display quirk, not a decision record.
-
 ## Not built (Roadmap)
 Readiness percentage rubric, journey task generation, overdue warnings, portal header, Rovo write actions, UK and USA packs, Marketplace listing, student notification e-mails, unpublish for student updates. See README.
