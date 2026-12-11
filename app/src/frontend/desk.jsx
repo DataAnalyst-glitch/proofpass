@@ -39,13 +39,16 @@ import { reviewedTail, showOwnDeskHeading } from '../domain/desk-display.js';
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
 const edge = { padding: 'space.200', borderRadius: 'border.radius.200', borderStyle: 'solid', borderWidth: 'border.width' };
 // Card tints: very light Atlassian accent "subtlest" tokens, no border, no shadow. Text stays the default dark neutral.
-const tileBase = { padding: 'space.200', borderRadius: 'border.radius.200', width: '300px', minHeight: '9rem' };
+const tileBase = { padding: 'space.250', borderRadius: 'border.radius.200', width: '300px', minHeight: '10rem', boxShadow: 'elevation.shadow.raised' };
 const tintAttention = xcss({ ...tileBase, backgroundColor: 'color.background.accent.orange.subtlest' });
 const tintInfo = xcss({ ...tileBase, backgroundColor: 'color.background.accent.blue.subtlest' });
 const tintCalm = xcss({ ...tileBase, backgroundColor: 'color.background.accent.purple.subtlest' });
 const flagBox = xcss({ backgroundColor: 'color.background.accent.blue.subtlest', padding: 'space.200', borderRadius: 'border.radius.200' });
 const quoteBox = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.150', borderRadius: 'border.radius', width: '48%' });
-const startCard = xcss({ ...edge, backgroundColor: 'color.background.accent.blue.subtlest', borderColor: 'color.border.information' });
+const startCard = xcss({ ...edge, padding: 'space.300', backgroundColor: 'color.background.accent.blue.subtlest', borderColor: 'color.border.information', boxShadow: 'elevation.shadow.raised' });
+// 2.9.1 (D-055): one card style for the content areas (checklist, cases, official sources). Tokens only, no custom colours.
+const card = xcss({ ...edge, padding: 'space.300', backgroundColor: 'elevation.surface.raised', borderColor: 'color.border', boxShadow: 'elevation.shadow.raised' });
+const SAMPLE_APPEARANCE = 'information'; // every SAMPLE DATA lozenge uses the same appearance
 const clearCard = xcss({ ...edge, backgroundColor: 'elevation.surface.sunken', borderColor: 'color.border' });
 
 const STATUS_TEXT = { not_started: 'Not started', collected: 'Collected', verified_by_counsellor: 'Verified by counsellor', re_verify: 'Check again' };
@@ -90,7 +93,7 @@ const Metric = ({ value, label, explain, note, tint, alert = false, status = nul
   <Box xcss={tint}>
     <Stack space="space.050">
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Heading as="h3" size="large" color={alert ? 'color.text.danger' : undefined}>{String(value)}</Heading>
+        <Heading as="h3" size="xlarge" color={alert ? 'color.text.danger' : undefined}>{String(value)}</Heading>
         {status && <Lozenge appearance={alert ? 'danger' : 'default'}>{status}</Lozenge>}
       </Inline>
       <Text weight="bold">{label}</Text>
@@ -1095,7 +1098,9 @@ const App = () => {
     return (
       <Stack space="space.200">
         {showOwnDeskHeading(setupInfo) && <Heading size="large">Today's Desk</Heading>}
-        <SetupForm setup={setupInfo} onSaved={onSetupSaved} onCancel={setupInfo.saved || desk.cases ? () => setShowSetup(false) : null} />
+        <Box xcss={card}>
+          <SetupForm setup={setupInfo} onSaved={onSetupSaved} onCancel={setupInfo.saved || desk.cases ? () => setShowSetup(false) : null} />
+        </Box>
       </Stack>
     );
   }
@@ -1142,7 +1147,7 @@ const App = () => {
     const content = (
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <Text><Strong>{c.requestKey}</Strong></Text>
-        {c.sampleData && <Lozenge appearance="default">SAMPLE DATA</Lozenge>}
+        {c.sampleData && <Lozenge appearance={SAMPLE_APPEARANCE}>SAMPLE DATA</Lozenge>}
       </Inline>
     );
     return content;
@@ -1228,12 +1233,13 @@ const App = () => {
   }));
 
   return (
-    <Stack space="space.300">
+    <Stack space="space.400">
       <Stack space="space.075">
-        {desk.consultancyName && <Heading as="h3" size="medium">{`${desk.consultancyName} · Today's Desk`}</Heading>}
-        <Heading as="h2" size="large">ProofPass: every student's case, every rule change, one desk.</Heading>
+        {desk.consultancyName && <Heading as="h2" size="xlarge">{desk.consultancyName}</Heading>}
+        {desk.consultancyName && <Text size="large" weight="semibold" color="color.text.subtle">Today's Desk</Text>}
+        <Heading as={desk.consultancyName ? 'h3' : 'h2'} size={desk.consultancyName ? 'medium' : 'large'}>ProofPass: every student's case, every rule change, one desk.</Heading>
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          {anySample && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
+          {anySample && <Lozenge appearance={SAMPLE_APPEARANCE}>SAMPLE DATA</Lozenge>}
           <Text color="color.text.subtle">{`${desk.packTitle} · pack ${desk.packVersion}`}</Text>
           {isAdmin && setupInfo.saved && <Button appearance="subtle" spacing="compact" onClick={() => setShowSetup(true)}>ProofPass Setup</Button>}
         </Inline>
@@ -1250,7 +1256,7 @@ const App = () => {
         </SectionMessage>
       )}
       {desk.setup && <SetupMessage setup={desk.setup} />}
-      {desk.setupChecklist && <SetupChecklist desk={desk} isAdmin={isAdmin} settings={setupInfo} onOpenSetup={() => setShowSetup(true)} onReload={load} />}
+      {desk.setupChecklist && <Box xcss={card}><SetupChecklist desk={desk} isAdmin={isAdmin} settings={setupInfo} onOpenSetup={() => setShowSetup(true)} onReload={load} /></Box>}
 
       {needing > 0 && top ? (
         <Box xcss={startCard}>
@@ -1258,7 +1264,7 @@ const App = () => {
             <Inline space="space.100" alignBlock="center" shouldWrap>
               <Lozenge appearance="inprogress">Start here</Lozenge>
               <Heading as="h3" size="medium">{`Start with ${top.requestKey}: it is the most urgent case today`}</Heading>
-              {top.sampleData && <Lozenge appearance="default">SAMPLE DATA</Lozenge>}
+              {top.sampleData && <Lozenge appearance={SAMPLE_APPEARANCE}>SAMPLE DATA</Lozenge>}
             </Inline>
             <Chips chips={top.chips} />
             <Inline space="space.200" alignBlock="center" shouldWrap>
@@ -1307,7 +1313,8 @@ const App = () => {
         </Text>
       </Inline>
 
-      <Stack space="space.100">
+      <Box xcss={card}>
+      <Stack space="space.150">
         <Inline space="space.100" alignBlock="center" shouldWrap>
           <Heading as="h3" size="medium">Cases, most urgent first</Heading>
           <Tooltip content={RANK_HELP}>
@@ -1321,12 +1328,14 @@ const App = () => {
           emptyView={<EmptyState header="No cases yet" description="Cases appear here once requests exist in this service project. Create a request, then reload this page." />}
         />
       </Stack>
+      </Box>
 
-      <Stack space="space.100">
+      <Box xcss={card}>
+      <Stack space="space.150">
         <Heading as="h3" size="medium">Official sources</Heading>
         <Text>Checked once a day, and at most every 6 hours per source. If a live check fails, the last confirmed result is shown and labelled.</Text>
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          <Button onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>Check sources now</Button>
+          <Button appearance="primary" onClick={checkNow} isDisabled={checking || !desk.checkNowAllowed}>Check sources now</Button>
           <Button onClick={writeDossier} isDisabled={writing}>Update Confluence page</Button>
           {!desk.checkNowAllowed && <Text>{nextCheck ? `Checking is available again after ${utc(nextCheck)}.` : 'Checking is not available right now.'}</Text>}
         </Inline>
@@ -1366,6 +1375,7 @@ const App = () => {
           </SectionMessage>
         )}
       </Stack>
+      </Box>
 
       {anySample && (
         <Stack space="space.100">

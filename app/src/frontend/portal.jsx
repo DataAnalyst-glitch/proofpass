@@ -3,7 +3,7 @@ import ForgeReconciler, { Box, Heading, Inline, Link, Lozenge, SectionMessage, S
 import { invoke } from '@forge/bridge';
 
 // Student portal panel: shows ONLY updates a counsellor explicitly published (Approve & publish in Today's Desk).
-const card = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200' });
+const card = xcss({ backgroundColor: 'elevation.surface.raised', padding: 'space.250', borderRadius: 'border.radius.200', borderStyle: 'solid', borderWidth: 'border.width', borderColor: 'color.border', boxShadow: 'elevation.shadow.raised' });
 const LINK_LINE = /^- (.+?): (https:\/\/\S+)(.*)$/;
 
 // Only official citation URLs become links (security review H1); anything else is shown as plain text.
@@ -45,7 +45,7 @@ const App = () => {
   if (result === null) return <Spinner label="Loading updates from your counsellor" />;
   if (!result.visible) return null;
   return (
-    <Stack space="space.200">
+    <Stack space="space.250">
       <Heading as="h3">Updates from your counsellor</Heading>
       <SectionMessage appearance="information"><Text>{result.disclaimer}</Text></SectionMessage>
       {result.updates.length === 0 && (
