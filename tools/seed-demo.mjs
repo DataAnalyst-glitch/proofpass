@@ -8,6 +8,8 @@
 //        node tools/seed-demo.mjs --verify   (read-back only, writes nothing)
 //        node tools/seed-demo.mjs --reset-review          (DRY RUN: lists what a review reset would remove)
 //        node tools/seed-demo.mjs --reset-review --apply  (removes ONLY ProofPass-created SAMPLE review data)
+//        node tools/seed-demo.mjs --universities          (DRY RUN: shows the Universities (D-056) sample values it would write)
+//        node tools/seed-demo.mjs --universities --apply  (writes them to the SAMPLE cases ADV-5, ADV-2, ADV-3 on the demo site only)
 // --reset-review scope (Phase 2 Part 1): on the SAMPLE cases (proofpass.case label SAMPLE DATA) only:
 //   the proofpass.receipts property when every receipt in it is labelled SAMPLE DATA for that case; comments whose
 //   proofpass.receipt property names one of those receipts and whose text is that receipt; PPW issues labelled proofpass + SAMPLE_DATA + its ppkey hash whose
@@ -23,6 +25,7 @@ if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
 const VERIFY_ONLY = process.argv.includes('--verify');
 const RESET_REVIEW = process.argv.includes('--reset-review');
 const APPLY = process.argv.includes('--apply');
+const UNIVERSITIES = process.argv.includes('--universities');
 // The follow-up project is created on the PRIMARY demo site only (owner instruction: never on pvenkat).
 const PPW = { key: 'PPW', name: 'ProofPass Work' };
 const PPW_SITE = 'https://one-atlas-zugj.atlassian.net';
@@ -234,10 +237,13 @@ const ensureAdminRequest = async (sdId, requestTypeId, c) => {
 // Deep, key-order-independent comparison (a replacer ARRAY would also drop nested keys, e.g. checklist entries).
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 const stable = (o) => JSON.stringify(canon(o ?? null));
+const VOPTS = { packId: PACK.packId, caseSchema: PACK.caseSchema, checklistItems: PACK.checklist ?? [], universities: PACK.universities ?? null };
 const ensureCaseFacts = async (key, facts) => {
-  const v = validateCase(facts, { packId: PACK.packId, caseSchema: PACK.caseSchema, checklistItems: PACK.checklist ?? [] });
-  if (!v.ok) die(`${key}: invalid SAMPLE facts: ${v.errors.join('; ')}`);
   const got = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
+  // Universities (D-056) are not part of the fixture; keep any valid ones already stored so seeding and reset never wipe them.
+  const keep = got.ok && Array.isArray(got.data?.value?.universities) && !('universities' in facts) ? { universities: got.data.value.universities } : {};
+  const v = validateCase({ ...facts, ...keep }, VOPTS);
+  if (!v.ok) die(`${key}: invalid SAMPLE facts: ${v.errors.join('; ')}`);
   if (got.ok && stable(got.data.value) === stable(v.value)) { console.log(`= ${key} ${CASE_PROPERTY} unchanged`); return; }
   if (VERIFY_ONLY) { console.log(`! ${key} ${CASE_PROPERTY} ${got.ok ? 'differs' : 'missing'}`); return; }
   await must('PUT', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, v.value);
@@ -382,10 +388,31 @@ const verify = async (sdId, accountIds) => {
   return { problems, reqs, total: (all.issues || []).length };
 };
 
+// ---------- --universities (optional; dry run unless --apply; demo site only) ----------
+const UNIVERSITY_SAMPLES = {
+  'ADV-5': [{ id: 'queensland', status: 'applied' }, { id: 'melbourne', status: 'applied' }],
+  'ADV-2': [{ id: 'sydney', status: 'considering' }],
+  'ADV-3': [{ id: 'monash', status: 'applied' }],
+};
+const ensureUniversities = async () => {
+  if (APPLY && SITE !== PPW_SITE) die(`--universities --apply is allowed only on ${PPW_SITE}`);
+  console.log(`\n--- universities ${APPLY ? 'APPLY' : 'DRY RUN (nothing written; add --apply)'} on ${SITE} ---`);
+  for (const [key, list] of Object.entries(UNIVERSITY_SAMPLES)) {
+    const got = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
+    if (!got.ok || got.data?.value?.label !== 'SAMPLE DATA') { console.log(`! ${key}: not a SAMPLE case on this site, untouched`); continue; }
+    const v = validateCase({ ...got.data.value, universities: list }, VOPTS);
+    if (!v.ok) die(`${key}: ${v.errors.join('; ')}`);
+    if (stable(got.data.value) === stable(v.value)) { console.log(`= ${key} universities unchanged`); continue; }
+    console.log(`${APPLY ? '+' : '~'} ${key} universities ${list.map((u) => `${u.id} (${u.status})`).join(', ')}${APPLY ? '' : ' (would be written)'}`);
+    if (APPLY) await must('PUT', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, v.value);
+  }
+};
+
 // ---------- main ----------
 const me = await must('GET', '/rest/api/3/myself');
 console.log(`site ${SITE} (${RESET_REVIEW ? 'reset-review' : VERIFY_ONLY ? 'verify only' : 'seed'})`);
 if (RESET_REVIEW) { await resetReview(); process.exit(0); }
+if (UNIVERSITIES) { await ensureUniversities(); process.exit(0); }
 const project = await ensureProject(me.accountId);
 const sd = await findServiceDesk();
 console.log(`= service desk id ${sd.id} for ${PROJECT.key}`);

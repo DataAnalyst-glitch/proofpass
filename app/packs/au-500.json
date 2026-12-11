@@ -606,5 +606,15 @@
         "simple": "your counsellor will check this again"
       }
     }
-  }
+  },
+  "universities": [
+    {"id": "anu", "name": "Australian National University", "admissionsUrl": "https://study.anu.edu.au/related-information/information-prospective-international-students", "verifiedAt": "2026-12-12"},
+    {"id": "melbourne", "name": "The University of Melbourne", "admissionsUrl": "https://study.unimelb.edu.au/how-to-apply", "verifiedAt": "2026-12-12"},
+    {"id": "sydney", "name": "The University of Sydney", "admissionsUrl": "https://www.sydney.edu.au/study/international-students.html", "verifiedAt": "2026-12-12"},
+    {"id": "unsw", "name": "UNSW Sydney", "admissionsUrl": "https://www.unsw.edu.au/study/how-to-apply/international", "verifiedAt": "2026-12-12"},
+    {"id": "queensland", "name": "The University of Queensland", "admissionsUrl": "https://study.uq.edu.au/information-resources/international-students", "verifiedAt": "2026-12-12"},
+    {"id": "monash", "name": "Monash University", "admissionsUrl": "https://www.monash.edu/study/international", "verifiedAt": "2026-12-12"},
+    {"id": "uwa", "name": "The University of Western Australia", "admissionsUrl": "https://www.uwa.edu.au/study/how-to-apply/international-applicants", "verifiedAt": "2026-12-12"},
+    {"id": "adelaide", "name": "Adelaide University", "admissionsUrl": "https://adelaide.edu.au/study/international-students/how-to-apply/", "verifiedAt": "2026-12-12"}
+  ]
 }

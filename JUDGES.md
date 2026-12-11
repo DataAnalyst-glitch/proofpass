@@ -41,8 +41,10 @@ The install link is in the Devpost testing instructions, not in this repository.
 5. The counsellor approves a student update, previewed in English or Simple English ([app/src/resolvers/student-core.js](app/src/resolvers/student-core.js)).
 6. The portal panel shows the approved update to that student only.
 
+Optional: the counsellor records which Group of Eight universities a student is considering or has applied to ([app/src/engine/universities.js](app/src/engine/universities.js)); the case window shows them next to a flag with a link to each official admissions page. Links only: no scores, no rankings.
+
 ## Numbers
-All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 360 tests, 6 read-only agent actions, 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
+All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 372 tests, 6 read-only agent actions, 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
 
 ## How the five judging criteria map to what to look at
 | Criterion | Look at |

@@ -3,6 +3,7 @@
 // Wording is review-only: never eligibility or outcome language.
 import {
   runImpact, UNKNOWN, checklistView, sourceEvidenceEvents, describeCondition, factLabel, migrateLegacyFacts, validateCase,
+  universitiesView, universitiesLine, UNIVERSITY_STATUSES,
   readReceiptsRecord, readUpdatesRecord, impactReview, receiptStatus, factsHash, ruleFactNames, medianMs, taskIdempotencyKey,
 } from '../engine/index.js';
 import { cooldownState } from './guard.js';
@@ -16,7 +17,7 @@ const keyNum = (k) => Number(String(k).split('-')[1]) || 0;
 
 const cleanFacts = (pack, raw) => {
   if (!raw) return { facts: null, status: 'missing' };
-  const v = validateCase(migrateLegacyFacts(raw, pack.caseSchema).value, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [] });
+  const v = validateCase(migrateLegacyFacts(raw, pack.caseSchema).value, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [], universities: pack.universities ?? null });
   return v.ok ? { facts: v.value, status: 'ok' } : { facts: null, status: 'invalid' };
 };
 
@@ -184,12 +185,16 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
     const allReviewed = matchedImpacts.length > 0 && !matchedImpacts.some((i) => i.review.needsDecision);
     const factsOut = {};
     for (const f of Object.keys(pack.caseSchema.facts)) factsOut[f] = c.facts ? c.facts[f] : null;
+    // Universities (D-056): links only. Shown next to a flag; never scored or ranked.
+    const unis = universitiesView(c.facts?.universities, pack.universities);
     return {
       requestKey: ic.requestKey,
       sampleData: c.facts?.label === 'SAMPLE DATA',
       matched: ic.matched,
       factsStatus: c.status,
       facts: factsOut,
+      universities: unis,
+      universitiesLine: universitiesLine(unis),
       missingFacts: missingFactNames(pack, c.facts).map((f) => factLabel(pack.caseSchema, f)),
       score,
       chips: chipsFor({ alertCount: alertDays.length, score, unknownCount, needsConfirmation, factsStatus: c.status, superseded, awaitingInfo, allReviewed }),
@@ -229,6 +234,8 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
     sources: sourcePanel({ pack, sourceStates, now, handRecords }),
     checkNowAllowed: pack.sources.some((s) => !cooldownState(sourceStates[s.sourceId], now).inCooldown),
     factSchema: Object.entries(pack.caseSchema.facts).map(([name, def]) => ({ name, label: def.label ?? name, type: def.type, values: def.values ?? null, valueLabels: def.valueLabels ?? null })),
+    universityOptions: (pack.universities ?? []).map((u) => ({ id: u.id, name: u.name })),
+    universityStatuses: [...UNIVERSITY_STATUSES],
     cases: views,
   };
 };

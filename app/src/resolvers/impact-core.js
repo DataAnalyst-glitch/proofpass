@@ -6,7 +6,7 @@ import { STUDENT_UPDATES_PROPERTY } from '../engine/student-updates.js';
 // - Case facts and checklist statuses live ONLY in the Jira issue property `proofpass.case`.
 // - Impact results (request key x rule) are computed on demand and returned to the caller;
 //   they are never persisted and never logged. Logs carry counts and ids only.
-import { validateCase, validateChecklistRecord, migrateLegacyFacts, applyChecklistUpdate, extractSearchableText, sha256Hex, MAX_HTML_CHARS } from '../engine/index.js';
+import { validateCase, validateChecklistRecord, validateUniversitiesRecord, migrateLegacyFacts, applyChecklistUpdate, extractSearchableText, sha256Hex, MAX_HTML_CHARS } from '../engine/index.js';
 
 export const CASE_PROPERTY = 'proofpass.case';
 export const RECEIPTS_PROPERTY = 'proofpass.receipts';
@@ -44,7 +44,7 @@ const checkKey = (requestKey, projectKey) => {
   return null;
 };
 
-const validateOpts = (pack) => ({ packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [] });
+const validateOpts = (pack) => ({ packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [], universities: pack.universities ?? null });
 
 // Existing property value -> clean record (legacy facts migrated) or null if absent/invalid.
 export const readStoredCase = (pack, stored) => {
@@ -65,6 +65,7 @@ export const salvageEnvelope = (pack, raw) => {
     const kept = Object.fromEntries(Object.entries(raw.checklist).filter(([id, e]) => validateChecklistRecord({ [id]: e }, items).length === 0));
     if (Object.keys(kept).length) out.checklist = kept;
   }
+  if (Array.isArray(raw.universities) && validateUniversitiesRecord(raw.universities, pack.universities ?? null).length === 0) out.universities = raw.universities;
   return out;
 };
 
@@ -81,6 +82,8 @@ export const saveCaseFacts = async ({ pack, projectKey, requestKey, facts, getPr
   const record = { ...facts, pack: pack.packId };
   if (stored && 'label' in stored) record.label = stored.label;
   if (stored?.checklist) record.checklist = stored.checklist;
+  // Universities (D-056) are kept from the stored value unless the caller sends the field (an empty array clears it).
+  if (!Object.hasOwn(facts, 'universities') && stored?.universities) record.universities = stored.universities;
   const v = validateCase(record, validateOpts(pack));
   if (!v.ok) return { error: 'Invalid case facts', errors: v.errors };
   const res = await putProperty(requestKey, v.value);

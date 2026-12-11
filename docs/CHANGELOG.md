@@ -10,3 +10,8 @@
 
 ## 2.9.1 — 2026-12-11 (P360-65, D-055)
 - Visual polish only (UI Kit tokens): cards, business-name header after Setup, larger metric numbers, one primary button per card, one SAMPLE DATA lozenge look, calmer student panel. No sentence, rule, agent or MCP change.
+
+## 2.10.0 — 2026-12-12 (P360-74, D-056)
+- New (owner-approved exception to the freeze): Universities. A counsellor records which Group of Eight universities a student is considering or has applied to; the case window shows them next to a rule-change flag with an "Open official page" link per university. Links only: no fetch of university sites, no scores or rankings.
+- Pack data: the eight members with their official admissions pages (checked 2026-12-12, see docs/ops/UNIVERSITIES_SOURCES.md). Case property: optional `universities` (enum ids and `considering`/`applied`). Cases without it are unchanged.
+- Unchanged: manifest, scopes, egress, agent prompt and actions, MCP tool. Tests: 372.

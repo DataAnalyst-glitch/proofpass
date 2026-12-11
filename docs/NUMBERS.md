@@ -4,7 +4,7 @@ Every figure below was counted from this repository. Run the command from the re
 
 | What | Value | Command |
 |---|---|---|
-| Unit tests passing | 360 (0 failing) | `cd app && npm test` (look for `pass 360`, `fail 0`) |
+| Unit tests passing | 372 (0 failing) | `cd app && npm test` (look for `pass 372`, `fail 0`) |
 | Rovo agent actions, all read-only (`GET`) | 6 | `grep -c "actionVerb: GET" app/manifest.yml` |
 | Rovo MCP tools | 1 (`get-official-sources`) | `grep -A3 "tools:" app/manifest.yml` (the `rovo:mcp` module) |
 | External hosts (Forge fetch) | 1 (`immi.homeaffairs.gov.au`) | `grep -A4 "^remotes:" app/manifest.yml` |
@@ -13,6 +13,7 @@ Every figure below was counted from this repository. Run the command from the re
 | Official sources in the pack | 2 | `node -e "console.log(require('./app/packs/au-500.json').sources.length)"` |
 | Sample cases the in-app loader creates | 3 (`SAMPLE_LIMIT = 3`) | `grep -n "SAMPLE_LIMIT =" app/src/resolvers/sample-core.js` |
 | Sample cases in the pack file used to seed the demo site | 10 | `node -e "console.log(require('./app/packs/au-500.sample-cases.json').cases.length)"` |
+| Group of Eight universities in the pack (links only) | 8 | `node -e "console.log(require('./app/packs/au-500.json').universities.length)"` |
 | Decision records | 54 | `grep -c "^## D-" docs/12_RISKS_AND_DECISIONS.md` |
 
 Notes:

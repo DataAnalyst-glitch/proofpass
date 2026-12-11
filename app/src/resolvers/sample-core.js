@@ -17,16 +17,19 @@ export const SAMPLE_CASES = Object.freeze([
   {
     slot: 1, title: 'Sample case A (onshore, current Student visa, family)',
     facts: { pack: 'AU-500', applicationLocation: 'onshore', currentVisa: 'student-500', includesFamilyNow: true, familyJoinLater: true, intakeMonth: '2027-07', coeStatus: 'requested', englishTestStatus: 'result-received', label: MARK,
+      universities: [{ id: 'queensland', status: 'applied' }, { id: 'melbourne', status: 'considering' }],
       checklist: { coe: { status: 'verified_by_counsellor', updatedAt: '2026-09-20T03:00:00.000Z', verifiedAt: '2026-09-20T03:00:00.000Z' }, 'english-test': { status: 'collected', updatedAt: '2026-09-20T03:00:00.000Z', verifiedAt: null } } },
   },
   {
     slot: 2, title: 'Sample case B (onshore, another visa)',
     facts: { pack: 'AU-500', applicationLocation: 'onshore', currentVisa: 'other', includesFamilyNow: false, familyJoinLater: false, intakeMonth: '2027-02', coeStatus: 'not-started', englishTestStatus: 'booked', label: MARK,
+      universities: [{ id: 'sydney', status: 'considering' }],
       checklist: { 'health-insurance': { status: 'verified_by_counsellor', updatedAt: '2026-09-25T03:00:00.000Z', verifiedAt: '2026-09-25T03:00:00.000Z' } } },
   },
   {
     slot: 3, title: 'Sample case C (offshore, family may join later)',
-    facts: { pack: 'AU-500', applicationLocation: 'offshore', currentVisa: 'none', includesFamilyNow: false, familyJoinLater: true, intakeMonth: '2027-07', coeStatus: 'issued', englishTestStatus: 'booked', label: MARK },
+    facts: { pack: 'AU-500', applicationLocation: 'offshore', currentVisa: 'none', includesFamilyNow: false, familyJoinLater: true, intakeMonth: '2027-07', coeStatus: 'issued', englishTestStatus: 'booked', label: MARK,
+      universities: [{ id: 'monash', status: 'applied' }] },
   },
 ]);
 
@@ -77,7 +80,7 @@ export const loadSampleCases = async ({ pack, projectKey, kvs, now, log = () => 
     if (!type) return refuse('This project has no issue type ProofPass can use for sample cases.', 'no_issue_type');
     const created = [];
     for (const s of todo) {
-      const v = validateCase(s.facts, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [] });
+      const v = validateCase(s.facts, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? [], universities: pack.universities ?? null });
       if (!v.ok) return refuse('A built-in sample case is invalid. Nothing more was created.', 'invalid_sample');
       const r = await jira.createIssue({
         fields: {

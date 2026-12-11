@@ -5,14 +5,16 @@
 // caseSchema.facts[name] := { type: 'enum', values: string[] }        ('unknown' allowed if listed)
 //                         | { type: 'boolean', nullable: true|false }  (null = unknown)
 //                         | { type: 'month', nullable: true|false }    ('YYYY-MM', null = unknown)
-// Record := { pack, label?, checklist?, <every fact in schema> }. Any other key is rejected (privacy by not collecting).
+// Record := { pack, label?, checklist?, universities?, <every fact in schema> }. Any other key is rejected (privacy by not collecting).
 // checklist (optional) := { [itemId from pack.checklist]: { status, updatedAt, verifiedAt } } - statuses only, never
 // document contents (validated by checklist.js).
+// universities (optional, D-056) := [{ id (from pack.universities), status: considering|applied }], max 8, enums only.
 
 export const ALLOWED_LABELS = Object.freeze(['SAMPLE DATA']);
 import { validateChecklistRecord } from './checklist.js';
+import { validateUniversitiesRecord } from './universities.js';
 
-const ENVELOPE_KEYS = ['pack', 'label', 'checklist'];
+const ENVELOPE_KEYS = ['pack', 'label', 'checklist', 'universities'];
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 // Keys that could carry personal or identity data. Rejected with an explicit reason.
 const PII_KEY = /name|email|mail|phone|mobile|address|dob|birth|passport|account|bank|money|amount|fund|salary|income|nationality|gender|photo|signature|tfn|ssn/i;
@@ -47,7 +49,8 @@ const checkFact = (name, def, v) => {
 
 // Returns { ok, errors[], value } where value is a clean copy containing only allowed keys.
 // opts.checklistItems: the pack's checklist items (required to accept a `checklist` key).
-export const validateCase = (record, { packId, caseSchema, checklistItems = null }) => {
+// opts.universities: the pack's university list (required to accept a `universities` key).
+export const validateCase = (record, { packId, caseSchema, checklistItems = null, universities = null }) => {
   if (record === null || typeof record !== 'object' || Array.isArray(record)) return { ok: false, errors: ['case: must be an object'], value: null };
   // Size/key-count limits first, so a huge invalid payload is refused before any per-key work.
   const keyCount = Object.keys(record).length;
@@ -68,6 +71,7 @@ export const validateCase = (record, { packId, caseSchema, checklistItems = null
     if (!Array.isArray(checklistItems)) errors.push('checklist: not supported by this pack');
     else errors.push(...validateChecklistRecord(record.checklist, checklistItems));
   }
+  if ('universities' in record) errors.push(...validateUniversitiesRecord(record.universities, universities));
   for (const [name, def] of Object.entries(facts)) {
     if (!(name in record)) { errors.push(`${name}: required (use the unknown value if not known)`); continue; }
     const e = checkFact(name, def, record[name]);
@@ -77,6 +81,7 @@ export const validateCase = (record, { packId, caseSchema, checklistItems = null
   const value = { pack: record.pack, ...('label' in record ? { label: record.label } : {}) };
   for (const name of Object.keys(facts)) value[name] = record[name];
   if ('checklist' in record) value.checklist = structuredClone(record.checklist);
+  if ('universities' in record) value.universities = structuredClone(record.universities);
   return { ok: true, errors: [], value };
 };
 

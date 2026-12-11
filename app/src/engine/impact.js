@@ -29,7 +29,7 @@ export const mapImpact = ({ changeEvent, rule, caseRecord, pack }) => {
     const missing = [...new Set(collectFacts(rule.appliesWhen))];
     return { ...base, matched: UNKNOWN, matchedConditions: [], missingFacts: missing, caseFactsStatus: 'missing', message: MESSAGES.unknown };
   }
-  const v = validateCase(migrateLegacyFacts(facts, pack.caseSchema).value, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? null });
+  const v = validateCase(migrateLegacyFacts(facts, pack.caseSchema).value, { packId: pack.packId, caseSchema: pack.caseSchema, checklistItems: pack.checklist ?? null, universities: pack.universities ?? null });
   if (!v.ok) {
     return { ...base, matched: UNKNOWN, matchedConditions: [], missingFacts: [], caseFactsStatus: 'invalid', errorCount: v.errors.length, message: MESSAGES.invalid };
   }

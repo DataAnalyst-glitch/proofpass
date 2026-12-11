@@ -384,6 +384,21 @@ const Wording = ({ impact }) => {
   );
 };
 
+// Universities (D-056): one calm line and the official admissions links. Links only; nothing is scored or ranked.
+const UniversitiesNote = ({ c }) => {
+  if (!c.universitiesLine) return null;
+  return (
+    <Stack space="space.050">
+      <Text>{c.universitiesLine}</Text>
+      <Inline space="space.200" shouldWrap>
+        {c.universities.map((u) => (
+          <Link key={u.id} href={u.url} openNewTab>{`Open official page: ${u.name}`}</Link>
+        ))}
+      </Inline>
+    </Stack>
+  );
+};
+
 // Plain-words summary built only from the engine output already on the case (no new logic).
 const FlagSummary = ({ c }) => {
   const toDecide = c.impacts.filter((i) => i.review.canDecide);
@@ -404,6 +419,7 @@ const FlagSummary = ({ c }) => {
       <Stack space="space.100">
         <Heading as="h4" size="small">Why this case is flagged</Heading>
         {lines.map((l) => <Text key={l}>{l}</Text>)}
+        <UniversitiesNote c={c} />
         <Text weight="bold">{next}</Text>
       </Stack>
     </Box>
@@ -528,6 +544,7 @@ const Impacts = ({ c, schema, onDecide, saving }) => {
   }
   return (
     <Stack space="space.300">
+      <UniversitiesNote c={c} />
       {c.impacts.map((i) => {
         const [text, appearance] = RESULT[String(i.matched)];
         return (
@@ -648,19 +665,25 @@ const factOptions = (f) => {
 const toOption = (f, v) => factOptions(f).find((o) => o.value === (f.type === 'boolean' ? String(v) : v));
 const fromOption = (f, value) => (f.type === 'boolean' ? (value === 'null' ? null : value === 'true') : value);
 
-const FactsForm = ({ c, schema, onSave, saving }) => {
+const FactsForm = ({ c, schema, universities, statuses, onSave, saving }) => {
   const [draft, setDraft] = useState(() => {
     const d = {};
     for (const f of schema) d[f.name] = c.facts[f.name] ?? (f.type === 'enum' ? 'unknown' : null);
     return d;
   });
   const [monthError, setMonthError] = useState(false);
+  // Universities are sent only after the counsellor touched them, so saving other facts never rewrites them.
+  const [unis, setUnis] = useState(() => (c.universities ?? []).map((u) => ({ id: u.id, status: u.status })));
+  const [unisTouched, setUnisTouched] = useState(false);
+  const toggleUni = (id, on) => { setUnisTouched(true); setUnis(on ? [...unis, { id, status: 'considering' }] : unis.filter((u) => u.id !== id)); };
+  const setUniStatus = (id, status) => { setUnisTouched(true); setUnis(unis.map((u) => (u.id === id ? { ...u, status } : u))); };
   const save = () => {
     const month = draft.intakeMonth;
     if (month !== null && month !== '' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { setMonthError(true); return; }
     setMonthError(false);
     const facts = {};
     for (const f of schema) facts[f.name] = f.type === 'month' ? (draft[f.name] ? draft[f.name] : null) : draft[f.name];
+    if (unisTouched) facts.universities = unis;
     onSave(facts);
   };
   return (
@@ -682,6 +705,28 @@ const FactsForm = ({ c, schema, onSave, saving }) => {
           )}
         </Stack>
       ))}
+      {universities?.length > 0 && (
+        <Stack space="space.075">
+          <Heading as="h4" size="small">Universities</Heading>
+          <Text>Record the Group of Eight universities this student is considering or has applied to. ProofPass only shows them with a link to each official admissions page.</Text>
+          {universities.map((u) => {
+            const chosen = unis.find((x) => x.id === u.id);
+            return (
+              <Inline key={u.id} space="space.200" alignBlock="center" shouldWrap>
+                <Checkbox value={u.id} label={u.name} isChecked={Boolean(chosen)} onChange={(e) => toggleUni(u.id, e.target.checked)} />
+                {chosen && (
+                  <Select
+                    inputId={`uni-status-${u.id}`}
+                    options={statuses.map((s) => ({ label: s === 'applied' ? 'Applied' : 'Considering', value: s }))}
+                    value={{ label: chosen.status === 'applied' ? 'Applied' : 'Considering', value: chosen.status }}
+                    onChange={(o) => o && setUniStatus(u.id, o.value)}
+                  />
+                )}
+              </Inline>
+            );
+          })}
+        </Stack>
+      )}
       {monthError && (
         <SectionMessage appearance="error">
           <Text>Planned intake month must be YYYY-MM, or empty.</Text>
@@ -757,7 +802,7 @@ const CaseModal = ({ c, desk, onClose, onReload }) => {
             </TabPanel>
             <TabPanel>
               <Box paddingBlock="space.200">
-                <FactsForm c={c} schema={desk.factSchema} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved and the impact recalculated. Next: open the Rule changes tab.')} />
+                <FactsForm c={c} schema={desk.factSchema} universities={desk.universityOptions} statuses={desk.universityStatuses} saving={saving} onSave={(facts) => run('saveCaseFacts', { requestKey: c.requestKey, facts }, 'Case facts saved and the impact recalculated. Next: open the Rule changes tab.')} />
               </Box>
             </TabPanel>
             <TabPanel>

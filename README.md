@@ -15,6 +15,7 @@ Devpost: [link](LINK_TO_ADD)  Video: [link](LINK_TO_ADD)
 - **Decision Receipts:** a counsellor confirms, corrects or rejects each flagged rule change. ProofPass saves a signed receipt as an internal comment and creates one follow-up task.
 - **Student updates:** a draft in English or Simple English, previewed exactly as the student will see it, then approved by the counsellor and shown in a panel on the customer portal.
 - **Honest source freshness:** every official source shows whether the latest check succeeded. A blocked check is labelled as such, and a build-time capture is never called live.
+- **Universities:** the counsellor records which Group of Eight universities a student is considering or has applied to; the case window shows them next to a rule-change flag with a link to each official admissions page. Links only: no scores, no rankings.
 - **Setup:** a Jira admin saves the business name, the case project, the task project and the country pack. No code change is needed.
 
 ## Atlassian pieces used
@@ -43,7 +44,7 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 - A saved Setup can be edited by a Jira admin but not reset to the unsaved state.
 
 ## What it does not do
-- It does not predict, score or decide admission or visa outcomes, and gives no legal advice.
+- It does not predict, score or decide admission or visa outcomes, does not rank or compare universities, and gives no legal advice.
 - It does not collect or store documents, passport, bank or identity data.
 - It does not write anything to a student, or change any case, without a counsellor's approval. The Rovo agent's six actions are read-only.
 - It does not bypass a website's block. If an official site refuses an automated read, ProofPass says so.
@@ -76,7 +77,7 @@ Requires Node.js 22 or 24.
 ```
 cd app
 npm install
-npm test          # pack check plus the unit tests (360 at the time of writing)
+npm test          # pack check plus the unit tests (372 at the time of writing)
 npm run lint      # eslint
 forge lint        # Forge manifest and code checks (needs the Forge CLI)
 ```

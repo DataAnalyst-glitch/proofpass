@@ -2,6 +2,7 @@
 // The engine never contains jurisdiction-specific code; everything specific lives in the pack.
 import { validateCondition, factsUsed, isLeaf } from './conditions.js';
 import { validateFactSchema } from './case.js';
+import { validatePackUniversities } from './universities.js';
 import { sha256Hex, normaliseText } from './text.js';
 
 export const RULE_STATUSES = Object.freeze(['verified', 'needs_counsellor_confirmation']);
@@ -53,6 +54,7 @@ export const validatePack = (pack) => {
   if (!ID.test(pack.packId ?? '')) errors.push('packId: required id');
   if (typeof pack.packVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(pack.packVersion)) errors.push('packVersion: semver required');
   errors.push(...validateFactSchema(pack.caseSchema));
+  errors.push(...validatePackUniversities(pack.universities));
   const facts = pack.caseSchema?.facts ?? {};
 
   const sourceIds = new Set();
