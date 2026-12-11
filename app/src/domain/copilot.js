@@ -259,6 +259,11 @@ const evidenceRef = (e) => ({
   now: { label: e.live.label, url: e.live.url, effectiveFrom: e.live.effectiveFrom, quote: e.live.quote },
 });
 
+// Universities the counsellor recorded (D-057): name, status and the official admissions page, built from the pack list and
+// the case's enum ids (never free text). Omitted when empty. Links only: nothing is compared, ordered by merit or scored.
+const UNI_NOTE = 'Recorded by the counsellor. Check each official admissions page.';
+const withUniversities = (c) => (c.universities?.length ? { universities: c.universities.map((u) => ({ name: u.name, status: u.status, officialPageUrl: u.url })) } : {});
+
 // desk: output of buildDesk. effectiveFrom (optional, YYYY-MM-DD) filters rule changes by their start date.
 export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
   if (effectiveFrom !== undefined && effectiveFrom !== null && effectiveFrom !== '' && !DATE.test(effectiveFrom)) {
@@ -282,8 +287,8 @@ export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
       needsCounsellorConfirmation: Boolean(any?.needsCounsellorConfirmation),
       affectedCount: affected.length,
       cannotTellCount: unknown.length,
-      affectedCases: affected.map(({ c, i }) => ({ requestKey: c.requestKey, why: i.matchedConditions, review: i.review?.stateText ?? 'Needs a decision' })),
-      cannotTellCases: unknown.map(({ c, i }) => ({ requestKey: c.requestKey, missing: i.missingFacts })),
+      affectedCases: affected.map(({ c, i }) => ({ requestKey: c.requestKey, why: i.matchedConditions, review: i.review?.stateText ?? 'Needs a decision', ...withUniversities(c) })),
+      cannotTellCases: unknown.map(({ c, i }) => ({ requestKey: c.requestKey, missing: i.missingFacts, ...withUniversities(c) })),
       evidence: any ? evidenceRef(any.evidence) : null,
     };
   });
@@ -300,6 +305,7 @@ export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {
       casesCannotTellYet: keys((c) => !c.impacts.some((i) => ruleIds.has(i.ruleId) && i.matched === true) && c.impacts.some((i) => ruleIds.has(i.ruleId) && i.matched === 'unknown')).length,
     },
     changes,
+    ...(changes.some((ch) => [...ch.affectedCases, ...ch.cannotTellCases].some((x) => x.universities)) ? { universitiesNote: UNI_NOTE } : {}),
     note: 'A match means the case needs counsellor review. It is not a decision or an outcome.',
   };
 };
@@ -316,6 +322,7 @@ export const explainCaseOutput = (desk, requestKey) => {
     caseFacts: c.factsStatus === 'ok' ? desk.factSchema.map((f) => ({ fact: f.label, value: c.facts[f.name] === null || c.facts[f.name] === 'unknown' ? 'not recorded yet' : typeof c.facts[f.name] === 'boolean' ? (c.facts[f.name] ? 'yes' : 'no') : f.valueLabels?.[c.facts[f.name]] ?? String(c.facts[f.name]) })) : [],
     factsStatus: c.factsStatus,
     missingFacts: c.missingFacts,
+    ...(c.universities?.length ? { ...withUniversities(c), universitiesNote: UNI_NOTE } : {}),
     ruleChanges: c.impacts.map((i) => ({
       ruleTitle: i.ruleTitle,
       result: RESULT_TEXT[String(i.matched)],

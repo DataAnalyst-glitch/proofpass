@@ -8,7 +8,7 @@ ProofPass exposes one tool through the Atlassian MCP server (`rovo:mcp` module `
 Status of the official Australian Student visa (subclass 500) sources that ProofPass tracks, from the last stored check. Per source: source id, title, official URL, HTTP status of the last check, short content hash, last check time, last confirmed time, stale flag, live-check-failed flag and failure reason. Input: optional `pack` (only `AU-500`).
 
 ## What it deliberately does NOT expose, and why
-- **No case data**: no request keys, statuses, checklist state, notes, decisions, affected-case lists or student updates. Those actions (`get-case-snapshot`, `get-affected-cases`, `explain-case-impact`, `get-case-receipts`, `draft-student-update`) are NOT in the `tools` list.
+- **No case data** (this includes the universities a counsellor records; those reach the agent's actions, not this tool): no request keys, statuses, checklist state, notes, decisions, affected-case lists or student updates. Those actions (`get-case-snapshot`, `get-affected-cases`, `explain-case-impact`, `get-case-receipts`, `draft-student-update`) are NOT in the `tools` list.
 - **No names, emails or account IDs**; the action never calls Jira and reads only stored source state.
 - **Why:** MCP clients are third-party agents outside the counsellor desk. D-009 (no personal data outside Jira) and "students see only what a counsellor approved" mean case data must not leave ProofPass through a third-party client. Official source status is public information.
 - Read-only: it writes nothing and sends nothing.

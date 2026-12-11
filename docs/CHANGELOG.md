@@ -16,3 +16,6 @@
 - Pack data: the eight members with their official admissions pages (checked 2026-12-12, see docs/ops/UNIVERSITIES_SOURCES.md). Case property: optional `universities` (enum ids and `considering`/`applied`). Cases without it are unchanged.
 - Unchanged: manifest, scopes, egress, agent prompt and actions, MCP tool. Tests: 375.
 - Production deploy 2026-12-12 (app version 2.12.0): minor deploy, no new permission or consent, both installs Up-to-date. Tests: 375 (seed-demo no longer names the demo site).
+
+## 2.11.0 — 2026-12-12 (D-057)
+- Rovo: `explain-case-impact` and `get-affected-cases` now include the universities the counsellor recorded (name, status, official admissions link), omitted when empty. Agent prompt rule 15: list as recorded, never order, compare or predict. `get-case-snapshot` unchanged. Production deploy (app version 2.13.0): no new scope, egress or consent. Tests: 381.

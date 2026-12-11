@@ -77,7 +77,7 @@ Requires Node.js 22 or 24.
 ```
 cd app
 npm install
-npm test          # pack check plus the unit tests (375 at the time of writing)
+npm test          # pack check plus the unit tests (381 at the time of writing)
 npm run lint      # eslint
 forge lint        # Forge manifest and code checks (needs the Forge CLI)
 ```
