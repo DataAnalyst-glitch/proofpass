@@ -7,7 +7,7 @@ export const DRAFT_LABEL = 'Draft — needs counsellor approval';
 const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
 
 // c: a case from buildDesk; sources: desk.sources; variant: 'english' | 'simple'.
-export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english' }) => {
+export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english', consultancyName = '' }) => {
   const su = pack.studentUpdate;
   const v = variant === 'simple' ? 'simple' : 'english';
   const t = su.variants[v];
@@ -32,6 +32,7 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english' }
 
   const lines = [
     ...(c.sampleData ? ['SAMPLE DATA.'] : []),
+    ...(consultancyName ? [`From ${consultancyName}.`] : []),
     t.intro.replace('{requestKey}', c.requestKey),
     '',
     ...(topics.length ? [t.reviewedHeading, ...topics.map((x) => `- ${x}`)] : [t.nothingReviewed]),

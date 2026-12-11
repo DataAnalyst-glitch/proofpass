@@ -5,7 +5,7 @@ import { canViewCase, isValidIssueKey } from './access.js';
 import { readUpdatesRecord, LANGUAGES, AI_TRANSLATION_LABEL, STUDENT_DISCLAIMER } from '../engine/index.js';
 
 export const DENIED = Object.freeze({ visible: false });
-export const NO_UPDATES_TEXT = 'No updates from your counsellor yet. Your counsellor will post updates about your request here.';
+export const NO_UPDATES_TEXT = 'No updates from your counsellor yet. Your counsellor will post updates about your request here, and only after they have checked and approved them.';
 
 const toView = (u) => ({
   updateId: u.updateId,

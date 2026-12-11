@@ -48,7 +48,14 @@ const App = () => {
     <Stack space="space.200">
       <Heading as="h3">Updates from your counsellor</Heading>
       <SectionMessage appearance="information"><Text>{result.disclaimer}</Text></SectionMessage>
-      {result.updates.length === 0 && <Text>{result.emptyText}</Text>}
+      {result.updates.length === 0 && (
+        <SectionMessage appearance="information" title="Nothing has been sent to you yet">
+          <Stack space="space.100">
+            <Text>{result.emptyText}</Text>
+            <Text>Your counsellor reads and approves everything you see here. This panel only shows messages about your request. It is not a visa decision and it does not predict one.</Text>
+          </Stack>
+        </SectionMessage>
+      )}
       {result.updates.map((u) => <Update key={u.updateId} u={u} />)}
     </Stack>
   );

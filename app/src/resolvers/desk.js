@@ -11,7 +11,7 @@ import { buildCasesJql } from '../domain/desk.js';
 import { makeDeskHandlers, scheduledCheck } from './desk-core.js';
 import { USER_AGENT } from './live-check.js';
 import { CASE_PROPERTY, RECEIPTS_PROPERTY, MAX_CASES } from './impact-core.js';
-import { FOLLOW_UP_PROJECT } from '../domain/receipts.js';
+import { PROJECT_KEY } from '../domain/config.js';
 import { STUDENT_UPDATES_PROPERTY } from '../engine/student-updates.js';
 import { getPack, DEFAULT_PACK_ID } from '../packs/index.js';
 
@@ -45,11 +45,22 @@ export const jiraAsUser = {
   },
   // First-run guard: only a clear 404 means the project is missing; any other answer is treated as unknown (not blocking).
   projectExists: async (key) => {
-    if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(key)) return false;
+    if (!PROJECT_KEY.test(key)) return false;
     const r = await jiraJson(route`/rest/api/3/project/${key}`);
     if (r.status === 404) return false;
     if (!r.ok) throw new Error('project check HTTP ' + r.status);
     return true;
+  },
+  // Setup screen: projects the CALLER can see (read:jira-work). First 300 only; key, name and type, nothing else.
+  listProjects: async () => {
+    const out = [];
+    for (let start = 0; start < 300; start += 100) {
+      const r = await jiraJson(route`/rest/api/3/project/search?startAt=${start}&maxResults=100&orderBy=name`);
+      if (!r.ok) throw new Error(`project list HTTP ${r.status}`);
+      for (const p of r.json?.values ?? []) if (PROJECT_KEY.test(p?.key ?? '')) out.push({ key: p.key, name: String(p.name ?? p.key).slice(0, 80), type: p.projectTypeKey ?? null });
+      if (r.json?.isLast !== false) break;
+    }
+    return out;
   },
   // Site admin (global ADMINISTER permission), for the demo-metrics reset (D-031). Fails closed.
   isSiteAdmin: async () => {
@@ -70,7 +81,7 @@ export const jiraAsUser = {
     const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`, { method: 'PUT', body: JSON.stringify(value) });
     return { ok: r.ok, status: r.status };
   },
-  // Phase 2 Part 1 (write:jira-work, D-027): receipts property, PPW follow-up task, link, INTERNAL comment.
+  // Phase 2 Part 1 (write:jira-work, D-027): receipts property, follow-up task (configured project), link, INTERNAL comment.
   getIssueProperty: async (key, prop) => {
     const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${prop}`);
     return { ok: r.ok, status: r.status, value: r.json?.value ?? null };
@@ -79,18 +90,19 @@ export const jiraAsUser = {
     const r = await jiraJson(route`/rest/api/3/issue/${key}/properties/${prop}`, { method: 'PUT', body: JSON.stringify(value) });
     return { ok: r.ok, status: r.status };
   },
-  findTasksByLabel: async (label) => {
+  findTasksByLabel: async (label, taskProjectKey) => {
     if (!/^ppkey-[0-9a-f]{12}$/.test(label)) throw new Error('invalid idempotency label');
-    const jql = `project = "${FOLLOW_UP_PROJECT}" AND labels = "${label}" ORDER BY created ASC`;
+    if (!PROJECT_KEY.test(taskProjectKey)) throw new Error('invalid task project key');
+    const jql = `project = "${taskProjectKey}" AND labels = "${label}" ORDER BY created ASC`;
     const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=5&fields=created`);
     if (!r.ok) throw new Error(`label search failed (HTTP ${r.status})`); // never treat a failed search as "no task"
     return (r.json?.issues ?? []).map((i) => ({ key: i.key }));
   },
-  issueExists: async (key, idempotencyKey) => {
+  issueExists: async (key, idempotencyKey, taskProjectKey) => {
     const r = await jiraJson(route`/rest/api/3/issue/${key}?fields=project&properties=proofpass.task`);
     if (r.status === 404) return false;
     if (!r.ok) throw new Error(`task check failed (HTTP ${r.status})`);
-    return r.json?.fields?.project?.key === FOLLOW_UP_PROJECT && r.json?.properties?.['proofpass.task']?.idempotencyKey === idempotencyKey;
+    return r.json?.fields?.project?.key === taskProjectKey && r.json?.properties?.['proofpass.task']?.idempotencyKey === idempotencyKey;
   },
   createIssue: async ({ fields, properties }) => {
     const r = await jiraJson(route`/rest/api/3/issue`, { method: 'POST', body: JSON.stringify({ fields, properties }) });
@@ -98,7 +110,7 @@ export const jiraAsUser = {
   },
   // Sample cases (D-046): label-scoped search, issue types of the project, delete. Existing scopes only.
   searchSamples: async (projectKey) => {
-    if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(projectKey)) return [];
+    if (!PROJECT_KEY.test(projectKey)) return [];
     const jql = `project = "${projectKey}" AND labels = "proofpass-sample" ORDER BY created ASC`;
     const r = await jiraJson(route`/rest/api/3/search/jql?jql=${jql}&maxResults=10&fields=summary,labels&properties=${CASE_PROPERTY}`);
     if (!r.ok) throw new Error(`sample search failed (HTTP ${r.status})`);
@@ -172,7 +184,7 @@ const baseDeps = () => ({
 
 const handlers = makeDeskHandlers({ ...baseDeps(), jira: jiraAsUser, confluence });
 const resolver = new Resolver();
-for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact', 'draftStudentUpdate', 'publishStudentUpdate', 'resetDemoMetrics', 'loadSampleCases', 'removeSampleCases']) resolver.define(name, handlers[name]);
+for (const name of ['getDesk', 'checkNow', 'saveCaseFacts', 'saveChecklistItem', 'writeDossier', 'decideImpact', 'draftStudentUpdate', 'publishStudentUpdate', 'resetDemoMetrics', 'loadSampleCases', 'removeSampleCases', 'getSetup', 'saveSetup', 'getHandCheckInfo', 'recordHandCheck', 'clearHandCheck']) resolver.define(name, handlers[name]);
 export const handler = resolver.getDefinitions();
 
 // scheduledTrigger (daily): no user, no Jira; respects the same cooldown.

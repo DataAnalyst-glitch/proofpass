@@ -6,6 +6,7 @@ import {
   readReceiptsRecord, readUpdatesRecord, impactReview, receiptStatus, factsHash, ruleFactNames, medianMs, taskIdempotencyKey,
 } from '../engine/index.js';
 import { cooldownState } from './guard.js';
+import { handVerifiedView, handVerifiedOutput } from './hand-verify.js';
 import { receiptView, STATE_TEXT } from './receipts.js';
 import { buildTimeText } from './build-time.js';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -82,7 +83,7 @@ const chipsFor = ({ score, unknownCount, needsConfirmation, factsStatus, superse
   return chips;
 };
 
-const sourcePanel = ({ pack, sourceStates, now }) =>
+const sourcePanel = ({ pack, sourceStates, now, handRecords = {} }) =>
   pack.sources.map((s) => {
     const st = sourceStates[s.sourceId] ?? null;
     const cd = cooldownState(st, now);
@@ -109,13 +110,15 @@ const sourcePanel = ({ pack, sourceStates, now }) =>
       fingerprint: st?.lastConfirmedSha256 ? st.lastConfirmedSha256.slice(0, 12) : null,
       cooldown: cd,
       fallbackLabel,
+      // Counsellor's manual check: a separate field, never merged into the live-check fields (D-039, D-050).
+      lastHandVerified: handVerifiedOutput(handVerifiedView(handRecords[s.sourceId] ?? null, { pack, sourceId: s.sourceId, now })),
     };
   });
 
 // cases: [{ requestKey, facts (raw property or null) }]; changes: stored ChangeEvents; sourceStates: by sourceId.
 // cases[].receipts: raw `proofpass.receipts` property (or null). aggregates: anonymous review aggregates (KVS).
 // receiptKey: the installation's receipt signing key (null = no key yet, so any stored receipt is refused).
-export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggregates = null, receiptKey = null }) => {
+export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggregates = null, receiptKey = null, handRecords = {} }) => {
   const allowedHosts = pack.allowedHosts;
   const rules = new Map(pack.rules.map((r) => [r.ruleId, r]));
   const changeById = new Map(changes.map((c) => [c.changeId, c]));
@@ -198,7 +201,7 @@ export const buildDesk = ({ pack, changes, sourceStates = {}, cases, now, aggreg
       medianReviewMs: medianMs(aggregates?.durationsMs ?? []),
     },
     changes: changes.map((c) => ({ changeId: c.changeId, ruleId: c.ruleId, ruleTitle: rules.get(c.ruleId)?.title ?? c.ruleId, effectiveFrom: c.effectiveFrom, detectedAt: c.detectedAt, lastConfirmedAt: c.lastConfirmedAt, basis: c.basis ?? 'live check', buildTimeCapturedAt: c.buildTimeCapturedAt ?? null, reviewState: reviewedChanges.has(c.changeId) ? 'reviewed' : 'awaiting_review', liveWordingMissing: c.lastEvidenceState === 'quote_missing' })),
-    sources: sourcePanel({ pack, sourceStates, now }),
+    sources: sourcePanel({ pack, sourceStates, now, handRecords }),
     checkNowAllowed: pack.sources.some((s) => !cooldownState(sourceStates[s.sourceId], now).inCooldown),
     factSchema: Object.entries(pack.caseSchema.facts).map(([name, def]) => ({ name, label: def.label ?? name, type: def.type, values: def.values ?? null, valueLabels: def.valueLabels ?? null })),
     cases: views,

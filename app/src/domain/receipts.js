@@ -1,7 +1,8 @@
 // Decision Receipt presentation: plain-language text, the INTERNAL JSM comment (ADF) and the follow-up
 // task fields. Pure. Review wording only: never eligibility or outcome language (D-009).
+import { DEFAULT_TASK_PROJECT } from './config.js';
 export const RECEIPTS_PROPERTY = 'proofpass.receipts';
-export const FOLLOW_UP_PROJECT = 'PPW';
+export const FOLLOW_UP_PROJECT = DEFAULT_TASK_PROJECT; // default only; code paths take the configured key (config.js)
 export const INTERNAL_COMMENT_PROPERTY = { key: 'sd.public.comment', value: { internal: true } };
 export const RECEIPT_COMMENT_PROPERTY = 'proofpass.receipt';
 export const TASK_PROPERTY = 'proofpass.task';
@@ -61,8 +62,8 @@ export const receiptCommentBody = (receipt) => ({
   properties: [INTERNAL_COMMENT_PROPERTY, { key: RECEIPT_COMMENT_PROPERTY, value: { receiptId: receipt.receiptId, sample: receipt.label === 'SAMPLE DATA' } }],
 });
 
-export const followUpTaskFields = ({ rule, change, requestKey, sample, idempotencyLabel }) => ({
-  project: { key: FOLLOW_UP_PROJECT },
+export const followUpTaskFields = ({ rule, change, requestKey, sample, idempotencyLabel, taskProjectKey = DEFAULT_TASK_PROJECT }) => ({
+  project: { key: taskProjectKey },
   issuetype: { name: 'Task' },
   summary: followUpSummary(rule.title, requestKey),
   labels: ['proofpass', ...(sample ? ['SAMPLE_DATA'] : []), idempotencyLabel],

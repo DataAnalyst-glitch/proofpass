@@ -4,22 +4,24 @@
 import { SOURCES } from './sources.js';
 import { BUILD_TIME_BASIS, buildTimeText } from './build-time.js';
 import { statusSentence } from './status-sentence.js';
+import { DEFAULT_CASE_PROJECT, caseKeyPattern } from './config.js';
+import { handVerifiedView, handVerifiedOutput, handVerifiedSentence } from './hand-verify.js';
 
 export const PACK = 'AU-500';
-export const PACK_PROJECT_KEY = 'ADV';
+export const PACK_PROJECT_KEY = DEFAULT_CASE_PROJECT; // default only; code paths take the configured key (config.js)
 export const STALE_AFTER_DAYS = 7;
 export const DRAFT_LABEL = 'Draft — needs counsellor approval';
 export const SOURCE_LABEL = 'OFFICIAL SOURCE – live check';
 export const TOPICS = Object.freeze(['source-update', 'document-checklist', 'next-steps', 'general']);
 
-const CASE_KEY = new RegExp(`^${PACK_PROJECT_KEY}-[1-9][0-9]{0,8}$`);
+const DEFAULT_CASE_KEY = caseKeyPattern(DEFAULT_CASE_PROJECT);
 const REFUSAL_REASON = 'You do not have access to this case, or it does not exist.';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const refuse = (requestKey) => ({
+const refuse = (requestKey, caseKey = DEFAULT_CASE_KEY) => ({
   refused: true,
   // Echo the key only if it is a valid case key: never hand LLM-supplied text back to the LLM (R5).
-  requestKey: typeof requestKey === 'string' && CASE_KEY.test(requestKey) ? requestKey : null,
+  requestKey: typeof requestKey === 'string' && caseKey.test(requestKey) ? requestKey : null,
   reason: REFUSAL_REASON,
 });
 
@@ -87,20 +89,20 @@ export const officialSourcesOutput = (records, now = new Date()) => {
 
 // jira.getIssue(key) must run AS THE CALLING USER and resolve to
 // { ok: true, status, projectKey, summary } or { ok: false, status }.
-const checkCase = async (requestKey, jira) => {
-  if (typeof requestKey !== 'string' || !CASE_KEY.test(requestKey)) return null;
+const checkCase = async (requestKey, jira, projectKey) => {
+  if (typeof requestKey !== 'string' || !caseKeyPattern(projectKey).test(requestKey)) return null;
   try {
     const issue = await jira.getIssue(requestKey);
-    if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return null;
+    if (!issue?.ok || issue.projectKey !== projectKey) return null;
     return issue;
   } catch {
     return null;
   }
 };
 
-export const caseSnapshot = async ({ requestKey }, jira) => {
-  const issue = await checkCase(requestKey, jira);
-  if (!issue) return refuse(requestKey);
+export const caseSnapshot = async ({ requestKey, projectKey = DEFAULT_CASE_PROJECT }, jira) => {
+  const issue = await checkCase(requestKey, jira, projectKey);
+  if (!issue) return refuse(requestKey, caseKeyPattern(projectKey));
   return {
     requestKey,
     status: String(issue.status ?? 'Unknown'),
@@ -124,9 +126,9 @@ const TEMPLATES = {
   general: (key) => `Hello, your counsellor is reviewing your case ${key} and will update you here.`,
 };
 
-export const draftStudentUpdate = async ({ requestKey, topic }, jira, records, now = new Date()) => {
-  const issue = await checkCase(requestKey, jira);
-  if (!issue) return refuse(requestKey);
+export const draftStudentUpdate = async ({ requestKey, topic, projectKey = DEFAULT_CASE_PROJECT }, jira, records, now = new Date()) => {
+  const issue = await checkCase(requestKey, jira, projectKey);
+  if (!issue) return refuse(requestKey, caseKeyPattern(projectKey));
   const safeTopic = TOPICS.includes(topic) ? topic : 'general';
   const map = byId(records);
   const citations = SOURCES.map((s) => citation(s, map.get(s.sourceId), now));
@@ -202,7 +204,8 @@ export const SOURCE_LABELS = Object.freeze({
   buildTime: 'OFFICIAL SOURCE – build-time capture (live check blocked by the site)',
   none: 'OFFICIAL SOURCE – not confirmed yet',
 });
-export const sourcesFromStates = (sourceStates, now = new Date()) => {
+// handRecords (optional): { pack, records } = the stored counsellor hand checks. Reported in their OWN field.
+export const sourcesFromStates = (sourceStates, now = new Date(), handRecords = null) => {
   const records = Object.values(sourceStates ?? {}).map(fromSourceState).filter(Boolean);
   const out = officialSourcesOutput(records, now);
   const byIdMap = byId(records);
@@ -224,13 +227,15 @@ export const sourcesFromStates = (sourceStates, now = new Date()) => {
       : failed ? (latestLiveCheck.status === 'blocked' ? SOURCE_LABELS.blocked : SOURCE_LABELS.failed)
       : !lastConfirmed ? SOURCE_LABELS.none
       : lastConfirmed.basis === 'live check' ? SOURCE_LABELS.live : SOURCE_LABELS.earlier;
+    const hand = handRecords ? handVerifiedView(handRecords.records?.[s.sourceId] ?? null, { pack: handRecords.pack, sourceId: s.sourceId, now: new Date(now).toISOString() }) : null;
     const buildTimeCapture = bt ? { basis: BUILD_TIME_BASIS, capturedAt: bt, text: buildTimeText(bt) } : null;
     return {
       sourceId: s.sourceId,
       title: s.title,
       url: s.url,
       label,
-      statusSentence: statusSentence({ latestLiveCheck, lastConfirmed, buildTimeCapture, staleReason: s.staleReason }),
+      statusSentence: [statusSentence({ latestLiveCheck, lastConfirmed, buildTimeCapture, staleReason: s.staleReason }), handVerifiedSentence(hand)].filter(Boolean).join(' '),
+      lastHandVerified: handVerifiedOutput(hand),
       lastConfirmed,
       latestLiveCheck,
       lastConfirmedAt: lastConfirmed?.at ?? null,

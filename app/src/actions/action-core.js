@@ -3,17 +3,18 @@
 // - Case access is checked by reading the issue AS THE CALLING USER: not visible -> refused (R4).
 // - Inputs from the LLM are never trusted for authorization; keys are validated.
 // - Every output passes the PII guard before it is returned (R4, D-009).
-import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, caseReceiptsOutput, PACK_PROJECT_KEY } from '../domain/copilot.js';
+import { caseSnapshot, draftStudentUpdate, findPii, sourcesFromStates, fromSourceState, affectedCasesOutput, explainCaseOutput, caseReceiptsOutput } from '../domain/copilot.js';
+import { loadConfig, caseKeyPattern } from '../domain/config.js';
+import { loadHandRecords } from '../resolvers/hand-verify-core.js';
 import { requireAgent } from '../domain/guard.js';
-import { ADV_NOT_FOUND } from '../domain/setup.js';
+import { caseProjectNotFound } from '../domain/setup.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { signingKey } from '../resolvers/review-core.js';
 import { buildStudentDraft, DRAFT_LABEL } from '../domain/student-update.js';
 import { loadEngineState } from '../resolvers/live-check.js';
 import { toCaseRecords } from '../resolvers/impact-core.js';
 
-const CASE_KEY = new RegExp(`^${PACK_PROJECT_KEY}-[1-9][0-9]{0,8}$`);
-const REFUSED = (requestKey) => ({ refused: true, requestKey: CASE_KEY.test(requestKey ?? '') ? requestKey : null, reason: 'You do not have access to this case, or it does not exist.' });
+const REFUSED = (requestKey, caseKey) => ({ refused: true, requestKey: caseKey.test(requestKey ?? '') ? requestKey : null, reason: 'You do not have access to this case, or it does not exist.' });
 const NOT_AGENT = { refused: true, reason: 'Only service desk agents of the ProofPass project can see case impact.' };
 
 export const pickRequestKey = (payload) => {
@@ -49,32 +50,36 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
     const { sourceStates } = await loadEngineState({ pack, kvs });
     return Object.values(sourceStates).map(fromSourceState).filter(Boolean);
   };
+  // The consultancy's project names come from the saved ProofPass Setup (defaults when none), read on every call.
+  const projectKeyNow = async () => (await loadConfig(kvs)).caseProjectKey;
   const deskFor = async () => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
-    const cases = toCaseRecords(await jira.searchCases(PACK_PROJECT_KEY));
+    const cases = toCaseRecords(await jira.searchCases(await projectKeyNow()));
     return buildDesk({ pack, changes, sourceStates, cases, now: now().toISOString(), receiptKey: await signingKey(kvs) });
   };
-  const isAgent = async () => (await requireAgent({ projectKey: PACK_PROJECT_KEY, getMyPermissions: jira.getMyPermissions })).ok;
+  const isAgent = async () => (await requireAgent({ projectKey: await projectKeyNow(), getMyPermissions: jira.getMyPermissions })).ok;
 
   const acts = {
     getOfficialSources: safely('get-official-sources', async () => {
       const { sourceStates } = await loadEngineState({ pack, kvs });
-      return sourcesFromStates(sourceStates, now());
+      return sourcesFromStates(sourceStates, now(), { pack, records: await loadHandRecords(kvs, pack) });
     }, opts),
-    getCaseSnapshot: safely('get-case-snapshot', async (payload) => caseSnapshot({ requestKey: pickRequestKey(payload) }, jira), opts),
+    getCaseSnapshot: safely('get-case-snapshot', async (payload) => caseSnapshot({ requestKey: pickRequestKey(payload), projectKey: await projectKeyNow() }, jira), opts),
     draftStudentUpdate: safely('draft-student-update', async (payload) => {
       // variant english|simple: the deterministic pack draft (same text the counsellor can publish). Never publishes.
       const variant = typeof payload?.variant === 'string' ? payload.variant.trim().toLowerCase() : '';
       if (variant === 'english' || variant === 'simple') {
         const requestKey = pickRequestKey(payload);
-        if (!CASE_KEY.test(requestKey)) return REFUSED(requestKey);
+        const config = await loadConfig(kvs);
+        const caseKey = caseKeyPattern(config.caseProjectKey);
+        if (!caseKey.test(requestKey)) return REFUSED(requestKey, caseKey);
         if (!(await isAgent())) return NOT_AGENT;
         const issue = await jira.getIssue(requestKey).catch(() => null);
-        if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
+        if (!issue?.ok || issue.projectKey !== config.caseProjectKey) return REFUSED(requestKey, caseKey);
         const desk = await deskFor();
         const c = desk.cases.find((x) => x.requestKey === requestKey);
         if (!c) return { requestKey, found: false, reason: 'This case has no ProofPass data yet.' };
-        const d = buildStudentDraft({ pack, c, sources: desk.sources, variant });
+        const d = buildStudentDraft({ pack, c, sources: desk.sources, variant, consultancyName: config.consultancyName });
         return {
           requestKey,
           label: DRAFT_LABEL,
@@ -87,7 +92,7 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
         };
       }
       return draftStudentUpdate(
-        { requestKey: pickRequestKey(payload), topic: typeof payload?.topic === 'string' ? payload.topic.trim().toLowerCase() : 'general' },
+        { requestKey: pickRequestKey(payload), topic: typeof payload?.topic === 'string' ? payload.topic.trim().toLowerCase() : 'general', projectKey: await projectKeyNow() },
         jira,
         await readRecords(),
         now(),
@@ -100,18 +105,22 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
     }, opts),
     explainCaseImpact: safely('explain-case-impact', async (payload) => {
       const requestKey = pickRequestKey(payload);
-      if (!CASE_KEY.test(requestKey)) return REFUSED(requestKey);
+      const projectKey = await projectKeyNow();
+      const caseKey = caseKeyPattern(projectKey);
+      if (!caseKey.test(requestKey)) return REFUSED(requestKey, caseKey);
       if (!(await isAgent())) return NOT_AGENT;
       const issue = await jira.getIssue(requestKey).catch(() => null);
-      if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
+      if (!issue?.ok || issue.projectKey !== projectKey) return REFUSED(requestKey, caseKey);
       return explainCaseOutput(await deskFor(), requestKey);
     }, opts),
     getCaseReceipts: safely('get-case-receipts', async (payload) => {
       const requestKey = pickRequestKey(payload);
-      if (!CASE_KEY.test(requestKey)) return REFUSED(requestKey);
+      const projectKey = await projectKeyNow();
+      const caseKey = caseKeyPattern(projectKey);
+      if (!caseKey.test(requestKey)) return REFUSED(requestKey, caseKey);
       if (!(await isAgent())) return NOT_AGENT;
       const issue = await jira.getIssue(requestKey).catch(() => null);
-      if (!issue?.ok || issue.projectKey !== PACK_PROJECT_KEY) return REFUSED(requestKey);
+      if (!issue?.ok || issue.projectKey !== projectKey) return REFUSED(requestKey, caseKey);
       return caseReceiptsOutput(await deskFor(), requestKey);
     }, opts),
   };
@@ -120,12 +129,12 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
   // instead of an error. Only a clear "does not exist" counts; an unknown answer lets the action run as before.
   const advExists = async () => {
     try {
-      return (await jira.projectExists(PACK_PROJECT_KEY)) !== false;
+      return (await jira.projectExists(await projectKeyNow())) !== false;
     } catch {
       return true;
     }
   };
-  const withAdv = (fn) => async (payload, context) => ((await advExists()) ? fn(payload, context) : { refused: true, setup: true, reason: ADV_NOT_FOUND });
+  const withAdv = (fn) => async (payload, context) => ((await advExists()) ? fn(payload, context) : { refused: true, setup: true, reason: caseProjectNotFound(await projectKeyNow()) });
   return {
     ...acts,
     getCaseSnapshot: withAdv(acts.getCaseSnapshot),

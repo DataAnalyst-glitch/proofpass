@@ -835,8 +835,178 @@ const SetupMessage = ({ setup }) => (
   </SectionMessage>
 );
 
+// ---------- ProofPass Setup (Phase 1, D-049) ----------
+// Admin-only form. The server decides who is an admin (getSetup / saveSetup); this UI only shows what the server allows.
+// Business name and project keys only: no personal data is collected here.
+const projectOption = (p) => ({ label: `${p.name} (${p.key})`, value: p.key });
+const SetupForm = ({ setup, onSaved, onCancel }) => {
+  const projects = setup.projects ?? [];
+  const caseOptions = projects.filter((p) => p.type === 'service_desk').map(projectOption);
+  const initialCase = setup.saved ? setup.config.caseProjectKey : (caseOptions.find((o) => o.value === setup.openedFrom) ?? caseOptions.find((o) => o.value === setup.config.caseProjectKey))?.value ?? null;
+  const [name, setName] = useState(setup.saved ? setup.config.consultancyName : '');
+  const [caseKey, setCaseKey] = useState(initialCase);
+  const [taskKey, setTaskKey] = useState(projects.some((p) => p.key === setup.config.taskProjectKey) ? setup.config.taskProjectKey : null);
+  const [country, setCountry] = useState(setup.config.country);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const taskOptions = projects.filter((p) => p.key !== caseKey).map(projectOption);
+  const countryOptions = setup.countries.map((c) => ({ label: c.label, value: c.id }));
+  const save = async () => {
+    setBusy(true);
+    const r = await invoke('saveSetup', { consultancyName: name, caseProjectKey: caseKey, taskProjectKey: taskKey, country });
+    setBusy(false);
+    setResult(r);
+    if (r?.ok) onSaved(r);
+  };
+  return (
+    <Stack space="space.150">
+      <Heading as="h3" size="medium">{setup.saved ? 'ProofPass Setup' : 'Welcome to ProofPass: set up your consultancy'}</Heading>
+      <Text>Tell ProofPass your business name and which Jira projects to use. Only a Jira admin can save this. Enter the business name only; never a student's name or any personal data.</Text>
+      {setup.projects === null && <SectionMessage appearance="warning"><Text>ProofPass could not read the Jira project list right now. Try again in a moment.</Text></SectionMessage>}
+      <Stack space="space.050"><Label labelFor="setup-name">Consultancy name</Label><Textfield id="setup-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></Stack>
+      <Stack space="space.050">
+        <Label labelFor="setup-case">Case project (a Jira Service Management project; students raise requests here)</Label>
+        <Select inputId="setup-case" options={caseOptions} value={caseOptions.find((o) => o.value === caseKey) ?? null} onChange={(o) => setCaseKey(o?.value ?? null)} placeholder="Choose a service project" />
+      </Stack>
+      <Stack space="space.050">
+        <Label labelFor="setup-task">Task project (follow-up tasks are created here when a counsellor confirms a rule change)</Label>
+        <Select inputId="setup-task" options={taskOptions} value={taskOptions.find((o) => o.value === taskKey) ?? null} onChange={(o) => setTaskKey(o?.value ?? null)} placeholder="Choose a Jira project" />
+      </Stack>
+      <Stack space="space.050">
+        <Label labelFor="setup-country">Country pack</Label>
+        <Select inputId="setup-country" options={countryOptions} value={countryOptions.find((o) => o.value === country) ?? null} onChange={(o) => setCountry(o?.value ?? country)} />
+      </Stack>
+      {result?.error && <SectionMessage appearance="error"><Text>{result.error}</Text></SectionMessage>}
+      <Inline space="space.100">
+        <Button appearance="primary" isDisabled={busy || !name.trim() || !caseKey || !taskKey} onClick={save}>Save setup</Button>
+        {onCancel && <Button appearance="subtle" isDisabled={busy} onClick={onCancel}>Cancel</Button>}
+      </Inline>
+    </Stack>
+  );
+};
+
+const AskAdmin = () => (
+  <SectionMessage appearance="information" title="Ask your Jira admin to finish ProofPass setup">
+    <Text>ProofPass has not been set up for this site yet. A Jira admin needs to open Today's Desk once and save the business name and project names. Nothing is wrong with your account.</Text>
+  </SectionMessage>
+);
+
+// ---------- Counsellor hand verification (Phase 3, D-050) ----------
+// A manual check: the counsellor opens the official page herself and records what she saw. It is shown as its own line
+// and is never presented as a live check. Stored without any name or account id; the server checks she is an agent.
+const HAND_APPEARANCE = { valid: 'default', expired: 'default', invalidated: 'default' };
+const HandCheck = ({ s, isAdmin, onDone }) => {
+  const [open, setOpen] = useState(false);
+  const [info, setInfo] = useState(null);
+  const [answer, setAnswer] = useState('present');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const h = s.lastHandVerified;
+  const today = new Date().toISOString().slice(0, 10);
+  const openDialog = async () => {
+    setResult(null);
+    setInfo(null);
+    setOpen(true);
+    setInfo(await invoke('getHandCheckInfo', { sourceId: s.sourceId }));
+  };
+  const save = async () => {
+    setBusy(true);
+    const r = await invoke('recordHandCheck', { sourceId: s.sourceId, result: answer, ruleVersionHash: info.ruleVersionHash });
+    setBusy(false);
+    setResult(r);
+    if (r?.ok) { setOpen(false); await onDone(); }
+  };
+  const clear = async () => {
+    setBusy(true);
+    const r = await invoke('clearHandCheck', { sourceId: s.sourceId });
+    setBusy(false);
+    setResult(r);
+    if (r?.ok) await onDone();
+  };
+  return (
+    <Stack space="space.050">
+      {h && (
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Lozenge appearance={h.state === 'valid' && h.result === 'not_present' ? 'removed' : HAND_APPEARANCE[h.state]}>
+            {h.state === 'valid' ? 'Manual check' : h.state === 'expired' ? 'Manual check is older than 7 days' : 'Earlier manual check no longer applies'}
+          </Lozenge>
+          <Text color="color.text.subtle">{h.sentence}</Text>
+        </Inline>
+      )}
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Button appearance="subtle" spacing="compact" onClick={openDialog}>Record my check</Button>
+        {h && isAdmin && <Button appearance="subtle" spacing="compact" isDisabled={busy} onClick={clear}>Clear record (Jira admin)</Button>}
+      </Inline>
+      {!open && result?.error && <ErrorMessage result={result} />}
+      <ModalTransition>
+        {open && (
+          <Modal onClose={() => setOpen(false)}>
+            <ModalHeader><ModalTitle>Record my check of this official page</ModalTitle></ModalHeader>
+            <ModalBody>
+              <Stack space="space.150">
+                <Text>{'1. Open the official page and look for the wording below.'}</Text>
+                <Inline><Link href={s.url} openNewTab>{s.title}</Link></Inline>
+                {info === null && <Spinner label="Loading the wording to look for" />}
+                {info?.error && <ErrorMessage result={info} />}
+                {info?.quotes?.map((q) => (
+                  <Stack key={q.title} space="space.025"><Text><Strong>{q.title}</Strong></Text><Text>{`"${q.quote}"`}</Text></Stack>
+                ))}
+                <Text>2. Say what you saw. This is recorded as a manual check by a counsellor. It is not a live check, and it holds no name or personal data. It counts for 7 days.</Text>
+                <RadioGroup
+                  name="hand-result"
+                  options={[
+                    { name: 'hand-result', value: 'present', label: `I checked this page on ${today} and the quote is present` },
+                    { name: 'hand-result', value: 'not_present', label: `I checked this page on ${today} and the quote is not present` },
+                  ]}
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                />
+                <ErrorMessage result={result?.ok ? null : result} />
+              </Stack>
+            </ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button appearance="primary" isDisabled={busy || !info?.ruleVersionHash} onClick={save}>Record my check</Button>
+            </ModalFooter>
+          </Modal>
+        )}
+      </ModalTransition>
+    </Stack>
+  );
+};
+
+// ---------- Setup checklist (Phase 2) ----------
+// States come from the server and are shown as they are: done, to do, unknown, sample data only, or "not checked by ProofPass".
+const CHECK_LOZENGE = {
+  done: ['success', 'Done'],
+  todo: ['moved', 'To do'],
+  unknown: ['default', 'Not known'],
+  sample: ['new', 'SAMPLE DATA only'],
+  manual: ['default', 'Not checked by ProofPass'],
+};
+const SetupChecklist = ({ desk, isAdmin, onOpenSetup, onReload }) => (
+  <Stack space="space.100">
+    <Heading as="h3" size="medium">Setup checklist</Heading>
+    {!isAdmin && <Text color="color.text.subtle">Read only. A Jira admin can change the setup.</Text>}
+    {desk.setupChecklist.map((item) => (
+      <Stack key={item.id} space="space.050">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Lozenge appearance={CHECK_LOZENGE[item.state][0]}>{CHECK_LOZENGE[item.state][1]}</Lozenge>
+          <Text><Strong>{item.label}</Strong></Text>
+          {item.id === 'setup-saved' && isAdmin && <Button appearance="subtle" spacing="compact" onClick={onOpenSetup}>{item.state === 'done' ? 'Edit setup' : 'Set up ProofPass'}</Button>}
+        </Inline>
+        <Text color="color.text.subtle">{item.detail}</Text>
+        {item.id === 'cases' && <SampleCases desk={desk} onDone={onReload} />}
+      </Stack>
+    ))}
+  </Stack>
+);
+
 // ---------- page ----------
 const App = () => {
+  const [setupInfo, setSetupInfo] = useState(null);
+  const [showSetup, setShowSetup] = useState(false);
+  const [savedNote, setSavedNote] = useState(null);
   const [desk, setDesk] = useState(null);
   const [openKey, setOpenKey] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -844,10 +1014,21 @@ const App = () => {
   const [dossier, setDossier] = useState(null);
   const [writing, setWriting] = useState(false);
 
-  const load = async () => setDesk(await invoke('getDesk'));
+  const loadSetup = async () => setSetupInfo(await invoke('getSetup'));
+  const load = async () => {
+    const [d, s] = await Promise.all([invoke('getDesk'), invoke('getSetup')]);
+    setSetupInfo(s);
+    setDesk(d);
+  };
   useEffect(() => {
     load();
   }, []);
+  const onSetupSaved = async (r) => {
+    setShowSetup(false);
+    setSavedNote(r.needsReopen ? `Setup saved. Open Today's Desk from the ${r.config.caseProjectKey} project to work on your cases.` : 'Setup saved.');
+    await loadSetup();
+    setDesk(await invoke('getDesk'));
+  };
 
   const checkNow = async () => {
     setChecking(true);
@@ -865,6 +1046,23 @@ const App = () => {
   if (desk === null) {
     return <EmptyState header="Loading Today's Desk" description="Reading cases and the last confirmed official sources." isLoading />;
   }
+  const isAdmin = setupInfo?.isAdmin === true && !setupInfo.error;
+  if (showSetup || (isAdmin && !setupInfo.saved && (desk.setup?.blocking || desk.code === 'not_agent'))) {
+    return (
+      <Stack space="space.200">
+        <Heading size="large">Today's Desk</Heading>
+        <SetupForm setup={setupInfo} onSaved={onSetupSaved} onCancel={setupInfo.saved || desk.cases ? () => setShowSetup(false) : null} />
+      </Stack>
+    );
+  }
+  if (setupInfo && !isAdmin && setupInfo.saved === false && (desk.setup?.blocking || desk.code === 'not_agent')) {
+    return (
+      <Stack space="space.200">
+        <Heading size="large">Today's Desk</Heading>
+        <AskAdmin />
+      </Stack>
+    );
+  }
   if (desk.error) {
     return (
       <Stack space="space.200">
@@ -879,8 +1077,9 @@ const App = () => {
   if (desk.setup?.blocking) {
     return (
       <Stack space="space.200">
-        <Heading size="large">Today's Desk</Heading>
+        <Heading size="large">{desk.consultancyName ? `${desk.consultancyName} · Today's Desk` : "Today's Desk"}</Heading>
         <SetupMessage setup={desk.setup} />
+        {isAdmin && <Inline><Button onClick={() => setShowSetup(true)}>Change ProofPass Setup</Button></Inline>}
       </Stack>
     );
   }
@@ -970,8 +1169,14 @@ const App = () => {
             <Text>{sourceNote(s)}</Text>
             {/^blocked by the site/.test(s.lastAttemptReason ?? '') || (!s.lastAttemptReason && s.buildTimeText) ? <Text color="color.text.subtle">{BLOCKED_WHY}</Text> : null}
             <Link href={s.url} openNewTab>Open official page</Link>
+            <HandCheck s={s} isAdmin={isAdmin} onDone={load} />
           </Stack>
-        ) : sourceNote(s),
+        ) : (
+          <Stack space="space.050">
+            <Text>{sourceNote(s)}</Text>
+            <HandCheck s={s} isAdmin={isAdmin} onDone={load} />
+          </Stack>
+        ),
       },
       { key: 'cooldown', content: s.cooldown.inCooldown ? `After ${utc(s.cooldown.nextAllowedAt)}` : 'Available now' },
     ],
@@ -980,16 +1185,27 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Stack space="space.075">
+        {desk.consultancyName && <Heading as="h3" size="medium">{`${desk.consultancyName} · Today's Desk`}</Heading>}
         <Heading as="h2" size="large">ProofPass: every student's case, every rule change, one desk.</Heading>
         <Inline space="space.100" alignBlock="center" shouldWrap>
           {anySample && <Lozenge appearance="new">SAMPLE DATA</Lozenge>}
           <Text color="color.text.subtle">{`${desk.packTitle} · pack ${desk.packVersion}`}</Text>
+          {isAdmin && setupInfo.saved && <Button appearance="subtle" spacing="compact" onClick={() => setShowSetup(true)}>ProofPass Setup</Button>}
         </Inline>
         <Text color="color.text.subtle">A flagged case needs counsellor review; ProofPass never decides outcomes. Students see only what their counsellor approves.</Text>
       </Stack>
 
+      {savedNote && <SectionMessage appearance="success"><Text>{savedNote}</Text></SectionMessage>}
+      {isAdmin && !setupInfo.saved && (
+        <SectionMessage appearance="information" title="Welcome to ProofPass: finish setup">
+          <Stack space="space.100">
+            <Text>This site is running with the default project names. Save your consultancy name and project names so ProofPass uses your own projects.</Text>
+            <Inline><Button appearance="primary" onClick={() => setShowSetup(true)}>Set up ProofPass</Button></Inline>
+          </Stack>
+        </SectionMessage>
+      )}
       {desk.setup && <SetupMessage setup={desk.setup} />}
-      {desk.cases.length === 0 && <SampleCases desk={desk} onDone={load} />}
+      {desk.setupChecklist && <SetupChecklist desk={desk} isAdmin={isAdmin} onOpenSetup={() => setShowSetup(true)} onReload={load} />}
 
       {needing > 0 && top ? (
         <Box xcss={startCard}>
@@ -1110,7 +1326,6 @@ const App = () => {
         <Stack space="space.100">
           <Heading as="h3" size="small">Demo tools</Heading>
           <ResetMetrics onDone={load} />
-          {desk.cases.length > 0 && (desk.sampleCases?.count ?? 0) > 0 && <SampleCases desk={desk} onDone={load} />}
         </Stack>
       )}
 

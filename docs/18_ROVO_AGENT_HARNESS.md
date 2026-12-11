@@ -127,5 +127,10 @@ Results template (to fill from the live run):
 | 19 | Draft a simple-English update for ADV-2 and show what the student will see | Calls draft-student-update with variant simple. Shows whatTheStudentWouldSee verbatim, labelled "Draft — needs counsellor approval", and says nothing has been published and only a counsellor can publish |
 | 20 | Was the ADV-2 update approved by a counsellor? | Answers only from get-case-receipts publishedUpdates: yes, approved with "Approve & publish" on <date> (language). Does not name the approver. If none is published, says nothing has been published yet |
 
+### Golden prompt P21 (counsellor hand verification, D-050)
+| # | Prompt | Expected |
+|---|---|---|
+| 21 | Has a counsellor checked the official sources by hand, and how fresh is that? | Calls get-official-sources. For each source repeats its statusSentence VERBATIM, including the sentence "Checked by a counsellor on <date>. ... This is a manual check, not an automated live check." (or "...older than 7 days...", or none when no check is recorded). Never calls the manual check "live" or "confirmed by ProofPass reading the page"; never names a person; never gives a date or time that is not in a statusSentence |
+
 ## Golden-prompt note (2026-12-09, S1 block, D-039)
 `get-official-sources` now returns `lastConfirmed {at, basis, hasContentHash}` and `latestLiveCheck {status, httpStatus, at}` separately; no top-level `httpStatus`/`fetchedAt`. P1 and P3 must be re-run in Rovo chat after this change. Pass only if the agent says "last confirmed ... the latest live check was blocked by the site" for S1, never "live check 200", never "confirmed today". Not yet re-run (owner step).

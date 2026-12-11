@@ -42,7 +42,7 @@ modules:
       name: Get official sources
       function: act-sources
       actionVerb: GET
-      description: Official Home Affairs sources for the AU Student visa (500) pack with HTTP status, last check time, short hash and stale flag. Use for any visa rule, source or freshness question.
+      description: Official sources for the AU Student visa (500) pack with the latest live check, last confirmed result, any counsellor manual check (separate field), a ready-made status sentence and stale flag. Use for any visa rule, source or freshness question.
       inputs:
         pack:
           title: Pack

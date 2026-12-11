@@ -373,3 +373,20 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - Video shot 9 shows only the admin Tools page: no terminal, no third-party branding.
 - Development install of ProofPass uninstalled from pvenkat only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s pvenkat.atlassian.net -e development`). `forge install list` afterwards shows only production on one-atlas-zugj (v2, Up-to-date). The demo site was not touched. pvenkat now has no ProofPass install; the second-site test starts from the install link.
 - No public repository; the "Try it out" field stays empty.
+
+## D-049 — ProofPass Setup: configurable project names (2026-12-11)
+- **Why:** the Desk only worked in a project keyed `ADV` and follow-up tasks went to `PPW` (hard-coded). Any consultancy must be able to onboard with its own project names and no code change.
+- **What:** one Forge storage key (`proofpass-config`) per installation with four business fields: consultancy name, case project key, task project key, country pack (only "Australia – Student visa 500"). No config saved = defaults `ADV` / `PPW` exactly as before, so the demo site and production data need no migration. The defaults live only in `app/src/domain/config.js`.
+- **Admin check is server-side:** `getSetup`/`saveSetup` use the calling user's Jira ADMINISTER permission (`mypermissions`, existing scope `read:jira-work`). Non-admins only learn whether setup is saved and see "Ask your Jira admin to finish ProofPass setup". Project dropdowns use `GET /rest/api/3/project/search` (same scope); the case project must be a service project and differ from the task project. No new scope, egress host or module.
+- **Consumers:** Desk, every desk resolver (refuse a project that is not the saved case project), sample cases, Rovo actions, follow-up task creation and lookup, student update text ("From <name>."), Desk header. The scheduled trigger, the MCP tool and the student panel never used a project key.
+- **Honest limits:** the Desk still opens only from the saved case project (the page is a queue page of one JSM project). After saving from another project the Desk says to reopen it. Rovo example prompts in the manifest still say ADV-5 as examples.
+- Evidence: `docs/ux/ADV_PPW_TOUCHPOINTS.md`, `docs/ux/ONBOARDING_MAP.md`, tests `app/src/domain/__tests__/config.test.js`.
+
+## D-050 — Counsellor hand verification, "Record my check" (2026-12-11)
+- **Why:** Home Affairs answers 403 to Forge egress and ProofPass never bypasses it. A counsellor can open the official page herself and record what she saw.
+- **What:** per source, a record `{sourceId, ruleVersionHash, checkedAt, result: present|not_present}`. No name, no accountId, no personal data. Only service desk agents can record; only a Jira admin can clear it (for demo re-runs). Expires visually after 7 days; a change of the current rule wording (hash over each rule's current version and quote hash) invalidates it.
+- **Separate field `lastHandVerified`** (D-039): it never changes `latestLiveCheck`, `lastConfirmed` or the label. The code-written `statusSentence` gets one extra sentence ("Checked by a counsellor on <date>... This is a manual check, not an automated live check."); the agent and the MCP tool repeat it verbatim and never call it live. Golden prompt P21 added to docs/18.
+- Tests: `app/src/domain/__tests__/hand-verify.test.js`.
+
+## D-051 — Access options research for the official site (2026-12-11)
+- Read-only: one request each to robots.txt and the Conditions of use page (honest User-Agent, no retry). Result in `docs/ops/S1_ACCESS_OPTIONS.md`: robots.txt does not disallow the two pages ProofPass reads; the conditions page has no automated-access sentence and warns about "unauthorised use"; no feed or API found. The owner sends any permission request himself. Copyright licence details are unverified (page not fetched).

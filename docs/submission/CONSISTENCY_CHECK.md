@@ -38,3 +38,9 @@ Source of truth: `app/manifest.yml`, `app/packs/au-500.json`, `npm test` (319 pa
 
 ## QA pass (qa-verifier, 2026-12-10)
 Fixed: publish button and confirmation labels, publish notice text, tab names (Decisions, Checklist), "Check again", decision button names, removed the "press Load sample cases again" step (the button is hidden once cases exist; idempotency is covered by unit tests), removed the invented "needs review" flag text, preview wording in the video. Not verified by QA: runtime strings from Rovo, MCP and the portal, and the exact seeded numbers; the owner check on Dec 11 covers them. Shots 2 and 3 use the seeded demo site (ADV-5); no judge-facing text promises ADV-5.
+
+## Update after D-049 / D-050 (2026-12-11)
+- ADV / PPW are now **defaults**, not requirements: a Jira admin can save other project keys in ProofPass Setup. The judge guide and testing box still describe the ADV / PPW path, which keeps working with no setup.
+- New user-visible features to keep consistent with the video and Devpost text: Setup screen and checklist (admin), consultancy name on the Desk header and in student updates ("From <name>."), "Record my check" (manual check, separate from live checks, 7 days), richer empty state in the student panel.
+- Unchanged and still true: FIVE rule changes, 6 GET Rovo actions, 1 read-only MCP tool, 7 scopes, one egress host. No "student profile", "CRM" or "Teamwork Graph" wording was added.
+- **Not yet verified on production** until the smoke check in docs/ux/SMOKE_2026-12-11.md is recorded. The video script was not changed.

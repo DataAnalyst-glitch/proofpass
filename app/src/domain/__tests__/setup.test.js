@@ -1,42 +1,44 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSetup, ADV_NOT_FOUND, SETUP_STEPS } from '../setup.js';
+import { checkSetup, caseProjectNotFound, setupSteps } from '../setup.js';
+import { DEFAULT_CONFIG } from '../config.js';
 import { makeDeskHandlers } from '../../resolvers/desk-core.js';
 import { makeActions } from '../../actions/action-core.js';
 import { AGENT_PERMISSION } from '../guard.js';
 import { pack, samples, memKvs, clock, okFetch, searchResponse } from '../../resolvers/__tests__/helpers.js';
 
+const cfg = { ...DEFAULT_CONFIG };
 const only = (...present) => async (key) => present.includes(key);
 
 test('P360-54: ADV and PPW present -> no setup message', async () => {
-  assert.equal(await checkSetup({ projectKey: 'ADV', projectExists: only('ADV', 'PPW') }), null);
+  assert.equal(await checkSetup({ config: cfg, projectKey: 'ADV', projectExists: only('ADV', 'PPW') }), null);
 });
 
 test('P360-54: desk opened in another project, ADV missing -> blocking message names ADV and the steps', async () => {
-  const s = await checkSetup({ projectKey: 'SUP', projectExists: only('SUP', 'PPW') });
+  const s = await checkSetup({ config: cfg, projectKey: 'SUP', projectExists: only('SUP', 'PPW') });
   assert.equal(s.blocking, true);
   assert.deepEqual(s.missing, ['ADV']);
-  assert.match(s.title, /needs the demo project ADV/);
-  assert.equal(s.steps, SETUP_STEPS);
+  assert.match(s.title, /needs the case project ADV/);
+  assert.deepEqual(s.steps, setupSteps(cfg));
   assert.ok(s.steps.some((x) => /PPW/.test(x)) && s.steps.some((x) => /judge guide/i.test(x)));
 });
 
 test('P360-54: desk opened in another project while ADV exists -> says to open it from ADV', async () => {
-  const s = await checkSetup({ projectKey: 'SUP', projectExists: only('ADV', 'PPW') });
+  const s = await checkSetup({ config: cfg, projectKey: 'SUP', projectExists: only('ADV', 'PPW') });
   assert.equal(s.blocking, true);
   assert.deepEqual(s.missing, []);
   assert.match(s.title, /Open Today's Desk from the ADV project/);
 });
 
 test('P360-54: ADV present, PPW missing -> non-blocking warning', async () => {
-  const s = await checkSetup({ projectKey: 'ADV', projectExists: only('ADV') });
+  const s = await checkSetup({ config: cfg, projectKey: 'ADV', projectExists: only('ADV') });
   assert.equal(s.blocking, false);
   assert.deepEqual(s.missing, ['PPW']);
 });
 
 test('P360-54: a failing lookup never blocks (unknown is not missing)', async () => {
   const boom = async () => { throw new Error('HTTP 500'); };
-  assert.equal(await checkSetup({ projectKey: 'ADV', projectExists: boom }), null);
+  assert.equal(await checkSetup({ config: cfg, projectKey: 'ADV', projectExists: boom }), null);
 });
 
 const deskHandlers = (projectExists) => {
@@ -86,7 +88,7 @@ test('P360-54: Rovo case actions answer "ADV not found" instead of an error; sou
     const r = await a[name](payload, {});
     assert.equal(r.refused, true, name);
     assert.equal(r.setup, true, name);
-    assert.equal(r.reason, ADV_NOT_FOUND, name);
+    assert.equal(r.reason, caseProjectNotFound('ADV'), name);
     assert.ok(!r.error, name);
   }
   const s = await a.getOfficialSources({}, {});

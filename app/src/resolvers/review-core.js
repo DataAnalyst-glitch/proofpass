@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 // No Forge imports: Jira, KVS and clock are injected (unit-tested). Callers are agent-gated in desk-core.
 // - The engine decides what is flagged; the counsellor decides; the receipt records it. AI is not involved.
 // - Nothing is customer-visible: the receipt is an issue property + ONE INTERNAL comment.
-// - A Jira work item (PPW follow-up task) is created ONLY on an explicit Confirm, idempotently per
+// - A Jira work item (follow-up task in the configured task project) is created ONLY on an explicit Confirm, idempotently per
 //   (requestKey, ruleId, ruleVersion): request property map -> KVS record -> label search -> create.
 // - Forge KVS (D-009): anonymous aggregates, short-lived claims and hashed idempotency records only.
 import {
@@ -15,6 +15,7 @@ import {
 } from '../domain/receipts.js';
 import { readStoredCase, saveCaseFacts, KEY } from './impact-core.js';
 import { loadEngineState } from './live-check.js';
+import { loadConfig } from '../domain/config.js';
 
 // Anonymous review aggregates, split by data kind so that demo (SAMPLE) metrics can be reset on their own (D-031).
 // The pre-split key `agg:review:<pack>` only ever held SAMPLE demo decisions and is treated as SAMPLE.
@@ -63,10 +64,10 @@ export const signingKey = async (kvs, { create = false } = {}) => {
 };
 
 // Find or create the ONE follow-up task for (requestKey, ruleId, ruleVersion). Called inside the request lock.
-export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change, requestKey, sample }) => {
+export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change, requestKey, sample, taskProjectKey }) => {
   const idem = taskIdempotencyKey({ requestKey, ruleId: rule.ruleId, ruleVersion: change.toVersion });
-  // A stored key is reused only if that PPW issue exists AND carries this idempotency key (re-review N1).
-  const reuse = async (taskKey) => (taskKey && (await jira.issueExists(taskKey, idem)) ? taskKey : null);
+  // A stored key is reused only if that follow-up issue exists AND carries this idempotency key (re-review N1).
+  const reuse = async (taskKey) => (taskKey && (await jira.issueExists(taskKey, idem, taskProjectKey)) ? taskKey : null);
   const fromRecord = await reuse(record.tasks[idem]?.taskKey);
   if (fromRecord) return { ok: true, idem, taskKey: fromRecord, created: false };
   const kvsKey = taskKvsKey(idem);
@@ -80,7 +81,7 @@ export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change,
   }
   let found;
   try {
-    found = await jira.findTasksByLabel(idempotencyLabel(idem)); // a failed search is never read as "no task"
+    found = await jira.findTasksByLabel(idempotencyLabel(idem), taskProjectKey); // a failed search is never read as "no task"
   } catch {
     await kvs.delete(kvsKey);
     return { ok: false, error: 'Could not check Jira for an existing follow-up task. No decision was recorded; try again.' };
@@ -91,7 +92,7 @@ export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change,
     return { ok: true, idem, taskKey: existing, created: false };
   }
   const res = await jira.createIssue({
-    fields: followUpTaskFields({ rule, change, requestKey, sample, idempotencyLabel: idempotencyLabel(idem) }),
+    fields: followUpTaskFields({ rule, change, requestKey, sample, idempotencyLabel: idempotencyLabel(idem), taskProjectKey }),
     properties: [{ key: TASK_PROPERTY, value: { idempotencyKey: idem, requestKey, ruleId: rule.ruleId, ruleVersion: change.toVersion, sample } }],
   });
   if (!res.ok || !res.key) {
@@ -99,7 +100,7 @@ export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change,
     // cannot create a second one before the label search catches up.
     if ([400, 401, 403, 404].includes(res.status)) await kvs.delete(kvsKey);
     return { ok: false, error: res.status === 400 || res.status === 404
-      ? 'The follow-up project PPW was not found or you cannot create work items in it. Ask a Jira admin (seed-demo.mjs creates it on the demo site). No decision was recorded.'
+      ? `The follow-up project ${taskProjectKey} was not found or you cannot create work items in it. Ask a Jira admin to check ProofPass Setup. No decision was recorded.`
       : `Jira refused to create the follow-up task (HTTP ${res.status}). No decision was recorded.` };
   }
   await kvs.set(kvsKey, { taskKey: res.key, at: now() });
@@ -112,6 +113,7 @@ const refuse = (error, extra = {}) => ({ error, ...extra });
 // deps: { pack, projectKey, payload, kvs, now, log, jira }
 export const decideImpact = async ({ pack, projectKey, payload, kvs, now, log = () => {}, jira }) => {
   const { requestKey, changeId } = payload;
+  const config = await loadConfig(kvs);
   const m = KEY.exec(String(requestKey ?? ''));
   if (!m) return refuse('Invalid request key');
   if (m[1] !== projectKey) return refuse('Request is not in this project');
@@ -175,12 +177,12 @@ export const decideImpact = async ({ pack, projectKey, payload, kvs, now, log = 
 
     // Size check BEFORE any task is created (security review M4).
     const decidedAt = now();
-    const draft = signReceipt(buildReceipt({ pack, change, impact: before, requestKey, decision, reasonCode, note, decidedAt, facts, sample, reEvaluation, followUpTask: decision === 'confirmed' ? 'PPW-999999999' : null }), key);
+    const draft = signReceipt(buildReceipt({ pack, change, impact: before, requestKey, decision, reasonCode, note, decidedAt, facts, sample, reEvaluation, followUpTask: decision === 'confirmed' ? `${config.taskProjectKey}-999999999` : null }), key);
     if (!appendReceipt(rec.value, draft).ok) { await rollbackFacts(); return refuse('This request has too many stored receipts to add another. Nothing was changed.'); }
 
     let task = null;
     if (decision === 'confirmed') {
-      task = await ensureFollowUpTask({ jira, kvs, now, record: rec.value, rule, change, requestKey, sample });
+      task = await ensureFollowUpTask({ jira, kvs, now, record: rec.value, rule, change, requestKey, sample, taskProjectKey: config.taskProjectKey });
       if (!task.ok) return refuse(task.error, task.code ? { code: task.code } : {});
     }
     const receipt = signReceipt(buildReceipt({ pack, change, impact: before, requestKey, decision, reasonCode, note, decidedAt, facts, sample, reEvaluation, followUpTask: task?.taskKey ?? null }), key);
