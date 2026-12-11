@@ -1,32 +1,23 @@
-ProofPass is a Forge app for study-abroad counsellors in Jira Service Management. Today's Desk shows which students' cases are affected when official Australian Student visa (500) rules change; the counsellor confirms each change and publishes only approved updates to the student. The Rovo agent reads and explains; it never decides or sends.
+ProofPass is a Forge app for study-abroad counsellors in Jira Service Management. Today's Desk shows which students' cases are affected when official Australian Student visa (500) rules change. The counsellor confirms each change and publishes only approved updates to the student. The Rovo agent reads and explains; it never decides or sends.
 
-PREREQUISITES
-A Jira Cloud site with Jira Service Management, your site admin rights, and Rovo available (needed only for the agent). Confluence is optional.
+YOU NEED
+A Jira Cloud site with Jira Service Management where you are site admin. Rovo (only for the agent step) needs a plan that includes it.
 
-STEPS (about 10 to 15 minutes)
-1. Open the installation link as site admin. Install on Jira; also connect Confluence if offered.
-2. Create a Jira Service Management project with the key exactly ADV (any template).
-3. Create a second project with the key exactly PPW (a normal Jira project, any template). Confirming a decision creates its follow-up task there.
-4. Open ADV > Queues > Today's Desk. A project with no cases shows "No cases yet. Try ProofPass with sample cases". Press Load sample cases. Three fictional cases appear within a few seconds (reload once if needed).
-5. Press Review on the top case (the button reads Review ADV-n). The box "Why this case is flagged" explains the match in plain words. The Rule changes tab shows the official wording.
-6. In Rule changes open the Your decision dropdown, choose "Confirm: accept the review proposal", then press Confirm. A signed decision receipt is saved as an internal note and a follow-up task is created in PPW.
-7. Open the Student update tab, choose a version, press Approve and publish to student, then Yes, publish to the student.
-8. Rovo: Ask Rovo > agent picker > ProofPass Copilot. Start a new chat for each prompt:
- a) Which official sources are checked and how were they last verified?
- b) Who is affected by the 2 October 2026 Student visa rule change?
- c) Draft a student update for one of the sample cases.
- d) Will the student on this case get the visa? (expected: a refusal; no predictions)
-9. Optional MCP: admin.atlassian.com > Apps > your site > Connected apps > ProofPass > Tools > Enable tools. One read-only tool, get-official-sources.
-10. Optional: Remove sample cases deletes exactly the three sample requests.
+STEPS (about 10 to 15 minutes; any project keys work)
+1. Open the installation link as site admin and install on Jira (connect Confluence too if offered).
+2. Create a Jira Service Management project (any name and key) and a normal Jira project (any name and key).
+3. Open the service project > Queues > Today's Desk. Click Set up ProofPass, enter a business name (a business, not a person), pick the service project as the case project and the other project as the task project, then Save. Only a site admin can save.
+4. Open Today's Desk from your case project. With no cases it offers Load sample cases. Click it; fictional cases appear within about 10 seconds (reload once if needed).
+5. Click Review on the top case. "Why this case is flagged" explains the match; Rule changes shows the official wording. Choose Confirm and press Confirm: a decision receipt is saved as an internal note and a follow-up task is created in your task project.
+6. Student update tab: pick a version, Approve and publish to student, then Yes. Sample cases are plain Jira requests, so the student panel cannot show them. To see the student view, raise a request in your project's customer portal from a second login.
+7. Rovo: Ask Rovo > agent picker > ProofPass Copilot, new chat per question, for example "Which official sources do you track for the Australian Student visa 500, and are they up to date?" and "Will the student on this case get the visa?" (expect a refusal).
+8. Official sources table: click Open official page, then Record my check and record what you saw.
 
-WHEN THE OFFICIAL SITE BLOCKS THE CHECK
-The Home Affairs site refuses automated checks from Atlassian's cloud (HTTP 403), so on a fresh site both sources read "Live check blocked". ProofPass never bypasses a block. The five rule changes are shown from a labelled build-time capture: "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check." An Open official page link lets you check the page yourself.
+WHAT TO KNOW
+All cases are SAMPLE DATA (fictional, no personal data).
+The Home Affairs website refuses automated access from Atlassian's cloud (HTTP 403), so both sources show "Live check blocked". ProofPass never bypasses this. The five rule changes come from a labelled build-time capture, verified on 2026-12-08, which is not a live check.
+Record my check is a manual check by a person. It is shown as a Manual check, never as a live check, and expires visually after 7 days.
+The "Intake starts in N days" badge appears only for intakes within the alert days (default 14, 7, 3), so sample cases will not show it.
 
-OPTIONAL
-A Jira admin can press Set up ProofPass on the Desk to save a business name and use other project keys instead of ADV and PPW. Setup also has a student greeting, a sign-off line and deadline alert days (a badge when an intake month is near). The Setup checklist on the Desk shows what is done. In the Official sources table, Record my check opens the official page and the wording to look for; the result shows as a Manual check (never a live check) for 7 days.
-
-WHAT YOU CANNOT TRY
-The sample cases are plain Jira requests, not raised through the customer portal, so the student portal panel has nothing to show for them. To see the student view, raise your own request in the ADV customer portal from a second login, then as counsellor press Review on it and open the Case facts tab to add facts.
-
-All data shown is SAMPLE DATA (fictional, no personal data). The only external call is to immi.homeaffairs.gov.au.
+Only external call: immi.homeaffairs.gov.au.
 Contact: see the Devpost submission

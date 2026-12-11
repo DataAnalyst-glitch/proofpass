@@ -18,7 +18,18 @@ pvenkat has **no ProofPass install**, so step 1 is a true fresh install of produ
 - **Student view:** needs a customer-portal login and a request raised in the portal; optional and not part of this test.
 - **Live source check:** it will be blocked (HTTP 403) here too; that is the expected result, not a failure.
 
-## Click path
+## New-consultancy path with NON-default keys (added 2026-12-11, for 2.8.0): do this instead of steps 2, 3 and 5 below
+This is the path a judge takes. Use keys that are NOT ADV or PPW, for example `ADVX` for the service project and `WORKX` for the work project.
+A. Install (step 1). Create a JSM project with key `ADVX` and a normal Jira project with key `WORKX`.
+B. Open ADVX > Queues > Today's Desk. Expected: the welcome banner and "Set up ProofPass", and the Setup checklist.
+C. Press **Set up ProofPass**. Enter a business name that is a business (for example "Test Consultancy"). Pick ADVX as case project and WORKX as task project, the AU pack, optionally a greeting, a sign-off and alert days. **Save.** Expected: "Saved. Open Today's Desk from ADVX" with a link; the checklist shows the project checks as done. As a non-admin the same page is read-only (optional check).
+D. Open Today's Desk from ADVX. Press **Load sample cases**; expected fictional SAMPLE DATA cases within about 10 seconds. Then steps 6 to 9 and 11 below, with the follow-up task created in WORKX (not PPW).
+E. In the sources table press **Open official page** (a new page opens), then **Record my check** and record your real result. Expected: "Manual check", never "live".
+F. Optional: save a sign-off such as "Team Test" and check the student update text includes it before the disclaimer. Remove sample cases at the end.
+Expected differences from the ADV/PPW path: every message that said ADV or PPW now says your keys. Report any place where ADV or PPW still appears.
+UNVERIFIED until you run it: none of this has been exercised on a second site; 2.8.0 was only smoke-tested on the demo site with defaults (docs/ux/SMOKE_2_8_0.md).
+
+## Click path (original ADV/PPW version)
 1. **Install.** Open the install link in a browser signed in as pvenkat admin > choose site **pvenkat.atlassian.net** > **Get it now** / **Install** > accept the permissions (Jira required; also connect Confluence if offered). Expected: "installed" confirmation.
 2. **Create the service project ADV.** Jira > **Projects > Create project** > Service management > any template (for example IT service management) > name "Advisory", **key `ADV`** (check the key in the form, edit it if it is different) > Create. Expected: project opens. On the Free plan JSM allows a few agents; you are enough.
 3. **Create the work project PPW.** Projects > Create project > Software or Work management > any template > name "ProofPass tasks", **key `PPW`** > Create.

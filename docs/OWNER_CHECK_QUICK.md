@@ -23,6 +23,12 @@ Site: https://one-atlas-zugj.atlassian.net (production 2.x is the only install).
 9. **P3** (new chat): "Is the official source data still fresh? When was it last checked?" Expected: real times, latest live check blocked (HTTP 403), "needs a new live check" or "may be out of date"; the build-time date is not called "last confirmed".
 10. **MCP:** in Claude Code run the tool `get-official-sources` for pack AU-500 (it appears as `mcp__proofpass-forge__get-official-sources`). Expected: 2 sources, S1 label "OFFICIAL SOURCE – build-time capture (live check blocked by the site)", `lastConfirmed` null, `latestLiveCheck` blocked 403. If the tool is missing: Admin > Connected apps > ProofPass > Tools must be **Enabled**.
 
+## D2. Setup, manual check and student panel (added 2026-12-11, 2.8.0; owner only, 10 minutes)
+- **Setup save on a fresh site:** this must be done on a FRESH site (for example pvenkat, see PVENKAT_FRESH_INSTALL_TEST.md), not on the demo site, because saving changes the production config. Expected: "Saved. Open Today's Desk from <case project>" with a working link. UNVERIFIED on production until you do it.
+- **One REAL Record my check:** on the Official sources table press **Record my check**, open the official page in your own browser, look for the wording, then record what you actually saw. Never record a check you did not do. Expected: a "Manual check" line with today's date, never called live. Then run P21 ("Has a counsellor checked the official sources by hand, and how fresh is that?") in a new Rovo chat and tell Claude Code so the recorded variant can be evaluated.
+- **Student panel in Edge InPrivate:** steps 6 and 7 above already cover it; also check the footer text of the update shows the sign-off line only if one is saved.
+- **Intake badge:** "Intake starts in N days" CANNOT be seen on the sample data (sample intakes are 2027-02 and 2027-07). Do not try to show it in the video; it is covered by unit tests only.
+
 ## E. Confluence and restore (3 min)
 11. On the Desk press **Update Confluence page**. Expected: success message; the PPDOS dossier page opens with version +1, build-time wording, no "last confirmed null".
 12. Restore, terminal: `node tools/seed-demo.mjs --reset-review` (expected: 1 receipt, 1 student-update, 1 comment, 1 PPW task), then `node tools/seed-demo.mjs --reset-review --apply`, then `--reset-review` again (expected 0 / 0 / 0 / 0). On the Desk header the metrics line should read "No decisions yet" (if not: **Reset demo metrics (Jira admin)**, type `RESET DEMO METRICS`).
@@ -41,5 +47,8 @@ Site: https://one-atlas-zugj.atlassian.net (production 2.x is the only install).
 | 10 MCP | | |
 | 11 Confluence | | |
 | 12 Restore | | |
+| D2 Setup save (fresh site) | | |
+| D2 Real Record my check | | |
+| D2 Student panel / sign-off | | |
 
 The full 18-step check is `OWNER_CHECK_MASTER.md`; this quick one replaces it for submission.

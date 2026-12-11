@@ -51,3 +51,11 @@ Fixed: publish button and confirmation labels, publish notice text, tab names (D
 - "Deadline" means the intake month only. Do not call it a visa or application deadline.
 - The custom document checklist was NOT built; do not claim it.
 - The deployed version is only valid after the 2.8.0 smoke (docs/ux/SMOKE_2_8_0.md).
+
+## Update for the docs freeze (2026-12-11, production 2.8.0, commit dd897f7)
+- Testing box, judge guide, owner check, pvenkat test and video script were rewritten for the real judge path: any project keys, Set up ProofPass, Load sample cases, Open official page, Record my check. No ADV/PPW instruction remains in the testing box; ADV-n appears in the judge guide and video only as the prepared demo site's own cases.
+- Testing box: 2,745 characters, no links, contact email kept.
+- Still true: FIVE rule changes, 6 GET Rovo actions, 1 read-only MCP tool, 7 scopes, one egress host. 2.8.0: 355 tests (the older "319" in the Devpost draft is stale; see risky sentences list).
+- Do not claim: personalised greetings, a document checklist, a "visa deadline", "student profile", "CRM", "Teamwork Graph". Words checked in the docs above: none appear as claims.
+- Observed in the 2.8.0 production smoke: 10 sample cases, ADV-5 first (4 unreviewed rule changes, 2 items to check again, intake 2027-07), 6 needing review, 0 of 5 reviewed, no decisions yet. NOT observed this release: Setup save, Saved notice, Record my check, student panel, badge, Confirm and publish.
+- Scheduled run observed: liveCheck trigger=scheduled on 2026-12-10 and 2026-12-11 (08:47 UTC), ok=0 failed=2.
