@@ -1,8 +1,10 @@
 # ProofPass: every student's case, every rule change, one desk.
 
+[![CI](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml/badge.svg)](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml)
+
 ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for study-abroad counsellors. When an official student-visa rule changes, it shows which students' cases are affected, explains why from the official wording, records the counsellor's decision, and publishes only counsellor-approved updates to the student.
 
-Built for the Codegeist 2026 hackathon. Devpost project: _link to be added_.
+Built for the Codegeist 2026 hackathon. Devpost project: _link to be added_. **Judges: start with [JUDGES.md](JUDGES.md).**
 
 > **Code decides, AI explains, a human approves.** Rule matching is deterministic code. The Rovo agent only reads and explains. Nothing reaches a student without a counsellor's approval. ProofPass never predicts or decides a visa outcome.
 
@@ -26,7 +28,8 @@ Built for the Codegeist 2026 hackathon. Devpost project: _link to be added_.
 | Confluence | A source dossier page written on request |
 | Forge storage | Public source status, rule versions and anonymous review counts only |
 
-Everything runs on Forge. There is no external server and no document upload: ProofPass stores no passport, bank or identity data. See [docs/04_ARCHITECTURE.md](docs/04_ARCHITECTURE.md) and [docs/05_DATA_AND_PRIVACY.md](docs/05_DATA_AND_PRIVACY.md). An architecture image is not included in this repository yet.
+Everything runs on Forge. There is no external server and no document upload: ProofPass stores no passport, bank or identity data. See [docs/04_ARCHITECTURE.md](docs/04_ARCHITECTURE.md) and [docs/05_DATA_AND_PRIVACY.md](docs/05_DATA_AND_PRIVACY.md). 
+![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## Known limitations (honest list)
 - **The official site may refuse automated reads.** The Home Affairs website sometimes answers Forge's automated requests with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it shows the latest check as blocked and labels the build-time capture (verified 2026-12-08) as not a live check. Either outcome is shown as it is.
@@ -37,10 +40,34 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 - Only the Australian Student visa (subclass 500) pack is built. A second country is a new data pack, not new engine code (docs/ops/ADD_A_COUNTRY.md).
 - A saved Setup can be edited by a Jira admin but not reset to the unsaved state.
 
+## What it does not do
+- It does not predict, score or decide admission or visa outcomes, and gives no legal advice.
+- It does not collect or store documents, passport, bank or identity data.
+- It does not write anything to a student, or change any case, without a counsellor's approval. The Rovo agent's six actions are read-only.
+- It does not bypass a website's block. If an official site refuses an automated read, ProofPass says so.
+- It does not call any server other than `immi.homeaffairs.gov.au`, and it has no server of its own.
+
 ## Repository layout
-- `app/`: the Forge app (`manifest.yml`, `src/` for resolvers, engine and UI Kit frontend, `packs/` for the country pack and archived source snapshots, `agent/` for the Rovo agent prompt).
-- `tools/`: development tooling only (pack build and check, evidence fetch, demo-site seed). Not part of the app.
-- `docs/`: architecture, requirements, the decisions log ([docs/12_RISKS_AND_DECISIONS.md](docs/12_RISKS_AND_DECISIONS.md)), the changelog ([docs/CHANGELOG.md](docs/CHANGELOG.md)), reports and the [judge guide](docs/submission/JUDGE_GUIDE_DRAFT.md).
+```
+.
+├── README.md, JUDGES.md, LICENSE
+├── .github/workflows/ci.yml      CI: npm ci, tests, eslint
+├── app/                          the Forge app
+│   ├── manifest.yml              modules, scopes, one egress remote
+│   ├── agent/                    Rovo agent prompt
+│   ├── packs/                    AU Student visa (500) pack, sample cases, archived source snapshots
+│   └── src/
+│       ├── engine/               deterministic rules: matching, impact, review, student updates
+│       ├── domain/               desk model, config, receipts, dossier, status wording
+│       ├── resolvers/            Desk, review, student update, live check, sample cases
+│       ├── actions/              the six read-only Rovo actions
+│       ├── packs/                pack loader
+│       └── frontend/             UI Kit: desk.jsx (queue page), portal.jsx (portal panel)
+├── tools/                        development tooling (pack build, evidence fetch, demo seed)
+└── docs/                         architecture, decisions log, changelog, numbers, authorship,
+                                  judge guide, evals, UX evidence
+```
+See [docs/NUMBERS.md](docs/NUMBERS.md) for verified counts and [docs/authorship.md](docs/authorship.md) for who built what.
 
 ## Run the tests and lint
 Requires Node.js 22 or 24.
