@@ -55,6 +55,15 @@ All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](d
 | Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; honest source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)) |
 | Presentation | This page, the [README](README.md), the video, [docs/CHANGELOG.md](docs/CHANGELOG.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md) |
 
+## Roadmap (not built yet)
+Nothing below is in the submission or in the video.
+- UK pack next, USA after, then more countries (not built yet; a new country is a data pack, not new code)
+- University entry requirements as pack data (not built yet)
+- Travel, stay and part-time-work-rule checklists: official-source links only, no booking, no partners (not built yet)
+- Unpublish a student update (not built yet)
+- A completeness-only readiness view (not built yet)
+- A Marketplace listing (not built yet; no Marketplace claim is made anywhere in this submission)
+
 ## Honest notes
 - The official site's own bot protection can block shared cloud addresses, so the Home Affairs site sometimes answers automated reads with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it labels the source "Live check blocked" and shows a clearly marked build-time capture instead. Either outcome is correct.
 - All cases are fictional, labelled SAMPLE DATA.

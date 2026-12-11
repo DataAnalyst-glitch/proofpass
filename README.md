@@ -50,6 +50,15 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 - It does not bypass a website's block. If an official site refuses an automated read, ProofPass says so.
 - It does not call any server other than `immi.homeaffairs.gov.au`, and it has no server of its own.
 
+## Roadmap (not built yet)
+Nothing below is in the submission or in the video.
+- UK pack next, USA after, then more countries (not built yet; a new country is a data pack, not new code)
+- University entry requirements as pack data (not built yet)
+- Travel, stay and part-time-work-rule checklists: official-source links only, no booking, no partners (not built yet)
+- Unpublish a student update (not built yet)
+- A completeness-only readiness view (not built yet)
+- A Marketplace listing (not built yet; no Marketplace claim is made anywhere in this submission)
+
 ## Repository layout
 ```
 .
