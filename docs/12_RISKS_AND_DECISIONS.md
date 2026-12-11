@@ -94,9 +94,9 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 
 ## D-013 (Dec 8, 2026) — Two sites (CANDIDATE text, superseded by D-013 FINAL below)
 Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
-- **Correction to D-012:** pvenkat.atlassian.net is a **Free** plan site. Rovo access is switched on in admin, but Rovo Chat / Browse agents is not available anywhere in the UI. Atlassian lists Rovo for Standard/Premium/Enterprise only, so OWNER CHECK C was BLOCKED there (stop point d).
-- **pvenkat.atlassian.net = dev/build site:** P360 tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
-- **one-atlas-zugj.atlassian.net = Rovo testing + judge demo site.** This is a Forge demo site provisioned 2026-12-08 with `forge site provision`. **Expires 2027-03-07.** Docs say it is "a fully featured Atlassian cloud site with realistic seeded data and enterprise editions of Jira, Confluence, Jira Service Management, and Rovo"; it is active for 90 days; there is one per developer; and "the CLI doesn't extend or deactivate sites" (`forge site deactivate` exists in CLI 16.1.0). Source: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ and https://developer.atlassian.com/platform/forge/cli-reference/site-provision/ (accessed 2026-12-08). No cost or billing step was shown; the docs neither state a price nor say it is free. Not documented: inviting extra users/customers, or extension beyond 90 days.
+- **Correction to D-012:** the build site is a **Free** plan site. Rovo access is switched on in admin, but Rovo Chat / Browse agents is not available anywhere in the UI. Atlassian lists Rovo for Standard/Premium/Enterprise only, so OWNER CHECK C was BLOCKED there (stop point d).
+- **the build site = dev/build site:** P360 tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
+- **the demo site = Rovo testing + judge demo site.** This is a Forge demo site provisioned 2026-12-08 with `forge site provision`. **Expires 2027-03-07.** Docs say it is "a fully featured Atlassian cloud site with realistic seeded data and enterprise editions of Jira, Confluence, Jira Service Management, and Rovo"; it is active for 90 days; there is one per developer; and "the CLI doesn't extend or deactivate sites" (`forge site deactivate` exists in CLI 16.1.0). Source: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ and https://developer.atlassian.com/platform/forge/cli-reference/site-provision/ (accessed 2026-12-08). No cost or billing step was shown; the docs neither state a price nor say it is free. Not documented: inviting extra users/customers, or extension beyond 90 days.
 - App installed there (development env, installation e51131a2-992d-40c4-a93a-6c8ff13a3be5, Jira + Confluence).
 - **Risk:** the 2027-03-07 expiry must be after Codegeist judging. Verify the judging window, and re-provision plus re-seed if needed (all scripted, below).
 - **Later migration (not done; all scriptable via REST with Node fetch):**
@@ -107,8 +107,8 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
   5. Optional: queue setup. P360 stays on pvenkat.
 
 ## D-013 FINAL (Dec 8, 2026) — Owner approved, with a change
-- **one-atlas-zugj.atlassian.net (Forge demo site) is the PRIMARY site** for building, Rovo testing and judging. Expires **2027-03-07**.
-- **pvenkat.atlassian.net is a fresh-install test site only.** P360 build tracking stays there (`tools/p360.mjs` default), and existing spike data is kept, not deleted.
+- **the demo site (Forge demo site) is the PRIMARY site** for building, Rovo testing and judging. Expires **2027-03-07**.
+- **the build site is a fresh-install test site only.** P360 build tracking stays there (`tools/p360.mjs` default), and existing spike data is kept, not deleted.
 - **Seed script approved:** `tools/seed-demo.mjs` (idempotent, SAMPLE DATA only, FORGE_EMAIL/FORGE_API_TOKEN from the environment, never printed). Seeded 2026-12-08:
   - JSM project ADV, id 10202, service desk 14, request type 320 "Get IT help" (ITSM template; the general template returned 400).
   - ADV-1 (Test Student One – SAMPLE DATA) and ADV-2 (Test Student Two – SAMPLE DATA).
@@ -371,7 +371,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 ## D-048 — Owner approvals before submission (2026-12-10)
 - Contact address for the judge guide and Devpost testing box filled in (CONTACT_EMAIL replaced).
 - Video shot 9 shows only the admin Tools page: no terminal, no third-party branding.
-- Development install of ProofPass uninstalled from pvenkat only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s pvenkat.atlassian.net -e development`). `forge install list` afterwards shows only production on one-atlas-zugj (v2, Up-to-date). The demo site was not touched. pvenkat now has no ProofPass install; the second-site test starts from the install link.
+- Development install of ProofPass uninstalled from pvenkat only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s the build site -e development`). `forge install list` afterwards shows only production on one-atlas-zugj (v2, Up-to-date). The demo site was not touched. pvenkat now has no ProofPass install; the second-site test starts from the install link.
 - No public repository; the "Try it out" field stays empty.
 
 ## D-049 — ProofPass Setup: configurable project names (2026-12-11)
@@ -430,4 +430,6 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Not changed:** manifest, scopes (7), egress (one host), the five rules, the agent prompt, the six Rovo actions, the MCP tool. The Rovo actions do not expose the field (get-case-snapshot returns no case facts; explain-case-impact lists schema facts only). No scores, rankings, percentages, outcome words, logos, admissions rules or deadlines.
 - **Known limitation:** The University of Melbourne has one "How to apply" page for all applicants; no international-only page could be found from its own site. The Go8 site lists "Adelaide University" (not "University of Adelaide"); the pack follows it.
 - **Rollback:** the field is optional and additive, so moving forward needs no migration. To go back, redeploy the 2.9.1 code and upgrade the install. The older code treats a stored `universities` key as an unknown field and shows "Case facts need correcting" for those cases, so first rewrite the `proofpass.case` property without that key on each case that has it (a few sample cases on the demo site, none elsewhere until real use).
-- **Tests:** 372 pass (12 added: pack data and URLs, validation, backwards compatibility, desk model, forbidden words, save/keep/clear, sample cases); eslint and forge lint clean.
+- **Tests:** 372 pass at Part 1 (12 added: pack data and URLs, validation, backwards compatibility, desk model, forbidden words, save/keep/clear, sample cases); eslint and forge lint clean.
+- **Production (2026-12-12):** `forge deploy -e production` from `app/` deployed app version 2.12.0 (the 2.10.0 release label is the changelog's). The manifest is unchanged, so this is a minor deploy: no new permission prompt or consent, and no `--upgrade` was needed. Installs afterwards: Jira and Confluence on the demo site and on the build site, each major version 2, Up-to-date (same as before). No data was written to either site; a read-only backup of the sample cases' `proofpass.case` (ADV-1..10, none had a `universities` key) was saved locally, git-ignored.
+- **Release hygiene (same day):** `tools/seed-demo.mjs` no longer names the demo site. It reads `DEMO_SITE` or the git-ignored `tools/demo-site.local.json`, and `--apply` is refused (before any network call) unless the target equals the site in that local file. Dry run stays the default. Tests: 375 pass (3 added, `seed-guard.test.js`).

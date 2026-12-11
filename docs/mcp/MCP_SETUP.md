@@ -14,7 +14,7 @@ Status of the official Australian Student visa (subclass 500) sources that Proof
 - Read-only: it writes nothing and sends nothing.
 
 ## Admin switch (once per site)
-Done on https://one-atlas-zugj.atlassian.net. External MCP exposure is off by default.
+Done on the demo site. External MCP exposure is off by default.
 1. https://admin.atlassian.com, select the organization, **Apps > Sites**, pick the site.
 2. Site settings > **Connected apps** > **View app details** on ProofPass.
 3. Scroll to **Tools**. "Expose tools to MCP-compatible apps" shows *Disabled*. Click **Enable tools**, then confirm **Enable**. It now shows *Enabled*.
@@ -42,6 +42,6 @@ Verified 2026-12-09: Claude Code connected to `proofpass-forge` via OAuth (`/mcp
 Stale threshold: 7 days. Result: **no source is stale.** Caveat: AU500-S1's latest live check was blocked (HTTP 403), so it has no content hash and its "confirmed" time is not backed by a fresh content check; Known limitation: treat it as not confirmed until a live check succeeds.
 
 ## Production install (2026-12-10)
-- ProofPass **production 2.x** is installed on https://one-atlas-zugj.atlassian.net (Jira + Confluence), next to the development install. The admin switch was **enabled for the production install** the same way (admin.atlassian.com > one-atlas-zugj > Sites > Connected apps > ProofPass (the row without [dev]) > Tools > Enable tools > Enable). It shows *Enabled*. The only tool exposed is the read-only get-official-sources.
+- ProofPass **production 2.x** is installed on the demo site (Jira + Confluence), next to the development install. The admin switch was **enabled for the production install** the same way (admin.atlassian.com > one-atlas-zugj > Sites > Connected apps > ProofPass (the row without [dev]) > Tools > Enable tools > Enable). It shows *Enabled*. The only tool exposed is the read-only get-official-sources.
 - Endpoint is the same URL for both environments (`https://mcp.atlassian.com/forge/d6096dee-2356-4cb9-8dd5-cf091e5756f5`). Claude Code currently lists only `get-official-sources_development`, because that is what it cached when it authenticated.
 - **Production proof passed on 2026-12-10:** on the production install, Claude Code lists `mcp__proofpass-forge__get-official-sources` (no `_development` suffix) and the call returns the build-time capture labels, with the blocked live check (HTTP 403) and the last confirmed time kept separate. Details: row 8 of docs/phase2/RELEASE_PART2B_REPORT.md and docs/12_RISKS_AND_DECISIONS.md.

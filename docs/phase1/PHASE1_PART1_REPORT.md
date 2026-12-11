@@ -92,7 +92,7 @@ No new egress: runtime fetch remains immi.homeaffairs.gov.au only.
 - `granular write:issue.property:jira` is Beta (D-015).
 
 ## 10. OWNER CHECK (PHASE 1 PREVIEW, do it with OWNER CHECK D)
-1. Open https://one-atlas-zugj.atlassian.net/jira/servicedesk/projects/ADV/queues, then select **Today's Desk** in the sidebar.
+1. Open the demo site/jira/servicedesk/projects/ADV/queues, then select **Today's Desk** in the sidebar.
 2. Check that the **PHASE 1 PREVIEW** label is visible, then press **Run impact check** **once**. If "Live source checks" shows FAILED (403), stop: Home Affairs is blocking Forge egress (§12), so the result correctly shows 0 changes. Try again later.
 3. Check the summary line reads "confirmed … 5; unconfirmed: 0. Cases: 10, needing review: 5, cannot tell yet: 2".
 4. Compare the rows with the table in §4. ADV-1/6/9 should be "Not matched", ADV-7/8 "Cannot tell yet", and R3/R5 rows should carry "Needs counsellor confirmation".

@@ -14,4 +14,5 @@
 ## 2.10.0 — 2026-12-12 (P360-74, D-056)
 - New (owner-approved exception to the freeze): Universities. A counsellor records which Group of Eight universities a student is considering or has applied to; the case window shows them next to a rule-change flag with an "Open official page" link per university. Links only: no fetch of university sites, no scores or rankings.
 - Pack data: the eight members with their official admissions pages (checked 2026-12-12, see docs/ops/UNIVERSITIES_SOURCES.md). Case property: optional `universities` (enum ids and `considering`/`applied`). Cases without it are unchanged.
-- Unchanged: manifest, scopes, egress, agent prompt and actions, MCP tool. Tests: 372.
+- Unchanged: manifest, scopes, egress, agent prompt and actions, MCP tool. Tests: 375.
+- Production deploy 2026-12-12 (app version 2.12.0): minor deploy, no new permission or consent, both installs Up-to-date. Tests: 375 (seed-demo no longer names the demo site).

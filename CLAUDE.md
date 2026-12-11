@@ -25,10 +25,10 @@ You are the implementation team for ProofPass. Follow this pack as the product a
 - v3 collects no documents and no passport/bank/identity data. Do not add any field or upload that would collect them.
 
 ## Build tracking (D-010)
-- Build work is tracked in Jira project **P360** ("ProofPass Build", https://pvenkat.atlassian.net) via `node tools/p360.mjs` (list / create / transition / comment). No Rovo MCP for tracking.
+- Build work is tracked in Jira project **P360** ("ProofPass Build", the build site) via `node tools/p360.mjs` (list / create / transition / comment). No Rovo MCP for tracking.
 - Each task starts by moving its P360 issue to **In Progress**, and ends with a comment (evidence: test output, report path, commit hash), then **Done**, only when the Definition of Done is met.
 - Every commit message includes the P360 key, e.g. `P360-12: add source fetch spike`.
-- Sites (D-013 FINAL): **https://one-atlas-zugj.atlassian.net** (Forge demo site, expires 2027-03-07) is the PRIMARY site for building, Rovo testing and judging. Its SAMPLE data is seeded by `node tools/seed-demo.mjs` (idempotent). **pvenkat.atlassian.net** is a fresh-install test site only and still hosts P360.
+- Sites (D-013 FINAL): **the demo site** (Forge demo site, expires 2027-03-07) is the PRIMARY site for building, Rovo testing and judging. Its SAMPLE data is seeded by `node tools/seed-demo.mjs` (idempotent). **the build site** is a fresh-install test site only and still hosts P360.
 - P360 uses the Kanban workflow Backlog → Selected for Development → In Progress → Done. Until In Review / Blocked statuses exist, use labels `in-review` / `blocked` and say so in the report.
 
 ## Required daily report

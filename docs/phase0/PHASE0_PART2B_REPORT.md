@@ -20,7 +20,7 @@
 - **Not tested in this phase:** the confirmation UI for non-GET actions (moot, since all actions are GET); whether JSM portal customers can use Forge agents (the design assumes **no**: students only see counsellor-approved output in the portal panel); inviting judges to a demo site.
 
 ## 3. Demo site and seed (D-013 FINAL)
-- Primary site **https://one-atlas-zugj.atlassian.net**, expires **2027-03-07**. Installation e51131a2-992d-40c4-a93a-6c8ff13a3be5 (Jira + Confluence).
+- Primary site **the demo site**, expires **2027-03-07**. Installation e51131a2-992d-40c4-a93a-6c8ff13a3be5 (Jira + Confluence).
 - `tools/seed-demo.mjs` created: project ADV (id 10202), service desk 14, request type 320 "Get IT help", customers Test Student One/Two – SAMPLE DATA, **ADV-1** (student1) and **ADV-2** (student2), space PPDOS (id 2883587).
 - **Idempotency proof:** run 1 `created this run: 8`. Runs 2 and 3, `--verify`, and a run after hardening each gave `created this run: 0` and `VERIFY OK`.
 - Findings: JQL search and the JSM customer-list API lag behind or omit new data. The seed therefore reads issue keys directly and treats the request reporter as membership proof. The desk's JQL showed ADV-1 and ADV-2 a few minutes later.

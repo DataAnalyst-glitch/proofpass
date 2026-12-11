@@ -1,5 +1,5 @@
 # Phase 2 Part 2 — Human-approved student updates, metrics polish, D-031 reset (report)
-Date 2026-12-08 · App v5.6.0 (Forge development) · Demo site https://one-atlas-zugj.atlassian.net · P360-39 … P360-47
+Date 2026-12-08 · App v5.6.0 (Forge development) · Demo site the demo site · P360-39 … P360-47
 
 ## 1. What was built
 | Task | Result | Where |

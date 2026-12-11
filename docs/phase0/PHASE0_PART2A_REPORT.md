@@ -1,7 +1,7 @@
 # Phase 0 — Part 2A Report (P360 tracking, negative portal test, official-source fetch, Confluence write)
 
 **Date:** 2026-12-08 · **Author:** Claude Code (Opus 5.5); owner checks by Venkat Pathuri
-**Site:** https://pvenkat.atlassian.net · **App:** `ari:cloud:ecosystem::app/d6096dee-2356-4cb9-8dd5-cf091e5756f5` · **Env:** development · **Version:** 3.0.0
+**Site:** the build site · **App:** `ari:cloud:ecosystem::app/d6096dee-2356-4cb9-8dd5-cf091e5756f5` · **Env:** development · **Version:** 3.0.0
 **P360:** P360-12 (Part 2A), P360-14 (negative portal test). Part 2B (rovo:agent/action) not started; rovo:mcp deferred (D-011).
 
 ## 1. Kill-criteria table
@@ -65,8 +65,8 @@ Confluence writes use **asUser** (the counsellor who clicks is the author of rec
 - `forge deploy -e development --non-interactive` (v2.1.0, portal refactor) → "✔ Deployed".
 - `forge deploy -e development --non-interactive` (v3) → failed: "The deploy failed due to 1 approval requested. Run forge deploy --approve MAJOR_VERSION_RULE".
 - `forge deploy -e development --approve MAJOR_VERSION_RULE --non-interactive` → "✔ Deployed … with 1 approval acknowledged." Version 3.0.0 is "not eligible for the Runs on Atlassian program" (expected with external egress).
-- `forge install --upgrade --site pvenkat.atlassian.net --product jira -e development --confirm-scopes --non-interactive` → additional scopes storage:app, read:space:confluence, read:page:confluence, write:page:confluence; egress immi.homeaffairs.gov.au; "✔ Upgrade complete!"
-- `forge install --site pvenkat.atlassian.net --product confluence -e development --confirm-scopes --non-interactive` → "✔ Install in Confluence complete!"
+- `forge install --upgrade --site the build site --product jira -e development --confirm-scopes --non-interactive` → additional scopes storage:app, read:space:confluence, read:page:confluence, write:page:confluence; egress immi.homeaffairs.gov.au; "✔ Upgrade complete!"
+- `forge install --site the build site --product confluence -e development --confirm-scopes --non-interactive` → "✔ Install in Confluence complete!"
 - `forge install list` → installation `22d0ac73-…`, development, Jira (required) + Confluence, version 3, Up-to-date.
 
 ## 7. Test data created (all SAMPLE DATA)

@@ -17,18 +17,30 @@
 //   update in it is a SAMPLE DATA update for that case. Then the SAMPLE case facts are restored.
 //   Everything else is listed as kept and never touched. The PPW project itself is kept. --apply runs on the demo site only.
 
-const SITE = (process.env.DEMO_SITE || 'https://one-atlas-zugj.atlassian.net').replace(/\/$/, '');
+// The demo site is NOT written in this file. It comes from the DEMO_SITE environment variable or from a gitignored local
+// file tools/demo-site.local.json: { "demoSite": "https://<name>.atlassian.net" } (path override: DEMO_SITE_FILE).
+// `--apply` is refused unless the target equals the demoSite in that local file.
+const { readFileSync } = await import('node:fs');
+const LOCAL_FILE = process.env.DEMO_SITE_FILE || new URL('./demo-site.local.json', import.meta.url);
+const clean = (u) => String(u || '').replace(/\/$/, '');
+let LOCAL_SITE = '';
+try { LOCAL_SITE = clean(JSON.parse(readFileSync(LOCAL_FILE, 'utf8')).demoSite); } catch { LOCAL_SITE = ''; }
+const SITE = clean(process.env.DEMO_SITE) || LOCAL_SITE;
 if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
-  console.error('seed-demo: DEMO_SITE must be https://<name>.atlassian.net (credentials are only sent there)');
+  console.error('seed-demo: set DEMO_SITE or tools/demo-site.local.json to https://<name>.atlassian.net (credentials are only sent there)');
+  process.exit(1);
+}
+if (process.argv.includes('--apply') && SITE !== LOCAL_SITE) {
+  console.error('seed-demo: --apply is allowed only on the demo site named in tools/demo-site.local.json (not set, or a different site)');
   process.exit(1);
 }
 const VERIFY_ONLY = process.argv.includes('--verify');
 const RESET_REVIEW = process.argv.includes('--reset-review');
 const APPLY = process.argv.includes('--apply');
 const UNIVERSITIES = process.argv.includes('--universities');
-// The follow-up project is created on the PRIMARY demo site only (owner instruction: never on pvenkat).
+// The follow-up project is created on the PRIMARY demo site only (owner instruction: never on the build site).
 const PPW = { key: 'PPW', name: 'ProofPass Work' };
-const PPW_SITE = 'https://one-atlas-zugj.atlassian.net';
+const PPW_SITE = LOCAL_SITE;
 const PPW_TEMPLATES = ['com.pyxis.greenhopper.jira:gh-simplified-agility-kanban', 'com.pyxis.greenhopper.jira:gh-simplified-agility-scrum'];
 const PROJECT = { key: 'ADV', name: 'ProofPass Advisory' };
 const SPACE = { key: 'PPDOS', name: 'ProofPass Dossiers – SAMPLE DATA' };
@@ -253,7 +265,7 @@ const ensureCaseFacts = async (key, facts) => {
 
 // Phase 2 Part 1: team-managed follow-up project for confirmed reviews (idempotent; demo site only).
 const ensurePpwProject = async (leadAccountId) => {
-  if (SITE !== PPW_SITE) { console.log(`= ${PPW.key} not created on ${SITE} (demo site only)`); return null; }
+  if (!PPW_SITE || SITE !== PPW_SITE) { console.log(`= ${PPW.key} not created on ${SITE} (demo site only)`); return null; }
   const got = await call('GET', `/rest/api/3/project/${PPW.key}`);
   if (got.ok) { console.log(`= project ${PPW.key} exists (id ${got.data.id}, style ${got.data.style ?? 'unknown'})`); return got.data; }
   if (VERIFY_ONLY) { console.log(`! project ${PPW.key} missing`); return null; }
@@ -274,7 +286,7 @@ const RECEIPT_ID = /^rcpt-[0-9a-f]{16}$/;
 const ppkey = (idem) => `ppkey-${createHash('sha256').update(idem).digest('hex').slice(0, 12)}`;
 const resetReview = async () => {
   // --apply only on the demo site where ProofPass created these items (security review L5).
-  if (APPLY && SITE !== PPW_SITE) { console.error(`reset-review --apply is allowed only on ${PPW_SITE}`); process.exit(1); }
+  if (APPLY && SITE !== PPW_SITE) { console.error('reset-review --apply is allowed only on the demo site'); process.exit(1); }
   const sampleKeys = new Set();
   const sampleReceiptIds = new Map(); // requestKey -> Set(receiptId) from that case's SAMPLE receipts
   const plan = { receipts: [], updates: [], comments: [], tasks: [], kept: [] };
@@ -395,7 +407,7 @@ const UNIVERSITY_SAMPLES = {
   'ADV-3': [{ id: 'monash', status: 'applied' }],
 };
 const ensureUniversities = async () => {
-  if (APPLY && SITE !== PPW_SITE) die(`--universities --apply is allowed only on ${PPW_SITE}`);
+  if (APPLY && SITE !== PPW_SITE) die('--universities --apply is allowed only on the demo site');
   console.log(`\n--- universities ${APPLY ? 'APPLY' : 'DRY RUN (nothing written; add --apply)'} on ${SITE} ---`);
   for (const [key, list] of Object.entries(UNIVERSITY_SAMPLES)) {
     const got = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);

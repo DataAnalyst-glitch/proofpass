@@ -88,7 +88,7 @@ ProofPass records counsellor decisions. It never decides outcomes.
 | REST verify | 3 receipts (signed), 3 comments all internal, PPW total 1 |
 | `--reset-review` dry run | Listed exactly 3 receipt properties, 3 comments, PPW-2 |
 | `--reset-review --apply` | Removed those 7 items and restored ADV-10's facts; a second dry run finds 0; `--verify` → VERIFY OK |
-| `--apply` against pvenkat | Refused: "allowed only on https://one-atlas-zugj.atlassian.net" |
+| `--apply` against pvenkat | Refused: "allowed only on the demo site" |
 
 ## 8. Tests and coverage
 - `cd app && npm test`: **269 / 269 pass**.

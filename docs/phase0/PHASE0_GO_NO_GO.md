@@ -1,6 +1,6 @@
 # Phase 0 GO / NO-GO (docs/08 kill criteria)
 
-**Date:** 2026-12-08. **Primary site:** https://one-atlas-zugj.atlassian.net (D-013 FINAL). **App:** development v3.4.0.
+**Date:** 2026-12-08. **Primary site:** the demo site (D-013 FINAL). **App:** development v3.4.0.
 
 | # | Kill criterion (docs/08) | Result | Evidence | If it had failed |
 |---|---|---|---|---|

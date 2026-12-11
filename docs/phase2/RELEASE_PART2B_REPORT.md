@@ -20,7 +20,7 @@ CORRECTION 2026-12-10: the development install on the demo site is no longer pre
 ## forge install list (read only, 2026-12-10, run from `app/`)
 | Environment | Site | Products | Version | Status |
 |---|---|---|---|---|
-| development | pvenkat.atlassian.net | Jira, Confluence | 5 | Outdated app |
-| production | one-atlas-zugj.atlassian.net | Jira, Confluence | 2 | Up-to-date |
+| development | the build site | Jira, Confluence | 5 | Outdated app |
+| production | the demo site | Jira, Confluence | 2 | Up-to-date |
 
 Result: the demo site one-atlas-zugj has ONLY the production install. pvenkat has only the development install at major 5, as expected for the fresh-install test site. Nothing was changed by this command. (Run from the repo root it fails with `manifest-file-required`; it must be run in `app/`.)

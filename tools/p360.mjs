@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // P360 build-tracking helper (dev tooling only, not part of the Forge app).
 // Credentials: FORGE_EMAIL + FORGE_API_TOKEN from the environment. Never printed.
-// Site: P360_SITE (default https://pvenkat.atlassian.net). Project: P360_KEY (default P360).
+// Site: P360_SITE (required, https://<name>.atlassian.net). Project: P360_KEY (default P360).
 //
 // Usage:
 //   node tools/p360.mjs list [--jql "<jql>"]
@@ -9,7 +9,7 @@
 //   node tools/p360.mjs transition <KEY> "<status name>"
 //   node tools/p360.mjs comment <KEY> "<text>"
 
-const SITE = (process.env.P360_SITE || 'https://pvenkat.atlassian.net').replace(/\/$/, '');
+const SITE = (process.env.P360_SITE || '').replace(/\/$/, '');
 const PROJECT = process.env.P360_KEY || 'P360';
 if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(SITE)) {
   console.error('p360: P360_SITE must be https://<name>.atlassian.net (credentials are only sent there)');

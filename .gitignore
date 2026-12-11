@@ -37,3 +37,6 @@ docs/submission/evidence/*.png
 INSTALL_LINK.md
 **/INSTALL_LINK.md
 .env
+
+# Local demo-site setting for tools/seed-demo.mjs (never commit)
+tools/demo-site.local.json
