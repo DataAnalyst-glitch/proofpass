@@ -13,6 +13,7 @@ import { decideImpact, loadAggregates, signingKey } from './review-core.js';
 import { loadSampleCases, removeSampleCases, sampleStatus, markerKey } from './sample-core.js';
 import { loadHandRecords, handCheckInfo, recordHandCheck, clearHandCheck } from './hand-verify-core.js';
 import { draftStudentUpdate, publishStudentUpdate, resetDemoMetrics } from './student-core.js';
+import { DRAFT_PROPERTY, readDraftMarker } from '../engine/draft-marker.js';
 
 export const WRITE_LIMIT = Object.freeze({ name: 'case-write', limit: 20, windowMs: 60 * 1000 });
 export const SETUP_LIMIT = Object.freeze({ name: 'setup-write', limit: 10, windowMs: 60 * 1000 });
@@ -126,7 +127,14 @@ export const makeDeskHandlers = (deps) => {
     }),
 
     // Student updates (Phase 2 Part 2): deterministic drafts (read-only) and the explicit Approve & publish.
-    draftStudentUpdate: agentOnly('draftStudentUpdate', async ({ payload, projectKey, config }) => draftStudentUpdate({ pack, payload, projectKey, desk, consultancyName: config.consultancyName, voice: voiceOf(config) })),
+    draftStudentUpdate: agentOnly('draftStudentUpdate', async ({ payload, projectKey, config }) => {
+      const r = await draftStudentUpdate({ pack, payload, projectKey, desk, consultancyName: config.consultancyName, voice: voiceOf(config) });
+      if (r.error) return r;
+      // D-058: was a draft prepared through the Rovo agent? (a marker only; the text above is always rebuilt by code)
+      const got = jira.getIssueProperty ? await Promise.resolve(jira.getIssueProperty(payload.requestKey, DRAFT_PROPERTY)).catch(() => null) : null;
+      const marker = got?.ok ? readDraftMarker(got.value, payload.requestKey) : null;
+      return { ...r, preparedByAgent: marker ? { preparedOn: marker.preparedAt.slice(0, 10) } : null };
+    }),
     publishStudentUpdate: agentOnly('publishStudentUpdate', async ({ payload, projectKey, config }) => {
       const limitedOut = await limited(WRITE_LIMIT);
       if (limitedOut) return limitedOut;

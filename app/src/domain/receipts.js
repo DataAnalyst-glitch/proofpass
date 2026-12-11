@@ -62,18 +62,20 @@ export const receiptCommentBody = (receipt) => ({
   properties: [INTERNAL_COMMENT_PROPERTY, { key: RECEIPT_COMMENT_PROPERTY, value: { receiptId: receipt.receiptId, sample: receipt.label === 'SAMPLE DATA' } }],
 });
 
-export const followUpTaskFields = ({ rule, change, requestKey, sample, idempotencyLabel, taskProjectKey = DEFAULT_TASK_PROJECT }) => ({
+export const followUpTaskFields = ({ rule, change, requestKey, sample, idempotencyLabel, taskProjectKey = DEFAULT_TASK_PROJECT, origin = 'desk' }) => ({
   project: { key: taskProjectKey },
   issuetype: { name: 'Task' },
   summary: followUpSummary(rule.title, requestKey),
   labels: ['proofpass', ...(sample ? ['SAMPLE_DATA'] : []), idempotencyLabel],
   description: adf([
     ...(sample ? ['SAMPLE DATA. Contains no real personal data.'] : []),
-    `Follow-up after a counsellor confirmed the review proposal on ${requestKey}.`,
+    origin === 'agent'
+      ? `Follow-up task requested by a counsellor through the ProofPass agent for ${requestKey}. No decision is recorded by creating this task: see the Decision Receipt on the request for what the counsellor decided.`
+      : `Follow-up after a counsellor confirmed the review proposal on ${requestKey}.`,
     `Rule change: ${rule.title} (official version ${change.toVersion}${change.effectiveFrom ? `, from ${change.effectiveFrom}` : ''}).`,
     `${change.evidence.to.label}: ${change.evidence.to.url}`,
     rule.reviewInstruction ? `What to check: ${rule.reviewInstruction}` : 'What to check: see the Decision Receipt on the request.',
-    'The Decision Receipt is an internal comment on the request. Nothing has been sent to the student.',
+    origin === 'agent' ? 'Nothing has been sent to the student.' : 'The Decision Receipt is an internal comment on the request. Nothing has been sent to the student.',
   ]),
 });
 

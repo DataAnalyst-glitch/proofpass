@@ -20,3 +20,6 @@
 ## 2.11.0 — 2026-12-12 (D-057)
 - Rovo: `explain-case-impact` and `get-affected-cases` now include the universities the counsellor recorded (name, status, official admissions link), omitted when empty. Agent prompt rule 15: list as recorded, never order, compare or predict. `get-case-snapshot` unchanged. Production deploy (app version 2.13.0): no new scope, egress or consent. Tests: 381.
 - 2.11.1 (app version 2.14.0): fixed the universities field in the Rovo actions. It was named `name`, which the privacy guard blocks, so both actions returned a guard error. Now `university`. Regression test uses the real handlers. Tests: 382.
+
+## 2.12.0 — 2026-12-12 (D-058)
+- Rovo: two confirm-first write actions (prepare a draft marker; create a follow-up task). Both ask the counsellor first, never publish, never decide, never change case facts. 6 read-only + 2 write actions, same scopes, same egress, one MCP tool. Desk: a line in the Student update tab when a draft was prepared by the agent. seed-demo `--reset-review --only <KEY>`. Production deploy (app version 2.15.0), tests 389.

@@ -80,10 +80,11 @@ test('agent prompt: universities guidance exists, in the actions list and as a r
   assert.equal([...prompt.matchAll(/^- (get-[a-z-]+|explain-[a-z-]+|draft-[a-z-]+)/gm)].length, 6);
 });
 
-test('manifest unchanged: 6 GET actions, 1 MCP tool, 7 scopes, one egress host', () => {
+test('manifest: 6 GET actions (+2 CREATE actions, D-058), 1 MCP tool, 7 scopes, one egress host', () => {
   const m = readFileSync(path.join(appDir, 'manifest.yml'), 'utf8').replace(/\r\n/g, '\n');
   assert.equal((m.match(/actionVerb: GET/g) ?? []).length, 6);
-  assert.equal((m.match(/actionVerb: (?!GET)/g) ?? []).length, 0);
+  assert.equal((m.match(/actionVerb: CREATE/g) ?? []).length, 2);
+  assert.equal((m.match(/actionVerb: (?!GET|CREATE)/g) ?? []).length, 0);
   assert.equal(m.split('scopes:')[1].split('external:')[0].match(/- [a-z:.-]+/g).length, 7);
   assert.deepEqual(m.split('external:')[1].match(/[a-z0-9.-]+\.[a-z]{2,}/g).filter((h) => h.includes('.gov.au')), ['immi.homeaffairs.gov.au']);
   assert.equal((m.match(/rovo:mcp:/g) ?? []).length, 1);

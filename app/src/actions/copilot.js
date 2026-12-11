@@ -1,4 +1,4 @@
-// Rovo action handlers for ProofPass Copilot (GET-only). Facts come from deterministic code;
+// Rovo action handlers for ProofPass Copilot (six read-only GET actions and two confirm-first CREATE actions, D-058). Facts come from deterministic code;
 // the agent only explains (harness: docs/18). Logic lives in action-core.js (injected, unit-tested).
 import api, { route } from '@forge/api';
 import { makeActions } from './action-core.js';
@@ -23,3 +23,5 @@ export const draftStudentUpdateAction = actions.draftStudentUpdate;
 export const getAffectedCases = actions.getAffectedCases;
 export const explainCaseImpact = actions.explainCaseImpact;
 export const getCaseReceipts = actions.getCaseReceipts;
+export const prepareStudentUpdateDraft = actions.prepareStudentUpdateDraft;
+export const createFollowUpTask = actions.createFollowUpTask;

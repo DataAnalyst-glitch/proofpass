@@ -52,7 +52,7 @@
 **Accept:** student A cannot see student B's case; unapproved events invisible; works for a customer account without a Jira licence.
 
 ## Epic G — Rovo counsellor agent
-- `rovo:agent` with actions: as built, six GET actions: Get official sources; Get case snapshot; Draft student update (draft only); Get affected cases; Explain case impact; Get case decision receipts. **Roadmap, not built:** Rovo write actions (the follow-up task is created only from the Desk, after Confirm).
+- `rovo:agent` with actions: as built, six read-only (GET) actions and, since D-058, two confirm-first write (CREATE) actions (prepare a draft marker, create a follow-up task; never publish, never decide): Get official sources; Get case snapshot; Draft student update (draft only); Get affected cases; Explain case impact; Get case decision receipts. **Roadmap, not built:** Rovo write actions (the follow-up task is created only from the Desk, after Confirm).
 - Answers cite the case, task or source they rely on; separate facts, assumptions and unknowns.
 - Retrieved page content is untrusted input.
 

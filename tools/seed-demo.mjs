@@ -8,6 +8,7 @@
 //        node tools/seed-demo.mjs --verify   (read-back only, writes nothing)
 //        node tools/seed-demo.mjs --reset-review          (DRY RUN: lists what a review reset would remove)
 //        node tools/seed-demo.mjs --reset-review --apply  (removes ONLY ProofPass-created SAMPLE review data)
+//        node tools/seed-demo.mjs --reset-review --only ADV-5 [--apply]  (the same, for ONE SAMPLE case; also removes the agent's draft marker, D-058)
 //        node tools/seed-demo.mjs --universities          (DRY RUN: shows the Universities (D-056) sample values it would write)
 //        node tools/seed-demo.mjs --universities --apply  (writes them to the SAMPLE cases ADV-5, ADV-2, ADV-3 on the demo site only)
 // --reset-review scope (Phase 2 Part 1): on the SAMPLE cases (proofpass.case label SAMPLE DATA) only:
@@ -38,6 +39,7 @@ const VERIFY_ONLY = process.argv.includes('--verify');
 const RESET_REVIEW = process.argv.includes('--reset-review');
 const APPLY = process.argv.includes('--apply');
 const UNIVERSITIES = process.argv.includes('--universities');
+const ONLY = (() => { const i = process.argv.indexOf('--only'); const v = i >= 0 ? process.argv[i + 1] : null; if (i >= 0 && !/^[A-Z][A-Z0-9_]+-[1-9][0-9]*$/.test(v ?? '')) { console.error('seed-demo: --only needs a request key such as ADV-5'); process.exit(1); } return v; })();
 // The follow-up project is created on the PRIMARY demo site only (owner instruction: never on the build site).
 const PPW = { key: 'PPW', name: 'ProofPass Work' };
 const PPW_SITE = LOCAL_SITE;
@@ -289,9 +291,10 @@ const resetReview = async () => {
   if (APPLY && SITE !== PPW_SITE) { console.error('reset-review --apply is allowed only on the demo site'); process.exit(1); }
   const sampleKeys = new Set();
   const sampleReceiptIds = new Map(); // requestKey -> Set(receiptId) from that case's SAMPLE receipts
-  const plan = { receipts: [], updates: [], comments: [], tasks: [], kept: [] };
+  const plan = { receipts: [], updates: [], drafts: [], comments: [], tasks: [], kept: [] };
   for (const c of SAMPLES.cases) {
     const key = c.requestKey;
+    if (ONLY && key !== ONLY) continue;
     const facts = await call('GET', `/rest/api/3/issue/${key}/properties/${CASE_PROPERTY}`);
     if (!facts.ok || facts.data?.value?.label !== 'SAMPLE DATA') { plan.kept.push(`${key}: not a SAMPLE case on this site, untouched`); continue; }
     sampleKeys.add(key);
@@ -310,6 +313,13 @@ const resetReview = async () => {
       const ups = Array.isArray(su.data?.value?.updates) ? su.data.value.updates : null;
       if (su.data?.value?.schema === 1 && ups && ups.every((u) => u?.label === 'SAMPLE DATA' && u?.requestKey === key && /^upd-[0-9a-f]{16}$/.test(u?.updateId ?? ''))) plan.updates.push({ key, count: ups.length });
       else plan.kept.push(`${key}: proofpass.studentUpdates has non-SAMPLE content, kept`);
+    }
+    // D-058: a draft marker saved by the Rovo agent (no student text in it); removed only when it is a valid SAMPLE marker for this case.
+    const dm = await call('GET', `/rest/api/3/issue/${key}/properties/proofpass.draftUpdate`);
+    if (dm.ok) {
+      const v = dm.data?.value;
+      if (v?.schema === 1 && v?.requestKey === key && v?.via === 'rovo-agent' && v?.label === 'SAMPLE DATA') plan.drafts.push({ key });
+      else plan.kept.push(`${key}: proofpass.draftUpdate is not a SAMPLE agent marker, kept`);
     }
     let startAt = 0;
     let kept = 0;
@@ -344,15 +354,17 @@ const resetReview = async () => {
   console.log(`\n--- reset-review ${APPLY ? 'APPLY' : 'DRY RUN (nothing deleted; add --apply)'} on ${SITE} ---`);
   for (const r of plan.receipts) console.log(`- property proofpass.receipts on ${r.key} (${r.count} SAMPLE receipt(s))`);
   for (const u of plan.updates) console.log(`- property proofpass.studentUpdates on ${u.key} (${u.count} SAMPLE student update(s))`);
+  for (const d of plan.drafts) console.log(`- property proofpass.draftUpdate on ${d.key} (SAMPLE draft marker)`);
   for (const c of plan.comments) console.log(`- internal comment ${c.id} on ${c.key} (receipt ${c.receiptId})`);
   for (const t of plan.tasks) console.log(`- PPW task ${t.key} (for ${t.requestKey}, ${t.ruleId})`);
   for (const k of plan.kept) console.log(`  kept: ${k}`);
-  console.log(`would remove: ${plan.receipts.length} receipt properties, ${plan.updates.length} student-update properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks`);
+  console.log(`would remove: ${plan.receipts.length} receipt properties, ${plan.updates.length} student-update properties, ${plan.drafts.length} draft markers, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks`);
   console.log(`note: demo review metrics live in Forge storage; reset them with "Reset demo metrics (Jira admin)" on the Today's Desk page (D-031).`);
   if (!APPLY) return plan;
   for (const c of plan.comments) await must('DELETE', `/rest/api/3/issue/${c.key}/comment/${c.id}`);
   for (const r of plan.receipts) await must('DELETE', `/rest/api/3/issue/${r.key}/properties/proofpass.receipts`);
   for (const u of plan.updates) await must('DELETE', `/rest/api/3/issue/${u.key}/properties/proofpass.studentUpdates`);
+  for (const d of plan.drafts) await must('DELETE', `/rest/api/3/issue/${d.key}/properties/proofpass.draftUpdate`);
   for (const t of plan.tasks) await must('DELETE', `/rest/api/3/issue/${t.key}?deleteSubtasks=false`);
   for (const c of SAMPLES.cases) if (sampleKeys.has(c.requestKey)) await ensureCaseFacts(c.requestKey, c.facts);
   console.log(`removed: ${plan.receipts.length} receipt properties, ${plan.updates.length} student-update properties, ${plan.comments.length} comments, ${plan.tasks.length} PPW tasks; SAMPLE case facts restored`);

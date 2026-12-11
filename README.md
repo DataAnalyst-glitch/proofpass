@@ -23,7 +23,7 @@ Devpost: [link](LINK_TO_ADD)  Video: [link](LINK_TO_ADD)
 |---|---|
 | Jira Service Management queue page (`jiraServiceManagement:queuePage`) | Today's Desk, inside the queue the team already uses |
 | Customer portal request panel (`jiraServiceManagement:portalRequestDetailPanel`) | "Updates from your counsellor" for the student |
-| Rovo agent (`rovo:agent`) with six read-only actions (`rovo:action`, all `GET`) | ProofPass Copilot: finds cases, explains a flag, drafts an update for approval, never decides |
+| Rovo agent (`rovo:agent`) with 6 read-only actions (`GET`) + 2 confirm-first write actions (`CREATE`: prepare a draft marker, create a follow-up task) | ProofPass Copilot: finds cases, explains a flag, prepares a draft for approval, never publishes and never decides |
 | Rovo MCP tool (`rovo:mcp`) | One read-only tool, `get-official-sources`, for source freshness |
 | Scheduled trigger (daily) | Checks the official sources |
 | Forge fetch to one allowed host | `immi.homeaffairs.gov.au` only |
@@ -46,7 +46,7 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 ## What it does not do
 - It does not predict, score or decide admission or visa outcomes, does not rank or compare universities, and gives no legal advice.
 - It does not collect or store documents, passport, bank or identity data.
-- It does not write anything to a student, or change any case, without a counsellor's approval. The Rovo agent's six actions are read-only.
+- It does not write anything to a student, or change any case, without a counsellor's approval. The Rovo agent has 6 read-only actions + 2 confirm-first write actions (draft only, never publishes, never decides): it asks the counsellor first, saves a draft marker or creates one follow-up task, and nothing reaches a student.
 - It does not bypass a website's block. If an official site refuses an automated read, ProofPass says so.
 - It does not call any server other than `immi.homeaffairs.gov.au`, and it has no server of its own.
 
@@ -63,7 +63,7 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 │       ├── engine/               deterministic rules: matching, impact, review, student updates
 │       ├── domain/               desk model, config, receipts, dossier, status wording
 │       ├── resolvers/            Desk, review, student update, live check, sample cases
-│       ├── actions/              the six read-only Rovo actions
+│       ├── actions/              the Rovo actions (6 read-only + 2 confirm-first write)
 │       ├── packs/                pack loader
 │       └── frontend/             UI Kit: desk.jsx (queue page), portal.jsx (portal panel)
 ├── tools/                        development tooling (pack build, evidence fetch, demo seed)
@@ -77,7 +77,7 @@ Requires Node.js 22 or 24.
 ```
 cd app
 npm install
-npm test          # pack check plus the unit tests (382 at the time of writing)
+npm test          # pack check plus the unit tests (389 at the time of writing)
 npm run lint      # eslint
 forge lint        # Forge manifest and code checks (needs the Forge CLI)
 ```

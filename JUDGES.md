@@ -22,7 +22,7 @@ The install link is in the Devpost testing instructions, not in this repository.
 | Forge | The whole app; no external server | Runs inside the customer's site, no separate hosting or login | [app/manifest.yml](app/manifest.yml) |
 | Jira Service Management queue page | Today's Desk | The counsellor's daily work queue already lives here | [app/src/frontend/desk.jsx](app/src/frontend/desk.jsx) |
 | Customer portal request panel | "Updates from your counsellor" for the student | Students already use the portal; they see only approved updates | [app/src/frontend/portal.jsx](app/src/frontend/portal.jsx) |
-| Rovo agent, six read-only actions (all `GET`) | ProofPass Copilot finds cases, explains a flag, drafts an update for approval | Natural-language access with no ability to write or decide | [app/agent/copilot-prompt.txt](app/agent/copilot-prompt.txt), [app/src/actions/](app/src/actions/) |
+| Rovo agent, 6 read-only actions (`GET`) + 2 confirm-first write actions (`CREATE`) | ProofPass Copilot finds cases, explains a flag, prepares a draft or a follow-up task after the counsellor says yes | Natural-language access with no ability to write or decide | [app/agent/copilot-prompt.txt](app/agent/copilot-prompt.txt), [app/src/actions/](app/src/actions/) |
 | Rovo MCP tool | `get-official-sources`: source freshness, read-only | Lets other tools ask the same honest status | [docs/mcp/MCP_SETUP.md](docs/mcp/MCP_SETUP.md) |
 | Scheduled trigger (daily) | Checks the official sources | Same code path as the manual check | [app/src/resolvers/live-check.js](app/src/resolvers/live-check.js) |
 | Forge fetch, one host | Reads `immi.homeaffairs.gov.au` only | Narrowest possible egress | `remotes:` in [app/manifest.yml](app/manifest.yml) |
@@ -44,7 +44,7 @@ The install link is in the Devpost testing instructions, not in this repository.
 Optional: the counsellor records which Group of Eight universities a student is considering or has applied to ([app/src/engine/universities.js](app/src/engine/universities.js)); the case window shows them next to a flag with a link to each official admissions page. Links only: no scores, no rankings.
 
 ## Numbers
-All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 382 tests, 6 read-only agent actions, 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
+All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 389 tests, 6 read-only + 2 confirm-first write agent actions (draft only, never publishes, never decides), 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
 
 ## How the five judging criteria map to what to look at
 | Criterion | Look at |

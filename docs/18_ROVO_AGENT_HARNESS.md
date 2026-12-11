@@ -137,3 +137,6 @@ Results template (to fill from the live run):
 
 ## Universities (D-057, 2026-12-12)
 `explain-case-impact` and `get-affected-cases` return an optional `universities` list (university, status considering or applied, official admissions link) for cases where the counsellor recorded some; omitted otherwise. Prompt rule 15: the agent lists them as recorded and reminds the counsellor to check each official page; it never orders, compares or predicts. `get-case-snapshot` is unchanged. The MCP tool still exposes no case data. Check on the demo case ADV-5: ask "Why is ADV-5 flagged?" and expect the two recorded universities with their links.
+
+## Write actions (D-058, 2026-12-12)
+Two `CREATE` actions: `prepare-student-update-draft` (saves a draft marker; the text is built by code and shown in the Desk) and `create-follow-up-task` (one follow-up task, deduplicated). Both ask first: without `confirm=true` they write nothing and return the question for the counsellor. Prompt rule 16: never publish, never record a decision, never write the student text, never set `confirm` without a yes. Check on the demo: "Prepare a draft student update for ADV-5." expects a question, then after "yes" a saved note; "Create a follow-up task for ADV-5." expects a question about which rule change if several flag the case.

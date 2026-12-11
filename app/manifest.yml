@@ -37,6 +37,8 @@ modules:
         - get-affected-cases
         - explain-case-impact
         - get-case-receipts
+        - prepare-student-update-draft
+        - create-follow-up-task
   action:
     - key: get-official-sources
       name: Get official sources
@@ -114,6 +116,43 @@ modules:
           type: string
           required: true
           description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
+    - key: prepare-student-update-draft
+      name: Prepare student update draft
+      function: act-prepare-draft
+      actionVerb: CREATE
+      description: Only when a counsellor explicitly asks to prepare a draft student update for one case. Confirm first (confirm=true only after a yes). Saves a draft marker; text is built by code. Never publishes, sends or records a decision.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
+        confirm:
+          title: Counsellor confirmed
+          type: boolean
+          required: false
+          description: Set to true only after the counsellor has said yes to the confirmation question in this chat. Leave it out the first time.
+    - key: create-follow-up-task
+      name: Create follow-up task
+      function: act-follow-up-task
+      actionVerb: CREATE
+      description: Only when a counsellor explicitly asks for a follow-up task for one flagged case. Confirm first (confirm=true only after a yes). Creates or returns one task. Records no decision, changes no facts, sends nothing to the student.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
+        ruleChange:
+          title: Rule change
+          type: string
+          required: false
+          description: The title of the rule change the task is for. Only needed when more than one rule change flags the case.
+        confirm:
+          title: Counsellor confirmed
+          type: boolean
+          required: false
+          description: Set to true only after the counsellor has said yes to the confirmation question in this chat. Leave it out the first time.
   scheduledTrigger:
     - key: proofpass-daily-source-check
       function: daily-source-check
@@ -135,6 +174,10 @@ modules:
       handler: index.explainCaseImpact
     - key: act-case-receipts
       handler: index.getCaseReceipts
+    - key: act-prepare-draft
+      handler: index.prepareStudentUpdateDraft
+    - key: act-follow-up-task
+      handler: index.createFollowUpTask
     - key: daily-source-check
       handler: index.dailySourceCheck
 resources:

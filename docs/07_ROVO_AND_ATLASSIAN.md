@@ -19,7 +19,7 @@
 - Confluence page create/update from a Jira-installed app (compatibility setting).
 
 ## Rovo actions (bounded)
-As built, six read-only (GET) actions: get official sources, get case snapshot, draft student update, get affected cases, explain case impact, get case decision receipts.
+As built (D-058), 6 read-only actions + 2 confirm-first write actions (draft only, never publishes, never decides). The read-only actions: get official sources, get case snapshot, draft student update, get affected cases, explain case impact, get case decision receipts.
 Rovo write actions are **Roadmap, not built**: the follow-up task is created only from Today's Desk after an explicit Confirm.
 
 ## Bonus prize evidence (must be real, shown in video)

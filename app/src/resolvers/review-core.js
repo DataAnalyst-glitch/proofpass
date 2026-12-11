@@ -30,7 +30,7 @@ export const loadAggregates = async (kvs, packId) => {
 };
 export const LOCK_TTL_S = 120;
 export const SIGNING_KEY = 'receipt-signing-key';
-const lockKey = (requestKey) => `lock:decide:${sha256Hex(requestKey).slice(0, 16)}`;
+export const lockKey = (requestKey) => `lock:decide:${sha256Hex(requestKey).slice(0, 16)}`;
 const taskKvsKey = (idem) => `ppwtask:${sha256Hex(idem).slice(0, 16)}`;
 export const idempotencyLabel = (idem) => `ppkey-${sha256Hex(idem).slice(0, 12)}`;
 const keyNum = (k) => Number(String(k).split('-')[1]) || 0;
@@ -64,7 +64,7 @@ export const signingKey = async (kvs, { create = false } = {}) => {
 };
 
 // Find or create the ONE follow-up task for (requestKey, ruleId, ruleVersion). Called inside the request lock.
-export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change, requestKey, sample, taskProjectKey }) => {
+export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change, requestKey, sample, taskProjectKey, origin = 'desk' }) => {
   const idem = taskIdempotencyKey({ requestKey, ruleId: rule.ruleId, ruleVersion: change.toVersion });
   // A stored key is reused only if that follow-up issue exists AND carries this idempotency key (re-review N1).
   const reuse = async (taskKey) => (taskKey && (await jira.issueExists(taskKey, idem, taskProjectKey)) ? taskKey : null);
@@ -92,7 +92,7 @@ export const ensureFollowUpTask = async ({ jira, kvs, now, record, rule, change,
     return { ok: true, idem, taskKey: existing, created: false };
   }
   const res = await jira.createIssue({
-    fields: followUpTaskFields({ rule, change, requestKey, sample, idempotencyLabel: idempotencyLabel(idem), taskProjectKey }),
+    fields: followUpTaskFields({ rule, change, requestKey, sample, idempotencyLabel: idempotencyLabel(idem), taskProjectKey, origin }),
     properties: [{ key: TASK_PROPERTY, value: { idempotencyKey: idem, requestKey, ruleId: rule.ruleId, ruleVersion: change.toVersion, sample } }],
   });
   if (!res.ok || !res.key) {

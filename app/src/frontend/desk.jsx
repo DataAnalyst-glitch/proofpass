@@ -182,6 +182,7 @@ const StudentUpdate = ({ c, onReload, onNotice }) => {
   return (
     <Stack space="space.250">
       <Text>Nothing reaches the student until you approve it in step 3. The text is built from the pack template, this case's confirmed decisions, its checklist and the official sources.</Text>
+      {draft.preparedByAgent && <Text size="small" color="color.text.subtle">{`A draft was prepared with ProofPass Copilot on ${draft.preparedByAgent.preparedOn}. Nothing has been sent. Review the text below before you publish it.`}</Text>}
 
       <Stack space="space.100">
         <Heading as="h4" size="small">Step 1 of 3: choose the version</Heading>
