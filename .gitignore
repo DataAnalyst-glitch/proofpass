@@ -32,3 +32,8 @@ docs/submission/INSTALL_LINK.md
 # Evidence screenshots show site names
 docs/submission/evidence/*.jpg
 docs/submission/evidence/*.png
+
+# Never publish
+INSTALL_LINK.md
+**/INSTALL_LINK.md
+.env
