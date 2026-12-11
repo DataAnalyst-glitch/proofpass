@@ -21,7 +21,7 @@
 
 ## Open risks carried into Phase 1
 1. Desk resolvers lack a server-side agent check (P360-17, MEDIUM).
-2. PRIVACY.md wording vs D-009 (P360-18, MEDIUM; owner approval needed).
+2. the privacy note wording (internal note, not included in this repository) vs D-009 (P360-18, MEDIUM; owner approval needed).
 3. Resolver and action-wrapper tests missing (P360-19).
 4. Golden P6/P10/P11 were not run live in Phase 0 (later runs: docs/eval/).
 5. Demo-site expiry must fall after the judging window (owner to confirm the dates).

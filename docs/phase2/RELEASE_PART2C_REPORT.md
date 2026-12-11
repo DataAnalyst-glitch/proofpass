@@ -8,8 +8,8 @@
 | 3 statusSentence | DONE | D-045; 4 states unit-tested; production 2.2.0+; P1 x3 and P3 x3 in fresh chats, 6/6 PASS (`docs/eval/GOLDEN_P1_P3_RELEASE_2C.md`) |
 | 4 Fresh-install blocked-source Desk | DONE (wording and link only); scheduled-run reading not recorded in this report | `docs/ops/S1_BLOCK_ANALYSIS.md` section 7. No scheduled run has fired on production yet (only a manual run on 2026-12-09 20:47 UTC, 0 of 2 ok) |
 | 5 Load sample cases | DONE; button not clicked in a clean ADV | D-046; 11 new tests; core run live against a throwaway JSM project PPZT (created and deleted; ADV and PPW untouched): create 3, second click 0, remove 3 |
-| 6 Distribution check | DONE | ToS not required for Sharing with a link (RULES_AUDIT section D) |
-| 7 Rules audit | DONE | `docs/submission/RULES_AUDIT.md` |
+| 6 Distribution check | DONE | ToS not required for Sharing with a link (rules audit, section D; internal note, not included in this repository) |
+| 7 Rules audit | DONE | rules audit (internal note, not included in this repository) |
 | 8 Judge guide | DONE | path (a) with Load sample cases, path (c) = CONTACT_EMAIL placeholder |
 | 9 Reviews, smoke, docs, commit | DONE | qa-verifier READY (319/319; defects 1-2 fixed), security-reviewer PASS (no critical/high; confirm step and ADV-only guard added); D-037 smoke PASS on production 2.4.0 and again on 2.6.0 |
 
@@ -32,5 +32,5 @@ No new scopes or egress; sample data fictional; KVS holds issue keys only. Optio
 1. Run the `/mcp` steps, then task 1 (production MCP proof) decides whether "Best app with Atlassian MCP" is a credible alternative; recommended bonus stays Best Agents.
 2. Test Load sample cases once on a clean second site (ADV + PPW created by hand).
 3. Terms of Service: leave "Not provided" (not required) or add it yourself.
-4. Fill CONTACT_EMAIL in the judge guide; copy the install link into INSTALL_LINK.md.
+4. Fill CONTACT_EMAIL in the judge guide; copy the install link into the submission notes (internal note, not included in this repository).
 5. Remove the scheduled-run gap: read the Desk after the next daily run (about 2026-12-10 20:47 UTC if it follows the manual run) and add the result to S1_BLOCK_ANALYSIS section 7.

@@ -20,7 +20,7 @@ Method: `grep -nE "\b(ADV|PPW)\b|P360"`; P360 hits are only Jira keys in comment
 Not touched: scheduledTrigger (`dailySourceCheck`) and the MCP tool `get-official-sources` read public source state only, no project. Student panel (`portal.js`) takes the request key from the invocation context, no project key; it only needs the consultancy name for display.
 
 ## Fixtures / data (stay as they are)
-- `packs/au-500.sample-cases.json`: ADV-1..ADV-10 request keys (demo fixtures; sample-case creation uses the *created* keys, not these).
+- `app/packs/au-500.sample-cases.json`: ADV-1..ADV-10 request keys (demo fixtures; sample-case creation uses the *created* keys, not these).
 - Tests: ~25 test files use ADV/PPW fixtures - kept; defaults must keep them green.
 - `tools/seed-demo.mjs`, `tools/p360.mjs`: dev tooling for the demo site / build Jira, not shipped in the app.
 

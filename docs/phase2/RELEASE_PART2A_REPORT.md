@@ -3,7 +3,7 @@
 Development environment only. No production deploy, no install elsewhere, no Distribution/Sharing change, no new scope, pvenkat untouched, nothing submitted on Devpost.
 
 ## Completed
-1. **Devpost form read**: docs/submission/SUBMISSION_FORM_FIELDS.md; checklist updated. One bonus prize only.
+1. **Devpost form read**: form field notes (internal note, not included in this repository); checklist updated. One bonus prize only.
 2. **Beta scope removed.** Live proof on SAMPLE ADV-2 (development install, upgraded to 6.x with --confirm-scopes): Confirm saved receipt rcpt-57fae883f4ae6753 and task PPW-5; student update published ("Published on 2026-12-10"). Restore: `seed-demo.mjs --reset-review --apply` (removed 1 receipt, 1 student update, 1 comment, 1 PPW task; case facts restored; dry run 0/0/0/0). Desk median-review metric reset via the in-app admin button (see final report for the check).
 3. **R1** (docs/ops/R1_BUILD_TIME_FALLBACK.md, D-042): S2 cannot re-base any rule; build-time capture fallback implemented and labelled on every surface.
 4. **Tests:** npm test 302 pass / 0 fail; eslint clean; forge lint no issues.

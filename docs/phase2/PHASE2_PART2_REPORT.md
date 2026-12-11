@@ -11,7 +11,7 @@ Date 2026-12-08 · App v5.6.0 (Forge development) · Demo site https://one-atlas
 | 4 Desk polish | Same UI Kit components and tokens throughout. Spinner while loading, an error SectionMessage, and an empty text for the new panels. Labelled RadioGroup, TextArea and Checkbox. Inputs are uncontrolled, because a controlled value dropped fast keystrokes in the live test. No PHASE or SPIKE labels in the UI; SAMPLE DATA badges are kept | `app/src/frontend/desk.jsx`, `portal.jsx` |
 | 5 Golden eval | P18 updated (before and after publish), P19 and P20 added, with unit tests | `docs/18`, `docs/eval/golden_eval_results.md`, `student-core.test.js` |
 | 6 Release | lint, tests, deploy, installs, live publish plus portal render, scoped reset | §3 |
-| 7 Owner check | One consolidated check: 18 steps, about 25 minutes | `docs/OWNER_CHECK_MASTER.md` |
+| 7 Owner check | One consolidated check: 18 steps, about 25 minutes | owner check list (internal note, not included in this repository) |
 
 ## 2. What the student sees (live, ADV-2, Simple English, SAMPLE)
 Portal → ADV-2 → Apps → ProofPass → **Updates from your counsellor**. The card has the lozenges "Simple English" and "SAMPLE DATA" and the line "Published 2026-12-08":

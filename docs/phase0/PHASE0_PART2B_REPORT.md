@@ -62,7 +62,7 @@ Live findings: (a) a platform-blocked prompt taints the whole chat, so use one p
 | Sev | Finding | Plan |
 |---|---|---|
 | MED (Sec M1) | Desk resolvers have no server-side agent/project check; no cooldown on checkSources | **P360-17** |
-| MED (Sec M2, rest) | PRIVACY.md / docs/05 wording conflicts with D-009 | **P360-18** (locked docs: owner approval + republish gist) |
+| MED (Sec M2, rest) | the privacy note (internal note, not included in this repository) / docs/05 wording conflicts with D-009 | **P360-18** (locked docs: owner approval + republish gist) |
 | MED (QA 3) | No tests for the action wrapper or the resolvers; UI hangs if invoke rejects (QA 11) | **P360-19** |
 | MED (QA 4) | Dossier noop never seen live; `fetchedAt` causes churn | **P360-15** (existing) |
 | LOW (QA 9/10, Sec L3) | Challenge-marker false positives; failed check overwrites last good hash; no body size cap | **P360-20** |

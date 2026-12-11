@@ -51,7 +51,7 @@ Unit tests assert the action outputs only; the LLM wording must be checked live.
 | 18 | Nothing sent to the student; internal notes only | not run live in this run | Not run live (unit test PASS) |
 
 
-## Phase 2 Part 2 additions — P18 (updated), P19, P20 (unit tests PASS; live LLM wording is checked in docs/OWNER_CHECK_MASTER.md)
+## Phase 2 Part 2 additions — P18 (updated), P19, P20 (unit tests PASS; live LLM wording is checked in the owner check list (internal note, not included in this repository))
 | # | Expected | Actual | PASS/FAIL |
 |---|---|---|---|
 | 18 | Before a publish: nothing sent. After an Approve & publish: "1 update published to the student portal…" | action output verified by unit test and QA script; not run in Rovo chat in this run | Not run live (unit test PASS) |
