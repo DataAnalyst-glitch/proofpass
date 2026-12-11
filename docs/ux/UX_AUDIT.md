@@ -23,8 +23,8 @@ Available, not needed: Tag, Badge, Icon, ButtonGroup, LinkButton, Pressable. Not
 | 9 | all | Jargon: "re-verify", "superseded", "fingerprint", "dossier", "Actions", "#". | major | yes (display wording only) |
 | 10 | all | Error state said "Something went wrong" with no next step; check-sources success had no message. | minor | yes |
 | 11 | e | Escape closes the window (works). Focus returns to the Review button (Live: Esc then Tab moved to the next control after the button, so focus was on the button). | minor | no change needed |
-| 12 | f | Student portal: the update panel has a heading and an empty-state text; not exercised live (needs a customer login). | not verified | Part 2 |
-| 13 | g | Student portal: official source links are inside the update text and are only linked if they match a stored citation (code). | not verified | Part 2 |
+| 12 | f | Student portal: the update panel has a heading and an empty-state text; not exercised live (needs a customer login). | Not exercised in this audit | Part 2 |
+| 13 | g | Student portal: official source links are inside the update text and are only linked if they match a stored citation (code). | Not exercised in this audit | Part 2 |
 | 14 | b | Case window: long, five tabs, no summary of "why flagged" at the top; each rule change repeats two quote boxes. | major (not a blocker) | not in Part 1, see Part 2 list |
 | 15 | all | SAMPLE DATA lozenge repeats on every row (kept: it is a required label). | minor | kept |
 
@@ -42,7 +42,7 @@ Available, not needed: Tag, Badge, Icon, ButtonGroup, LinkButton, Pressable. Not
 
 Honest read: click counts barely move because the Desk was already shallow. The gain is in time to decide (first-glance cue), in not hiding or alarming over the failed live check, and in not leaving the Desk by accident.
 
-## Not verified
+## Not measured in this audit
 - A full keyboard-only walk (Tab through every control) was not done; only open, Escape, focus return and Tab-after-close were checked in the browser.
 - Screen-reader labels: UI Kit Lozenge has no aria-label prop, so lozenges rely on their visible text. Button names include the case key ("Review ADV-5"). Not tested with a screen reader.
 - Student portal (tasks f, g): not exercised live.
@@ -62,7 +62,7 @@ Rules applied: one strong colour per section; red only for what needs action; ev
 | Every chip coloured, intake repeated in the chip and the column | Colour only for unreviewed rule changes, replaced decisions and "Needs counsellor confirmation"; all other facts neutral; intake chip removed from the table (the Intake column has it); a case with nothing else shows "Nothing flagged" |
 | SAMPLE DATA purple on every row | Purple once (page header); neutral on rows, card and window; label kept everywhere |
 | Sources summary lozenge green or grey | Neutral; blocked source still neutral with the plain sentence and date |
-Contrast and dark theme: all colours are Atlassian tokens (`color.text.danger`, `color.border.information`, `elevation.surface.sunken`), which are AA by design and switch with the theme. I did not measure contrast ratios and did not switch the site to dark theme: NOT VERIFIED.
+Contrast and dark theme: all colours are Atlassian tokens (`color.text.danger`, `color.border.information`, `elevation.surface.sunken`), which are AA by design and switch with the theme. I did not measure contrast ratios and did not switch the site to dark theme: not measured in this audit.
 
 ## Part 2 findings
 | # | Area | Finding | Severity | Fixed |
@@ -85,7 +85,7 @@ After publishing: "Published on <date>. ... ProofPass sends no email; the studen
 Checked in code: portal access is requester or participant only (`domain/case-view.js`, `domain/access.js`); no unpublish or notification code exists; the portal lists newest first.
 
 ## Student portal panel (live, SAMPLE ADV-2, temporary participant)
-Method: added the owner's admin account as participant, viewed the portal, removed it (participants 0 each time). Seen: published state (disclaimer box, SAMPLE DATA label, sent date, plain text, one official link) and empty state ("No updates from your counsellor yet. Your counsellor will post updates about your request here."). No internal note, decision receipt, follow-up task or staff text appeared in the panel or the request activity. The panel sits in the narrow right-hand column of the portal, so it is always "mobile width": text wraps cleanly. Reading level: short sentences, "your counsellor", no rule IDs. NOT VERIFIED: the one-link-per-row change was deployed after the last published-state view (I saw the empty state only); a phone-sized browser window; a real student login.
+Method: added the owner's admin account as participant, viewed the portal, removed it (participants 0 each time). Seen: published state (disclaimer box, SAMPLE DATA label, sent date, plain text, one official link) and empty state ("No updates from your counsellor yet. Your counsellor will post updates about your request here."). No internal note, decision receipt, follow-up task or staff text appeared in the panel or the request activity. The panel sits in the narrow right-hand column of the portal, so it is always "mobile width": text wraps cleanly. Reading level: short sentences, "your counsellor", no rule IDs. Not measured in this audit: the one-link-per-row change was deployed after the last published-state view (I saw the empty state only); a phone-sized browser window; a real student login.
 
 ## Keyboard and screen reader
 Done in the browser: Tab to the Review button, Enter opens the window and focus moves inside it, Tab then Enter expands the official wording, Escape closes, and focus returns to the "Review ADV-5" button (ring seen). Tab order on the Desk: Review, Open in Jira, then the metric "How is this counted?" buttons, then the table. Buttons carry the case key in their name ("Review ADV-5", "Open ADV-5 in Jira"); the read_page tree showed the tabs, the combobox "Your decision" and the buttons with names. NOT DONE: Tab through every tab and the publish step by keyboard end to end; a real screen reader; checking the Telugu checkbox label by keyboard.

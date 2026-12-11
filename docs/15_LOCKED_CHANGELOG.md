@@ -1,6 +1,6 @@
 # 15 — Locked version changelog
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists. This changelog is history.
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists. This changelog is history.
 
 ## v3.1 — (locked Dec 7, 2026, product owner: Venkat Pathuri)
 - D-007: renamed to ProofPass — Study Abroad Counsellor Desk; Rovo agent "ProofPass Copilot".

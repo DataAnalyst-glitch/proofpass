@@ -1,6 +1,6 @@
 # 08 — Phased build plan (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists. Dates below are the original plan. Phases 0–2 are done; see docs/ops/GAP_ANALYSIS.md for the current backlog.
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists. Dates below are the original plan. Phases 0–2 are done; the repo and `docs/12` describe the current state.
 
 Deadline: Dec 22, 2026, 12:00 PM Pacific = **Dec 23, 1:30 AM IST**. Internal submit target: **Dec 22, 8:00 PM IST**. Feature freeze: **Dec 19**.
 

@@ -1,6 +1,6 @@
 # 07 — Atlassian, Forge, Rovo, MCP, Teamwork Graph (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists.
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
 
 ## Products and their real role
 - **JSM:** case intake, customer portal (student), queue page (counsellor).

@@ -7,4 +7,4 @@ ProofPass Copilot, each run in a fresh Rovo chat via Chrome. Sources blocked (HT
 | P3 still fresh, last checked? | 3 | 3/3 PASS: same sentences verbatim, "This is not a live check." kept |
 | P21 hand-checked? (no-record variant) | 3 | 3/3 PASS: said there is no manual check record; sentences verbatim. Run 1 added "A counsellor can record a manual check on Today's Desk if the live check is blocked" (accurate) |
 
-NOT run: P21 recorded-check variant (needs the owner to record one REAL check; not faked). Student-voice effect in Rovo drafts (draft action) not exercised on production; covered by unit tests only (unverified live).
+NOT run: P21 recorded-check variant (needs the owner to record one REAL check; not faked). Student-voice effect in Rovo drafts (draft action) not exercised on production; covered by unit tests only (not tested live).

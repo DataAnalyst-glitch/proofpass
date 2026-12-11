@@ -1,13 +1,15 @@
 # ProofPass: every student's case, every rule change, one desk.
 
-**Category:** Apps for Specialized Industries (Codegeist 2026) · **Devpost:** _link to be added_ · **Video:** _link to be added_ · **Repo:** this repository
+**Category:** Apps for Specialized Industries (Codegeist 2026) · **Repo:** this repository
+
+Devpost: [link](LINK_TO_ADD)  Video: [link](LINK_TO_ADD)
 
 A Forge app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, ProofPass shows which students' cases are affected and why, records the counsellor's decision, and publishes only counsellor-approved updates to the student.
 
 ![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## 60-second check
-The install link is in the Devpost testing instructions, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE_DRAFT.md](docs/submission/JUDGE_GUIDE_DRAFT.md).
+The install link is in the Devpost testing instructions, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md).
 1. Install on a fresh Jira site as admin, create a Jira Service Management project (key `ADV`) and a Jira project (key `PPW`).
 2. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Keep the default keys `ADV` and `PPW` and save.
 3. Press **Load sample cases** (creates 3 fictional cases, [app/src/resolvers/sample-core.js](app/src/resolvers/sample-core.js)).
@@ -52,9 +54,9 @@ All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](d
 | Presentation | This page, the [README](README.md), the video, [docs/CHANGELOG.md](docs/CHANGELOG.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md) |
 
 ## Honest notes
-- The Home Affairs site sometimes answers automated reads with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it labels the source "Live check blocked" and shows a clearly marked build-time capture instead. Either outcome is correct.
+- The official site's own bot protection can block shared cloud addresses, so the Home Affairs site sometimes answers automated reads with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it labels the source "Live check blocked" and shows a clearly marked build-time capture instead. Either outcome is correct.
 - All cases are fictional, labelled SAMPLE DATA.
 - The Rovo agent may count 5 cases where the Desk shows 6: cases that only have checklist items to re-check are not in the agent's affected-case list.
-- Rovo's own safety filter blocks visa-outcome questions before the agent sees them ([golden results](docs/eval/golden_eval_results.md), rows marked "platform"). ProofPass never predicts outcomes either.
+- Rovo's built-in safeguards are a first layer; ProofPass's own hard rules (no outcome predictions, grounded answers only) are a second layer ([golden results](docs/eval/golden_eval_results.md), rows marked "platform").
 - Setup can be edited by a Jira admin but not reset to the unsaved state.
 - Who built what: [docs/authorship.md](docs/authorship.md).

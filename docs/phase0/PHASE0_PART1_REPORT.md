@@ -11,7 +11,7 @@
 | Forge app installs on JSM + Jira site | **PASS** | `forge install` → "✔ Install in Jira complete!"; `forge install list`: installation `22d0ac73-6b4e-4262-9e98-808476109bbd`, development, pvenkat.atlassian.net: Jira, version 2, Up-to-date | Stop; fix environment |
 | `queuePage` renders, reads JSM requests | **PASS** | Owner Check 1 (Chrome, admin): ADV → Queues → "Today's Desk" (DEV tag), "PHASE 0 SPIKE" label, heading "Today's Desk — 5 most recent requests", row `ADV-1 \| SAMPLE DATA – Test Student – AU 500 case \| To Do`; no errors, no allow-access prompt | `jira:projectPage` |
 | Portal request panel visible to a customer account | **PASS** | Owner Check 2 (Edge, customer A (SAMPLE)): portal ADV-1 right sidebar "Apps → ProofPass → ProofPass: your case view (PHASE 0 SPIKE) — ADV-1"; no errors, no loading hang | Approved next step as public JSM comment |
-| …scoped to own request (non-participant sees nothing) | **NOT VERIFIED** | Server-side check implemented and unit-tested (6 access tests), but not exercised live with a second, non-participant customer. Deferred to Phase 1 by owner. | Same as above |
+| …scoped to own request (non-participant sees nothing) | **Not tested in this phase** | Server-side check implemented and unit-tested (6 access tests), but not exercised live with a second, non-participant customer. Deferred to Phase 1 by owner. | Same as above |
 
 ## 2. App identity
 
@@ -78,7 +78,7 @@ Housekeeping: deleted empty `proofpass_locked_v3_1/` and `PROOFPASS_LOCKED_V3_1_
 All Forge CLI 16.1.0 commands ran on Node v26.14.0 and printed only "Warning: Forge CLI supports Node.js 22.x or 24.x." **No failure attributable to Node 26 was seen.** The deployed function runtime is `nodejs24.x` (Forge-hosted), independent of local Node. Local tests rely on Node's ESM syntax detection (Node ≥ 22.12).
 
 ## 10. Gaps, risks and notes
-- **Non-participant negative test:** NOT VERIFIED live (deferred to Phase 1, needs a second test customer).
+- **Non-participant negative test:** Not tested live in this phase (deferred to Phase 1, needs a second test customer).
 - **Build-tracking Jira (P360) and the Atlassian Rovo MCP for Claude Code (preflight B3)** are not set up; this Part 1 work has no Jira issues. CLAUDE.md requires them. Tracked here as a local record only.
 - **qa-verifier / security-reviewer subagents not run** for this part.
 - **Official-source URLs/access date** are in §11 rather than docs/12, because lock docs were not to be modified in this task.

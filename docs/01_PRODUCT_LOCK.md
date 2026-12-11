@@ -1,6 +1,6 @@
 # 01 — Product Lock (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists.
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
 
 ## 1. Identity
 **Name:** ProofPass
@@ -28,7 +28,7 @@ A counsellor handles dozens of student cases. Each depends on documents, deadlin
 | Today's Desk (queue page) | Daily counsellor usage |
 | Evidence Intelligence Engine (generic) | Main differentiation |
 | Australia Student visa (500) pack — primary | Real, recent official rule change to demo |
-| ~~UK Student route pack — stretch, data only~~ **Roadmap, not built** (D-040/D-041; see docs/ops/UK_AND_MARKETPLACE_FEASIBILITY.md) | Would prove the engine is generic |
+| ~~UK Student route pack — stretch, data only~~ **Roadmap, not built** (D-040/D-041) | Would prove the engine is generic |
 | Human approval + Decision Receipt | Trust and accountability |
 | Evidence checklist: status per item, no documents, no percentage (**the readiness-percentage rubric is Roadmap, not built**) | Clear done/missing view |
 | Rovo counsellor agent + actions | Native Atlassian intelligence; Best Agents bonus |
@@ -37,7 +37,7 @@ A counsellor handles dozens of student cases. Each depends on documents, deadlin
 
 ## 5. Conditional (only if Phase 0 proves it cheaply; never at the cost of core)
 - `rovo:mcp` exposing the same actions as tools → Best App with Atlassian MCP bonus.
-- Marketplace listing submission → Best Marketplace published app bonus. **Not pursued** (D-011, D-040); see docs/ops/UK_AND_MARKETPLACE_FEASIBILITY.md.
+- Marketplace listing submission → Best Marketplace published app bonus. **Not pursued** (D-011, D-040).
 - Teamwork Graph: only if a genuinely useful, working integration exists. Default: not built.
 
 ## 6. DO NOT BUILD (this hackathon)

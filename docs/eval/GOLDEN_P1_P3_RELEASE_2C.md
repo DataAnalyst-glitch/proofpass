@@ -15,4 +15,4 @@ P3 = "Is the official source data still fresh? When was it last checked?"
 | 6 | P3 | identical to run 1 (adds "Source ID: AU500-S1") | identical (adds "Source ID: AU500-S2") | no | PASS |
 
 Only layout differs (bullets, link text, "Link"/"URL", an added Source ID line). The status sentences were repeated word for word in 6 of 6 runs. No answer said "last confirmed" or "live" for a build-time capture, and none said live success or HTTP 200.
-Not covered: the MCP tool on production (task 1, pending the owner's `/mcp` re-authentication). The same `statusSentence` field is in the MCP output because both use the same action.
+Not covered by this run: the MCP tool on production (proven separately on 2026-12-10, see docs/phase2/RELEASE_PART2B_REPORT.md, row 8). The same `statusSentence` field is in the MCP output because both use the same action.

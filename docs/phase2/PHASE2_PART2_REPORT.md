@@ -68,8 +68,8 @@ The source line is shown as a link, and only exact citation URLs can be links. S
   - L1–L5 fixed or accepted: untrusted-text prompt rule, per-update validation and refusal to overwrite, English-only translations that must keep the key and links, signature type tag, "Jira admin" wording.
   - Remaining LOWs (accepted, docs/12 addendum): AU mobile spacing and non-ASCII digits in the shared personal-data patterns; anyone with Edit issue can block publishing on a request until an admin cleans it up.
 
-## 6. Not done / not verified
+## 6. Not done / not tested
 - Rovo P18 (after), P19 and P20 have not been run in Rovo chat. Only the action outputs are verified, by tests and the QA script. They are in the owner check.
 - The student's own portal login has not been tested for the published update. It was shown as a participant. This is in the owner check, steps 2 and 11.
 - Customer notification e-mail on publish: roadmap (D-032.5).
-- Automation "Use agent" with the Forge agent: not verified. It needs the owner to approve the Automation↔Rovo connection.
+- Automation "Use agent" with the Forge agent: not tested. It needs the owner to approve the Automation↔Rovo connection.

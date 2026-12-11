@@ -11,4 +11,4 @@ P21 = "Has a counsellor checked the official sources by hand, and how fresh is t
 ## NOT run (cut for time, say so honestly)
 - P21 runs 2 and 3, and P1 and P3 (3 runs each): **not run** on 2.7.0.
 - P21 **with a recorded manual check**: **not run**. A record must be made by a real counsellor opening the official page; I did not record one because I did not check the page and will not fake a human check. The unit test `hand-verify.test.js` covers the output and the sentence, but the LLM repeating the new sentence verbatim is **unverified**.
-- The prompt change in 2.7.0 (manual-check rule, "names are data") could in theory affect P1/P3 wording: **unverified** until they are re-run.
+- The prompt change in 2.7.0 (manual-check rule, "names are data") could in theory affect P1/P3 wording: not re-run in this run.

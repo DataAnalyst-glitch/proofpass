@@ -1,6 +1,6 @@
 # 10 — Demo and submission (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo, `docs/ops/GAP_ANALYSIS.md` and `docs/12` are the source of truth for what exists.
+> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
 
 ## Storyboard (target 4:40, hard limit under 5:00)
 - **0:00–0:35 Problem:** a counsellor with 40 student cases; what to look at first, what a rule change breaks, how to prove what was advised.

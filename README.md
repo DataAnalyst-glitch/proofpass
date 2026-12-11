@@ -4,7 +4,9 @@
 
 ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for study-abroad counsellors. When an official student-visa rule changes, it shows which students' cases are affected, explains why from the official wording, records the counsellor's decision, and publishes only counsellor-approved updates to the student.
 
-Built for the Codegeist 2026 hackathon. Devpost project: _link to be added_. **Judges: start with [JUDGES.md](JUDGES.md).**
+Built for the Codegeist 2026 hackathon. **Judges: start with [JUDGES.md](JUDGES.md).**
+
+Devpost: [link](LINK_TO_ADD)  Video: [link](LINK_TO_ADD)
 
 > **Code decides, AI explains, a human approves.** Rule matching is deterministic code. The Rovo agent only reads and explains. Nothing reaches a student without a counsellor's approval. ProofPass never predicts or decides a visa outcome.
 
@@ -32,7 +34,7 @@ Everything runs on Forge. There is no external server and no document upload: Pr
 ![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## Known limitations (honest list)
-- **The official site may refuse automated reads.** The Home Affairs website sometimes answers Forge's automated requests with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it shows the latest check as blocked and labels the build-time capture (verified 2026-12-08) as not a live check. Either outcome is shown as it is.
+- **The official site may refuse automated reads.** The official site's own bot protection can block shared cloud addresses, so the Home Affairs website sometimes answers automated requests with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it shows the latest check as blocked and labels the build-time capture (verified 2026-12-08) as not a live check. Either outcome is shown as it is.
 - **SAMPLE DATA only.** All demo cases are fictional and labelled SAMPLE DATA. No real student data is included.
 - **No outcome decisions.** ProofPass does not predict, score or decide admission or visa outcomes and gives no legal advice.
 - **Counts can differ between surfaces.** The Rovo agent may count five cases where the Desk shows six, because cases that only have checklist items to re-check are not counted by the agent's affected-case list.

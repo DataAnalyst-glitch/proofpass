@@ -9,9 +9,9 @@
 | 3 | Portal request panel visible to a customer, scoped to own request | **PASS** | OWNER CHECK 2 (owner sees own ADV-1 panel); OWNER CHECK A (student2: ADV-2 panel only, ADV-1 = JSM No Access); unit test "non-participant gets nothing"; fails closed | Public JSM comment |
 | 4 | Forge fetch of one Home Affairs page + hash | **PASS** | OWNER CHECK B: S1 8f5c1e0d67fc / S2 7c4fe0af630f stable across two checks; egress immi.homeaffairs.gov.au only. Blocked/empty pages now flagged `check_failed` (v3.4.0) | Manual check with archived snapshot |
 | 5 | `rovo:agent` + one action invoked from Rovo | **PASS** | Demo site: agent listed in Rovo; golden P1/P2/P5/P7/P9/P12/P8b PASS (owner); `forge logs`: `get-official-sources: ok` ×5, `get-case-snapshot: refused` ×1 | Drop Best Agents target |
-| 6 | `rovo:mcp` tool invoked | **NOT VERIFIED (deferred)** | D-011: MCP target deferred, no time spent (allowed scope cut #1) | Drop MCP target |
+| 6 | `rovo:mcp` tool invoked | **Not tested in this phase (deferred)** | D-011: MCP target deferred in Phase 0 (allowed scope cut #1); proven later, see docs/mcp/MCP_SETUP.md | Drop MCP target |
 | 7 | Confluence page write from the app | **PASS** | OWNER CHECK B: PPDOS page 491521 created (v1) then updated (v2), one page. Churn → P360-15 | Static page once |
-| 8 | Marketplace vendor account available | **NOT VERIFIED (deferred)** | D-011: Marketplace deferred (allowed scope cut #2). Distribution "Sharing" works for portal customers | Drop Marketplace target |
+| 8 | Marketplace vendor account available | **Not tested in this phase (deferred)** | D-011: Marketplace deferred (allowed scope cut #2). Distribution "Sharing" works for portal customers | Drop Marketplace target |
 
 ## Never-cut items (docs/08) — status after Phase 0
 - **Approval-before-write / idempotency:** no write paths yet. All Rovo actions are GET, and Phase 0 makes no Jira writes. These are Phase 3 build items.
@@ -23,7 +23,7 @@
 1. Desk resolvers lack a server-side agent check (P360-17, MEDIUM).
 2. PRIVACY.md wording vs D-009 (P360-18, MEDIUM; owner approval needed).
 3. Resolver and action-wrapper tests missing (P360-19).
-4. Golden P6/P10/P11 not yet run live (OWNER CHECK D).
+4. Golden P6/P10/P11 were not run live in Phase 0 (later runs: docs/eval/).
 5. Demo-site expiry must fall after the judging window (owner to confirm the dates).
 
 ## Recommendation: **GO for Phase 1** (conditional)
