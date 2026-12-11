@@ -10,6 +10,7 @@ import { buildStudentDraft } from '../student-update.js';
 import { AGENT_PERMISSION } from '../guard.js';
 import { pack, samples, memKvs, clock, okFetch, searchResponse } from '../../resolvers/__tests__/helpers.js';
 
+const V2_DEFAULTS = { signOff: '', greetingStyle: 'default', alertDays: [14, 7, 3] };
 const good = { consultancyName: 'Acme Study Abroad', caseProjectKey: 'STU', taskProjectKey: 'FUP', country: 'AU-500' };
 const PROJECTS = [
   { key: 'ADV', name: 'Advisory', type: 'service_desk' },
@@ -21,6 +22,7 @@ const PROJECTS = [
 test('no saved config -> exactly today\'s defaults (ADV / PPW, Australia 500)', async () => {
   const c = await loadConfig(memKvs());
   assert.deepEqual({ ...c }, { ...DEFAULT_CONFIG, saved: false });
+  assert.deepEqual(c.alertDays, [14, 7, 3]);
   assert.equal(c.caseProjectKey, 'ADV');
   assert.equal(c.taskProjectKey, 'PPW');
 });
@@ -28,7 +30,7 @@ test('no saved config -> exactly today\'s defaults (ADV / PPW, Australia 500)', 
 test('a saved config is read back; a corrupt stored value falls back to the defaults', async () => {
   const kvs = memKvs();
   await saveConfig(kvs, validateConfig(good).config);
-  assert.deepEqual(await loadConfig(kvs), { ...good, saved: true });
+  assert.deepEqual(await loadConfig(kvs), { ...good, ...V2_DEFAULTS, saved: true });
   await kvs.set(CONFIG_KEY, { consultancyName: '<script>', caseProjectKey: 'x', taskProjectKey: 1 });
   assert.equal((await loadConfig(kvs)).saved, false);
   const broken = { ...memKvs(), get: async () => { throw new Error('storage down'); } };
@@ -67,7 +69,7 @@ test('saveSetup: a Jira admin saves; the config is stored under ONE key with bus
   const r = await h.saveSetup({ payload: good, context: ctx('ADV') });
   assert.equal(r.ok, true);
   assert.equal(r.needsReopen, true);
-  assert.deepEqual(await kvs.get(CONFIG_KEY), good);
+  assert.deepEqual(await kvs.get(CONFIG_KEY), { ...good, ...V2_DEFAULTS });
   assert.ok(!logs.join('\n').includes('Acme'), 'the business name is not logged');
 });
 
@@ -97,7 +99,10 @@ test('getSetup: admin gets config + projects + countries; a non-admin only learn
   assert.equal(a.projects.length, 4);
   assert.equal(a.countries[0].label, 'Australia – Student visa 500');
   const n = await deskHandlers({ admin: false }).h.getSetup({ context: ctx('ADV') });
-  assert.deepEqual(n, { isAdmin: false, saved: false });
+  assert.equal(n.isAdmin, false);
+  assert.equal(n.saved, false);
+  assert.equal(n.projects, undefined);
+  assert.equal(n.countries, undefined);
 });
 
 test('Desk: defaults still work from ADV; after Setup the Desk works from the new case project only and shows the name', async () => {

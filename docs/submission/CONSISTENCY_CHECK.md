@@ -44,3 +44,10 @@ Fixed: publish button and confirmation labels, publish notice text, tab names (D
 - New user-visible features to keep consistent with the video and Devpost text: Setup screen and checklist (admin), consultancy name on the Desk header and in student updates ("From <name>."), "Record my check" (manual check, separate from live checks, 7 days), richer empty state in the student panel.
 - Unchanged and still true: FIVE rule changes, 6 GET Rovo actions, 1 read-only MCP tool, 7 scopes, one egress host. No "student profile", "CRM" or "Teamwork Graph" wording was added.
 - **Not yet verified on production** until the smoke check in docs/ux/SMOKE_2026-12-11.md is recorded. The video script was not changed.
+
+## Update after D-052 / Setup v2 (2026-12-11)
+- New admin settings: student greeting (fixed choice), sign-off, deadline alert days. Still true: FIVE rule changes, 6 GET Rovo actions, 1 read-only MCP tool, 7 scopes, one egress host; no "student profile", "CRM" or "Teamwork Graph" wording.
+- The greeting cannot use the student's name (ProofPass holds none). Do not claim personalised greetings in the video or Devpost text.
+- "Deadline" means the intake month only. Do not call it a visa or application deadline.
+- The custom document checklist was NOT built; do not claim it.
+- The deployed version is only valid after the 2.8.0 smoke (docs/ux/SMOKE_2_8_0.md).

@@ -8,6 +8,7 @@ Status: written from the code (2026-12-11). Production smoke of this path: see d
 | 2 | Create a Jira Service Management project for cases (any key, e.g. `STU`) and a Jira project for follow-up tasks (any key, e.g. `OPS`). | Jira admin | Manual (ProofPass never creates projects) |
 | 3 | Open Today's Desk from the case project (Queues, then Apps). | Counsellor/admin | Manual |
 | 4 | As Jira admin the Desk shows "Welcome to ProofPass: finish setup". Enter the consultancy name, pick the case project (service projects only) and the task project, keep the country pack, Save. | Jira admin | Manual form; validation and the admin check run on the server |
+| 4b | In the same form, optionally set the student greeting (fixed choice), a one-line sign-off and up to 3 deadline alert days (default 14, 7, 3). The Desk shows an "Intake starts in N days" badge when a case's intake month is inside those days. | Jira admin | Manual form; validated on the server |
 | 5 | If setup was saved while opened from another project, reopen the Desk from the saved case project. | Admin | Manual (the page tells you) |
 | 6 | Setup checklist on the Desk shows what is done, to do, unknown. | Anyone with Desk access | Automatic (read only for non-admins) |
 | 7 | No cases yet: "Load sample cases" creates 3 SAMPLE DATA requests (removable). Or raise a real request in the case project. | Agent | Manual click; creation is automatic and idempotent |
@@ -15,6 +16,9 @@ Status: written from the code (2026-12-11). Production smoke of this path: see d
 | 9 | Counsellor reviews a flagged case, records a decision (Confirm / Correct / Reject). Confirm creates ONE follow-up task in the task project. | Counsellor | Manual decision; task creation automatic and idempotent |
 | 10 | Counsellor previews and approves a student update ("Approve & publish"). Students see only approved updates, with the consultancy name in the text. | Counsellor | Manual approval (a human approves every student-visible change) |
 | 11 | Optional: open Rovo Chat and choose "ProofPass Copilot". Needs a Rovo-enabled plan. | Counsellor | Manual; ProofPass cannot check the plan or the agent list |
+
+## Not built (v2 cut)
+- A custom document checklist per consultancy (D-052 describes the design). Today every consultancy uses the pack's checklist items.
 
 ## What stays manual
 - Installing the app, creating both projects, the portal request type students use, giving agents their JSM licences, Rovo plan and agent access.

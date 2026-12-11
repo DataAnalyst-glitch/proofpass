@@ -4,7 +4,7 @@
 // page is opened in (P360-17). Fails closed. The project key comes from the invocation context only.
 import { requireAgent, rateLimit, NOT_AGENT } from '../domain/guard.js';
 import { checkSetup, buildSetupChecklist } from '../domain/setup.js';
-import { loadConfig, saveConfig, validateConfig, COUNTRIES } from '../domain/config.js';
+import { loadConfig, saveConfig, validateConfig, COUNTRIES, GREETINGS } from '../domain/config.js';
 import { buildDesk } from '../domain/desk-model.js';
 import { buildDossierBody, planDossierWrite, DOSSIER_SPACE_KEY, DOSSIER_TITLE } from '../domain/dossier.js';
 import { runLiveCheck, loadEngineState } from './live-check.js';
@@ -19,6 +19,8 @@ export const SETUP_LIMIT = Object.freeze({ name: 'setup-write', limit: 10, windo
 export const HAND_LIMIT = Object.freeze({ name: 'hand-write', limit: 10, windowMs: 60 * 1000 });
 export const DOSSIER_LIMIT = Object.freeze({ name: 'dossier-write', limit: 3, windowMs: 60 * 1000 });
 
+const GREETING_OPTIONS = Object.entries(GREETINGS).map(([id, g]) => ({ id, label: g.label }));
+const voiceOf = (config) => ({ greetingStyle: config.greetingStyle, signOff: config.signOff });
 const errorMessage = (e) => (e instanceof Error ? e.message.slice(0, 200) : 'Unknown error');
 
 // deps: { pack, kvs, now, log, fetchPage, allowedHost,
@@ -56,7 +58,7 @@ export const makeDeskHandlers = (deps) => {
     const marked = jira.getCaseIssue ? ((await kvs.get(markerKey(projectKey)))?.keys ?? []).filter((k) => !have.has(k)).slice(0, 3) : [];
     const extra = (await Promise.all(marked.map((k) => jira.getCaseIssue(k).catch(() => null)))).filter(Boolean);
     const cases = toCaseRecords({ issues: [...(found?.issues ?? []), ...extra] });
-    const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: await loadAggregates(kvs, pack.packId), receiptKey: await signingKey(kvs), handRecords: await loadHandRecords(kvs, pack) });
+    const out = buildDesk({ pack, changes, sourceStates, cases, now: now(), aggregates: await loadAggregates(kvs, pack.packId), receiptKey: await signingKey(kvs), handRecords: await loadHandRecords(kvs, pack), alertDays: (await loadConfig(kvs)).alertDays });
     log(`getDesk pack=${pack.packId} changes=${changes.length} cases=${out.cases.length} needingReview=${out.metrics.casesNeedingReview} reviewed=${out.metrics.ruleChangesReviewed} reVerify=${out.metrics.itemsToReVerify}`);
     return out;
   };
@@ -124,11 +126,11 @@ export const makeDeskHandlers = (deps) => {
     }),
 
     // Student updates (Phase 2 Part 2): deterministic drafts (read-only) and the explicit Approve & publish.
-    draftStudentUpdate: agentOnly('draftStudentUpdate', async ({ payload, projectKey, config }) => draftStudentUpdate({ pack, payload, projectKey, desk, consultancyName: config.consultancyName })),
+    draftStudentUpdate: agentOnly('draftStudentUpdate', async ({ payload, projectKey, config }) => draftStudentUpdate({ pack, payload, projectKey, desk, consultancyName: config.consultancyName, voice: voiceOf(config) })),
     publishStudentUpdate: agentOnly('publishStudentUpdate', async ({ payload, projectKey, config }) => {
       const limitedOut = await limited(WRITE_LIMIT);
       if (limitedOut) return limitedOut;
-      const r = await publishStudentUpdate({ pack, payload, projectKey, kvs, now, log, jira, desk, consultancyName: config.consultancyName });
+      const r = await publishStudentUpdate({ pack, payload, projectKey, kvs, now, log, jira, desk, consultancyName: config.consultancyName, voice: voiceOf(config) });
       if (!r.published && !r.alreadyPublished) log(`publishStudentUpdate refused${r.code ? ` (${r.code})` : ''}`);
       return r;
     }),
@@ -159,9 +161,11 @@ export const makeDeskHandlers = (deps) => {
       try {
         const config = await loadConfig(kvs);
         const isAdmin = await jira.isSiteAdmin().catch(() => false);
-        if (!isAdmin) return { isAdmin: false, saved: config.saved };
+        const view = { consultancyName: config.consultancyName, caseProjectKey: config.caseProjectKey, taskProjectKey: config.taskProjectKey, country: config.country, signOff: config.signOff, greetingStyle: config.greetingStyle, alertDays: config.alertDays };
+        // Non-admins get the saved values read-only (business settings, no personal data), never the project list.
+        if (!isAdmin) return { isAdmin: false, saved: config.saved, config: view, greetings: GREETING_OPTIONS };
         const projects = await jira.listProjects().catch(() => null);
-        return { isAdmin: true, saved: config.saved, config: { consultancyName: config.consultancyName, caseProjectKey: config.caseProjectKey, taskProjectKey: config.taskProjectKey, country: config.country }, projects, countries: COUNTRIES, openedFrom: context?.extension?.project?.key ?? null };
+        return { isAdmin: true, saved: config.saved, config: view, greetings: GREETING_OPTIONS, projects, countries: COUNTRIES, openedFrom: context?.extension?.project?.key ?? null };
       } catch (error) {
         log(`getSetup failed: ${errorMessage(error)}`);
         return { error: 'ProofPass could not load the setup. Nothing was changed.' };

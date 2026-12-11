@@ -55,7 +55,7 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
   const deskFor = async () => {
     const { changes, sourceStates } = await loadEngineState({ pack, kvs });
     const cases = toCaseRecords(await jira.searchCases(await projectKeyNow()));
-    return buildDesk({ pack, changes, sourceStates, cases, now: now().toISOString(), receiptKey: await signingKey(kvs) });
+    return buildDesk({ pack, changes, sourceStates, cases, now: now().toISOString(), receiptKey: await signingKey(kvs), alertDays: (await loadConfig(kvs)).alertDays });
   };
   const isAgent = async () => (await requireAgent({ projectKey: await projectKeyNow(), getMyPermissions: jira.getMyPermissions })).ok;
 
@@ -79,7 +79,7 @@ export const makeActions = ({ pack, kvs, jira, now, log, logError }) => {
         const desk = await deskFor();
         const c = desk.cases.find((x) => x.requestKey === requestKey);
         if (!c) return { requestKey, found: false, reason: 'This case has no ProofPass data yet.' };
-        const d = buildStudentDraft({ pack, c, sources: desk.sources, variant, consultancyName: config.consultancyName });
+        const d = buildStudentDraft({ pack, c, sources: desk.sources, variant, consultancyName: config.consultancyName, greetingStyle: config.greetingStyle, signOff: config.signOff });
         return {
           requestKey,
           label: DRAFT_LABEL,

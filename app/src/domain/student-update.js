@@ -2,12 +2,13 @@
 // CONFIRMED Decision Receipts, its checklist and the official sources. No AI, no outcome wording (D-009).
 // Nothing here publishes: publishing is a separate, explicit counsellor action.
 import { STUDENT_DISCLAIMER } from '../engine/index.js';
+import { GREETINGS } from './config.js';
 
 export const DRAFT_LABEL = 'Draft — needs counsellor approval';
 const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
 
 // c: a case from buildDesk; sources: desk.sources; variant: 'english' | 'simple'.
-export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english', consultancyName = '' }) => {
+export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english', consultancyName = '', greetingStyle = 'default', signOff = '' }) => {
   const su = pack.studentUpdate;
   const v = variant === 'simple' ? 'simple' : 'english';
   const t = su.variants[v];
@@ -33,6 +34,7 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english', 
   const lines = [
     ...(c.sampleData ? ['SAMPLE DATA.'] : []),
     ...(consultancyName ? [`From ${consultancyName}.`] : []),
+    ...(GREETINGS[greetingStyle]?.text ? [GREETINGS[greetingStyle].text] : []),
     t.intro.replace('{requestKey}', c.requestKey),
     '',
     ...(topics.length ? [t.reviewedHeading, ...topics.map((x) => `- ${x}`)] : [t.nothingReviewed]),
@@ -42,6 +44,7 @@ export const buildStudentDraft = ({ pack, c, sources = [], variant = 'english', 
     '',
     t.sourcesHeading,
     ...citations.map((x) => `- ${x.title}: ${x.url}${x.lastConfirmedAt ? ` (last confirmed ${day(x.lastConfirmedAt)})` : buildTimeAt.has(x.url) ? ` (verified from the official page at build time on ${day(buildTimeAt.get(x.url))})` : ''}`),
+    ...(signOff ? ['', signOff] : []),
     '',
     STUDENT_DISCLAIMER,
   ];

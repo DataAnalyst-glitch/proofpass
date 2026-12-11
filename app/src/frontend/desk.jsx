@@ -32,7 +32,7 @@ import ForgeReconciler, {
   RadioGroup,
   xcss,
 } from '@forge/react';
-import { invoke, rovo } from '@forge/bridge';
+import { invoke, rovo, view } from '@forge/bridge';
 
 // Display only: every value (impact, rank, chips, checklist status) is computed server-side.
 const tile = xcss({ backgroundColor: 'elevation.surface.sunken', padding: 'space.200', borderRadius: 'border.radius.200', minWidth: '200px' });
@@ -303,7 +303,7 @@ const ResetMetrics = ({ onDone }) => {
 };
 
 // Colour only what needs action (unreviewed or replaced decisions, counsellor confirmation); every other fact stays neutral.
-const ACTION_KINDS = ['affected', 'superseded', 'confirm'];
+const ACTION_KINDS = ['affected', 'superseded', 'confirm', 'deadline'];
 const Chips = ({ chips, hide = [] }) => chips.filter((c) => !hide.includes(c.kind)).length === 0 ? <Text color="color.text.subtle">Nothing flagged</Text> : (
   <Inline space="space.050" shouldWrap>
     {chips.filter((c) => !hide.includes(c.kind)).map((c) => (
@@ -847,13 +847,17 @@ const SetupForm = ({ setup, onSaved, onCancel }) => {
   const [caseKey, setCaseKey] = useState(initialCase);
   const [taskKey, setTaskKey] = useState(projects.some((p) => p.key === setup.config.taskProjectKey) ? setup.config.taskProjectKey : null);
   const [country, setCountry] = useState(setup.config.country);
+  const [signOff, setSignOff] = useState(setup.config.signOff ?? '');
+  const [greeting, setGreeting] = useState(setup.config.greetingStyle ?? 'default');
+  const [alertDays, setAlertDays] = useState((setup.config.alertDays ?? [14, 7, 3]).join(', '));
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const taskOptions = projects.filter((p) => p.key !== caseKey).map(projectOption);
   const countryOptions = setup.countries.map((c) => ({ label: c.label, value: c.id }));
+  const greetingOptions = (setup.greetings ?? []).map((g) => ({ label: g.label, value: g.id }));
   const save = async () => {
     setBusy(true);
-    const r = await invoke('saveSetup', { consultancyName: name, caseProjectKey: caseKey, taskProjectKey: taskKey, country });
+    const r = await invoke('saveSetup', { consultancyName: name, caseProjectKey: caseKey, taskProjectKey: taskKey, country, signOff, greetingStyle: greeting, alertDays });
     setBusy(false);
     setResult(r);
     if (r?.ok) onSaved(r);
@@ -875,6 +879,23 @@ const SetupForm = ({ setup, onSaved, onCancel }) => {
       <Stack space="space.050">
         <Label labelFor="setup-country">Country pack</Label>
         <Select inputId="setup-country" options={countryOptions} value={countryOptions.find((o) => o.value === country) ?? null} onChange={(o) => setCountry(o?.value ?? country)} />
+      </Stack>
+      <Heading as="h4" size="small">Messages to students</Heading>
+      <Stack space="space.050">
+        <Label labelFor="setup-greeting">Greeting</Label>
+        <Select inputId="setup-greeting" options={greetingOptions} value={greetingOptions.find((o) => o.value === greeting) ?? null} onChange={(o) => setGreeting(o?.value ?? 'default')} />
+        <Text size="small" color="color.text.subtle">A fixed choice. ProofPass never stores a student's name, so the greeting cannot use one.</Text>
+      </Stack>
+      <Stack space="space.050">
+        <Label labelFor="setup-signoff">Sign-off (one line, optional)</Label>
+        <Textfield id="setup-signoff" value={signOff} maxLength={80} onChange={(e) => setSignOff(e.target.value)} />
+        <Text size="small" color="color.text.subtle">Shown at the end of every student update, for example "Warm regards, Team Sunrise". Plain text, at most 80 characters. The counsellor still approves every message.</Text>
+      </Stack>
+      <Heading as="h4" size="small">Deadline alerts</Heading>
+      <Stack space="space.050">
+        <Label labelFor="setup-alerts">Alert days before the intake month starts</Label>
+        <Textfield id="setup-alerts" value={alertDays} onChange={(e) => setAlertDays(e.target.value)} />
+        <Text size="small" color="color.text.subtle">Up to 3 whole numbers from 1 to 60, for example 14, 7, 3. A case whose intake month starts within these days shows a badge and ranks higher on the Desk. The intake month is the only deadline ProofPass knows.</Text>
       </Stack>
       {result?.error && <SectionMessage appearance="error"><Text>{result.error}</Text></SectionMessage>}
       <Inline space="space.100">
@@ -984,10 +1005,11 @@ const CHECK_LOZENGE = {
   sample: ['new', 'SAMPLE DATA only'],
   manual: ['default', 'Not checked by ProofPass'],
 };
-const SetupChecklist = ({ desk, isAdmin, onOpenSetup, onReload }) => (
+const SetupChecklist = ({ desk, isAdmin, settings, onOpenSetup, onReload }) => (
   <Stack space="space.100">
     <Heading as="h3" size="medium">Setup checklist</Heading>
     {!isAdmin && <Text color="color.text.subtle">Read only. A Jira admin can change the setup.</Text>}
+    {!isAdmin && settings?.config && <SettingsReadOnly config={settings.config} greetings={settings.greetings} />}
     {desk.setupChecklist.map((item) => (
       <Stack key={item.id} space="space.050">
         <Inline space="space.100" alignBlock="center" shouldWrap>
@@ -1002,11 +1024,31 @@ const SetupChecklist = ({ desk, isAdmin, onOpenSetup, onReload }) => (
   </Stack>
 );
 
+const SavedNotice = ({ note, siteUrl }) => (note ? (
+  <SectionMessage appearance="success" title="Saved">
+    <Stack space="space.050">
+      <Text>{note.needsReopen ? `Open Today's Desk from the ${note.key} project to work on your cases.` : 'Your setup is saved and in use.'}</Text>
+      {note.needsReopen && siteUrl && <Inline><Link href={`${siteUrl}/jira/servicedesk/projects/${note.key}/queues`}>{`Open the ${note.key} project queues, then choose Today's Desk`}</Link></Inline>}
+    </Stack>
+  </SectionMessage>
+) : null);
+
+// Saved values, read only (shown to people who are not Jira admins).
+const SettingsReadOnly = ({ config, greetings }) => (
+  <Stack space="space.050">
+    <Text color="color.text.subtle">Current setup (read only)</Text>
+    <Text>{`Consultancy: ${config.consultancyName || 'not set'} · case project ${config.caseProjectKey} · task project ${config.taskProjectKey}`}</Text>
+    <Text>{`Student greeting: ${(greetings ?? []).find((g) => g.id === config.greetingStyle)?.label ?? 'Standard'} · sign-off: ${config.signOff || 'none'}`}</Text>
+    <Text>{`Deadline alert days: ${(config.alertDays ?? []).join(', ')}`}</Text>
+  </Stack>
+);
+
 // ---------- page ----------
 const App = () => {
   const [setupInfo, setSetupInfo] = useState(null);
   const [showSetup, setShowSetup] = useState(false);
   const [savedNote, setSavedNote] = useState(null);
+  const [siteUrl, setSiteUrl] = useState(null);
   const [desk, setDesk] = useState(null);
   const [openKey, setOpenKey] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -1022,10 +1064,11 @@ const App = () => {
   };
   useEffect(() => {
     load();
+    view.getContext().then((c) => setSiteUrl(typeof c?.siteUrl === 'string' ? c.siteUrl.replace(/\/$/, '') : null)).catch(() => {});
   }, []);
   const onSetupSaved = async (r) => {
     setShowSetup(false);
-    setSavedNote(r.needsReopen ? `Setup saved. Open Today's Desk from the ${r.config.caseProjectKey} project to work on your cases.` : 'Setup saved.');
+    setSavedNote({ key: r.config.caseProjectKey, needsReopen: r.needsReopen });
     await loadSetup();
     setDesk(await invoke('getDesk'));
   };
@@ -1078,6 +1121,7 @@ const App = () => {
     return (
       <Stack space="space.200">
         <Heading size="large">{desk.consultancyName ? `${desk.consultancyName} · Today's Desk` : "Today's Desk"}</Heading>
+        <SavedNotice note={savedNote} siteUrl={siteUrl} />
         <SetupMessage setup={desk.setup} />
         {isAdmin && <Inline><Button onClick={() => setShowSetup(true)}>Change ProofPass Setup</Button></Inline>}
       </Stack>
@@ -1195,7 +1239,7 @@ const App = () => {
         <Text color="color.text.subtle">A flagged case needs counsellor review; ProofPass never decides outcomes. Students see only what their counsellor approves.</Text>
       </Stack>
 
-      {savedNote && <SectionMessage appearance="success"><Text>{savedNote}</Text></SectionMessage>}
+      <SavedNotice note={savedNote} siteUrl={siteUrl} />
       {isAdmin && !setupInfo.saved && (
         <SectionMessage appearance="information" title="Welcome to ProofPass: finish setup">
           <Stack space="space.100">
@@ -1205,7 +1249,7 @@ const App = () => {
         </SectionMessage>
       )}
       {desk.setup && <SetupMessage setup={desk.setup} />}
-      {desk.setupChecklist && <SetupChecklist desk={desk} isAdmin={isAdmin} onOpenSetup={() => setShowSetup(true)} onReload={load} />}
+      {desk.setupChecklist && <SetupChecklist desk={desk} isAdmin={isAdmin} settings={setupInfo} onOpenSetup={() => setShowSetup(true)} onReload={load} />}
 
       {needing > 0 && top ? (
         <Box xcss={startCard}>

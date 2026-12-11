@@ -27,9 +27,9 @@ modules:
       prompt: resource:agent-resource;copilot-prompt.txt
       conversationStarters:
         - Which cases are affected by the 2 October 2026 Student visa rule change?
-        - Why is ADV-5 flagged on Today's Desk?
+        - Which cases need review today, and why?
         - Which official AU Student visa (500) sources do we track, and are they up to date?
-        - Draft a student update for ADV-1 about the official source check
+        - Draft a student update about the latest official source check
       actions:
         - get-official-sources
         - get-case-snapshot
@@ -53,13 +53,13 @@ modules:
       name: Get case snapshot
       function: act-case-snapshot
       actionVerb: GET
-      description: Status, pack, labels and checklist state for one case (JSM request key, e.g. ADV-1). Refuses if the calling user cannot view it. No personal data.
+      description: Status, pack, labels and checklist state for one case (JSM request key as shown on Today's Desk). Refuses if the calling user cannot view it. No personal data.
       inputs:
         requestKey:
           title: Request key
           type: string
           required: true
-          description: The JSM request key of the case, for example ADV-1.
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
     - key: draft-student-update
       name: Draft student update
       function: act-draft-update
@@ -70,7 +70,7 @@ modules:
           title: Request key
           type: string
           required: true
-          description: The JSM request key of the case, for example ADV-1.
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
         topic:
           title: Topic
           type: string
@@ -96,24 +96,24 @@ modules:
       name: Explain case impact
       function: act-explain-impact
       actionVerb: GET
-      description: Counsellors only. Why one case (JSM request key, e.g. ADV-5) is flagged on Today's Desk - matched facts, missing facts, official evidence and checklist items to re-verify. Refuses if the caller cannot view it.
+      description: Counsellors only. Why one case (JSM request key as shown on Today's Desk) is flagged on Today's Desk - matched facts, missing facts, official evidence and checklist items to re-verify. Refuses if the caller cannot view it.
       inputs:
         requestKey:
           title: Request key
           type: string
           required: true
-          description: The JSM request key of the case, for example ADV-5.
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
     - key: get-case-receipts
       name: Get case decision receipts
       function: act-case-receipts
       actionVerb: GET
-      description: Counsellors only. Decision Receipts for one case (e.g. ADV-5) - what the counsellor decided and why, evidence, follow-up task, superseded decisions, and whether anything was sent to the student.
+      description: Counsellors only. Decision Receipts for one case (the key of a case on Today's Desk) - what the counsellor decided and why, evidence, follow-up task, superseded decisions, and whether anything was sent to the student.
       inputs:
         requestKey:
           title: Request key
           type: string
           required: true
-          description: The JSM request key of the case, for example ADV-5.
+          description: The JSM request key of the case, for example the key of a case shown on Today's Desk.
   scheduledTrigger:
     - key: proofpass-daily-source-check
       function: daily-source-check

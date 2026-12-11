@@ -20,18 +20,18 @@ const checkKey = (requestKey, projectKey) => {
 };
 
 // deps: { pack, kvs, now, log, jira, desk(projectKey) }
-export const draftStudentUpdate = async ({ pack, payload, projectKey, desk, consultancyName = '' }) => {
+export const draftStudentUpdate = async ({ pack, payload, projectKey, desk, consultancyName = '', voice = {} }) => {
   const bad = checkKey(payload.requestKey, projectKey);
   if (bad) return refuse(bad);
   const d = await desk(projectKey);
   const c = findCase(d, payload.requestKey);
   if (!c) return refuse('This request is not on Today\'s Desk.');
-  const english = buildStudentDraft({ pack, c, sources: d.sources, variant: 'english', consultancyName });
-  const simple = buildStudentDraft({ pack, c, sources: d.sources, variant: 'simple', consultancyName });
+  const english = buildStudentDraft({ pack, c, sources: d.sources, variant: 'english', consultancyName, ...voice });
+  const simple = buildStudentDraft({ pack, c, sources: d.sources, variant: 'simple', consultancyName, ...voice });
   return { english, simple, translatePrompt: translatePrompt(english.text), published: c.studentUpdates };
 };
 
-export const publishStudentUpdate = async ({ pack, payload, projectKey, kvs, now, log = () => {}, jira, desk, consultancyName = '' }) => {
+export const publishStudentUpdate = async ({ pack, payload, projectKey, kvs, now, log = () => {}, jira, desk, consultancyName = '', voice = {} }) => {
   const { requestKey } = payload;
   const bad = checkKey(requestKey, projectKey);
   if (bad) return refuse(bad);
@@ -52,7 +52,7 @@ export const publishStudentUpdate = async ({ pack, payload, projectKey, kvs, now
     const d = await desk(projectKey);
     const c = findCase(d, requestKey);
     if (!c) return refuse('This request is not on Today\'s Desk.');
-    const draft = buildStudentDraft({ pack, c, sources: d.sources, variant, consultancyName });
+    const draft = buildStudentDraft({ pack, c, sources: d.sources, variant, consultancyName, ...voice });
     if (screenStudentText(draft.text, { allowedUrls: draft.citations.map((x) => x.url) }).length) return refuse('The draft could not be checked for publishing. Nothing was published.');
     const key = await signingKey(kvs, { create: true });
     const got = await jira.getIssueProperty(requestKey, STUDENT_UPDATES_PROPERTY);

@@ -23,7 +23,7 @@ WHEN THE OFFICIAL SITE BLOCKS THE CHECK
 The Home Affairs site refuses automated checks from Atlassian's cloud (HTTP 403), so on a fresh site both sources read "Live check blocked". ProofPass never bypasses a block. The five rule changes are shown from a labelled build-time capture: "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. This is not a live check." An Open official page link lets you check the page yourself.
 
 OPTIONAL
-A Jira admin can press Set up ProofPass on the Desk to save a business name and use other project keys instead of ADV and PPW. The Setup checklist on the Desk shows what is done. In the Official sources table, Record my check opens the official page and the wording to look for; the result shows as a Manual check (never a live check) for 7 days.
+A Jira admin can press Set up ProofPass on the Desk to save a business name and use other project keys instead of ADV and PPW. Setup also has a student greeting, a sign-off line and deadline alert days (a badge when an intake month is near). The Setup checklist on the Desk shows what is done. In the Official sources table, Record my check opens the official page and the wording to look for; the result shows as a Manual check (never a live check) for 7 days.
 
 WHAT YOU CANNOT TRY
 The sample cases are plain Jira requests, not raised through the customer portal, so the student portal panel has nothing to show for them. To see the student view, raise your own request in the ADV customer portal from a second login, then as counsellor press Review on it and open the Case facts tab to add facts.
