@@ -259,10 +259,10 @@ const evidenceRef = (e) => ({
   now: { label: e.live.label, url: e.live.url, effectiveFrom: e.live.effectiveFrom, quote: e.live.quote },
 });
 
-// Universities the counsellor recorded (D-057): name, status and the official admissions page, built from the pack list and
+// Universities the counsellor recorded (D-057): university (the name; the key must NOT be `name`, which the PII guard blocks), status and the official admissions page, built from the pack list and
 // the case's enum ids (never free text). Omitted when empty. Links only: nothing is compared, ordered by merit or scored.
 const UNI_NOTE = 'Recorded by the counsellor. Check each official admissions page.';
-const withUniversities = (c) => (c.universities?.length ? { universities: c.universities.map((u) => ({ name: u.name, status: u.status, officialPageUrl: u.url })) } : {});
+const withUniversities = (c) => (c.universities?.length ? { universities: c.universities.map((u) => ({ university: u.name, status: u.status, officialPageUrl: u.url })) } : {});
 
 // desk: output of buildDesk. effectiveFrom (optional, YYYY-MM-DD) filters rule changes by their start date.
 export const affectedCasesOutput = (desk, { effectiveFrom } = {}) => {

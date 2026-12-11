@@ -4,7 +4,7 @@ Every figure below was counted from this repository. Run the command from the re
 
 | What | Value | Command |
 |---|---|---|
-| Unit tests passing | 381 (0 failing) | `cd app && npm test` (look for `pass 381`, `fail 0`) |
+| Unit tests passing | 382 (0 failing) | `cd app && npm test` (look for `pass 382`, `fail 0`) |
 | Rovo agent actions, all read-only (`GET`) | 6 | `grep -c "actionVerb: GET" app/manifest.yml` |
 | Rovo MCP tools | 1 (`get-official-sources`) | `grep -A3 "tools:" app/manifest.yml` (the `rovo:mcp` module) |
 | External hosts (Forge fetch) | 1 (`immi.homeaffairs.gov.au`) | `grep -A4 "^remotes:" app/manifest.yml` |

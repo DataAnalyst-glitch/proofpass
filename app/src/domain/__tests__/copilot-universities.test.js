@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildDesk } from '../desk-model.js';
-import { affectedCasesOutput, explainCaseOutput, caseSnapshot } from '../copilot.js';
+import { makeActions } from '../../actions/action-core.js';
+import { AGENT_PERMISSION } from '../guard.js';
+import { affectedCasesOutput, explainCaseOutput, caseSnapshot, findPii } from '../copilot.js';
 import { runLiveCheck, loadEngineState } from '../../resolvers/live-check.js';
-import { pack, samples, memKvs, clock, okFetch, appDir } from '../../resolvers/__tests__/helpers.js';
+import { pack, samples, memKvs, clock, okFetch, searchResponse, appDir } from '../../resolvers/__tests__/helpers.js';
 
 const FORBIDDEN = /\b(chance|chances|likely|likelihood|probability|probable|score|scores|rank|ranks|ranked|ranking|rankings|best|top|recommend|recommends|recommended|recommendation)\b/i;
 const DOMAINS = { anu: 'anu.edu.au', melbourne: 'unimelb.edu.au', sydney: 'sydney.edu.au', unsw: 'unsw.edu.au', queensland: 'uq.edu.au', monash: 'monash.edu', uwa: 'uwa.edu.au', adelaide: 'adelaide.edu.au' };
@@ -24,8 +26,8 @@ const deskWith = async (withField) => {
 test('explain-case-impact: universities (name, status, official page) and a note when recorded; absent otherwise', async () => {
   const withU = explainCaseOutput(await deskWith(true), 'ADV-5');
   assert.deepEqual(withU.universities, [
-    { name: 'The University of Melbourne', status: 'applied', officialPageUrl: pack.universities.find((u) => u.id === 'melbourne').admissionsUrl },
-    { name: 'The University of Queensland', status: 'applied', officialPageUrl: pack.universities.find((u) => u.id === 'queensland').admissionsUrl },
+    { university: 'The University of Melbourne', status: 'applied', officialPageUrl: pack.universities.find((u) => u.id === 'melbourne').admissionsUrl },
+    { university: 'The University of Queensland', status: 'applied', officialPageUrl: pack.universities.find((u) => u.id === 'queensland').admissionsUrl },
   ]);
   assert.equal(withU.universitiesNote, 'Recorded by the counsellor. Check each official admissions page.');
   const without = explainCaseOutput(await deskWith(false), 'ADV-5');
@@ -85,4 +87,32 @@ test('manifest unchanged: 6 GET actions, 1 MCP tool, 7 scopes, one egress host',
   assert.equal(m.split('scopes:')[1].split('external:')[0].match(/- [a-z:.-]+/g).length, 7);
   assert.deepEqual(m.split('external:')[1].match(/[a-z0-9.-]+\.[a-z]{2,}/g).filter((h) => h.includes('.gov.au')), ['immi.homeaffairs.gov.au']);
   assert.equal((m.match(/rovo:mcp:/g) ?? []).length, 1);
+});
+
+// Regression (2.13.0 incident): the real action handlers run every output through the PII guard, which blocks any
+// object key called `name`. The first version of this field used that key, so BOTH actions answered
+// "Output blocked by ProofPass privacy guard." for every question once a case had a university.
+test('REGRESSION: the real action handlers return the universities and are not blocked by the PII guard', async () => {
+  const kvs = memKvs();
+  const now = clock();
+  await runLiveCheck({ pack, fetchPage: okFetch(), allowedHost: 'immi.homeaffairs.gov.au', kvs, now });
+  const errors = [];
+  const cases = samples.cases.map((c) => (UNIS[c.requestKey] ? { ...c, facts: { ...c.facts, universities: UNIS[c.requestKey] } } : c));
+  const jira = {
+    getMyPermissions: async () => ({ permissions: { [AGENT_PERMISSION]: { havePermission: true }, BROWSE_PROJECTS: { havePermission: true } } }),
+    searchCases: async () => searchResponse(cases),
+    getIssue: async () => ({ ok: true, status: 'Open', projectKey: 'ADV', summary: 'SAMPLE DATA – Sample case' }),
+  };
+  const a = makeActions({ pack, kvs, jira, now: () => new Date(now()), log: () => {}, logError: (...x) => errors.push(x.join(' ')) });
+  const affected = await a.getAffectedCases({});
+  const explained = await a.explainCaseImpact({ requestKey: 'ADV-5' });
+  assert.deepEqual(errors, []);
+  assert.equal(affected.error, undefined);
+  assert.equal(explained.error, undefined);
+  assert.equal(explained.universities.length, 2);
+  assert.equal(explained.universities[0].university, 'The University of Melbourne');
+  assert.ok(affected.changes.flatMap((ch) => ch.affectedCases).some((x) => x.universities?.length === 2));
+  assert.deepEqual(findPii(affected), []);
+  assert.deepEqual(findPii(explained), []);
+  assert.equal((await a.explainCaseImpact({ requestKey: 'ADV-1' })).error, undefined);
 });
