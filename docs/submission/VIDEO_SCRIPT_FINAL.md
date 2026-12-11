@@ -33,7 +33,8 @@ Timeline estimate: ends at **4:20**, 10 seconds under the 4:30 limit (previous s
 2. **Restore first:** `node tools/seed-demo.mjs --reset-review --apply`, then `--reset-review` must show 0/0/0/0. The Desk header must read "6 Cases needing review" and "0 of 5 Rule changes reviewed". If it does not, stop and fix it before filming.
 3. **Do not press "Check sources now" during the take.**
 4. **Check the sources before recording, not during.** Open the Official sources table and read what it shows. The owner may press Check sources now once before the take (one attempt per source, 6-hour cooldown); never press it repeatedly to get a different result. Film what is on screen: blocked or confirmed. Shots 4, 8 and 10 each have a wording for both outcomes; read only the one that matches.
-5. **Do not claim the block is gone.** One test-install success on 2026-12-11 does not change production, which failed its scheduled checks on 2026-12-10 and 2026-12-11.
+5. **Every filmed case must have case facts.** A case without facts cannot be matched to rule changes and can make the reviewed counter read as fully reviewed (D-054). The sample cases all have facts.
+6. **Do not claim the block is gone.** One test-install success on 2026-12-11 does not change production, which failed its scheduled checks on 2026-12-10 and 2026-12-11.
 
 ## Honesty and consistency checks while recording
 - Say "five rule changes" and "six cases needing review". Do not say "six rule changes".

@@ -407,3 +407,11 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Deliberately NOT changed:** `changes[].reviewState`, which `domain/copilot.js` turns into "reviewed by counsellors" for the agent and MCP. Changing it would change agent text (evals not re-run). So with zero cases the agent can still say "reviewed by counsellors"; known residual, not fixed.
 - **Fix 2:** our own heading is shown only once Setup is saved; the configured state is unchanged.
 - **Scope:** no manifest, scope, module, pack or copy change elsewhere. Tests: `app/src/domain/__tests__/desk-display.test.js`. Forge counter 2.9.0 on production; "2.8.1" is the ProofPass release label.
+
+## D-054 — Known display residual: cases without case facts can read as fully reviewed (2026-12-11)
+- **Seen:** on the pvenkat test site (Forge 2.9.0) a real portal request (ADVX-4) with NO case facts showed "Cannot tell yet / No case facts yet", while the Desk footer and the "Rule changes reviewed" tile read "5 of 5" and "5 fully reviewed by counsellors", with no counsellor decision recorded.
+- **Cause:**  in  counts a rule change as reviewed when no case view has an impact that still needs a decision. A case with no facts has no matching impacts, so it never blocks "reviewed". This is the same vacuous logic as the zero-case fix of D-053, which only covers the case where there are no case views at all.
+- **Not fixed now:** feature freeze, and  is read by the agent and MCP text (), so a correct fix (for example, not counting a change reviewed unless a decision or a matched case exists) would change agent output and need an eval re-run.
+- **Who can see it:** only a project whose cases all lack case facts (or whose only facts-less cases are the ones that would otherwise hold a change open). A project with at least one case that has facts and matches a rule is not affected.
+- **Mitigation:** every demo and sample case has case facts; the judge guide, owner check, testing box and video filming rules tell the reader to add case facts in the Case facts tab. No code, manifest, pack or test change.
+- **Follow-up (needs product-owner approval):** count a rule change as reviewed only when a recorded decision exists for it, and re-run the agent evals.

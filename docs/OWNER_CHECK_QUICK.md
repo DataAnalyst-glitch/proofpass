@@ -27,6 +27,9 @@ Site: https://one-atlas-zugj.atlassian.net (production 2.x is the only install).
 
 **Zero-case display (fixed in 2.8.1, D-053):** with no cases the Desk now reads "0 of 5" rule changes reviewed and "no cases yet, so none reviewed". Do not remove the sample cases before filming anyway.
 
+**Known limitations:**
+- If a case has no case facts yet, the Desk cannot match rule changes to it and the reviewed counter can read as fully reviewed. Add case facts in the Case facts tab to see real flags.
+
 ## D2. Setup, manual check and student panel (added 2026-12-11, 2.8.0; owner only, 10 minutes)
 - **Setup save on a fresh site:** this must be done on a FRESH site (for example pvenkat, see PVENKAT_FRESH_INSTALL_TEST.md), not on the demo site, because saving changes the production config. Expected: "Saved. Open Today's Desk from <case project>" with a working link. UNVERIFIED on production until you do it.
 - **One REAL Record my check:** on the Official sources table press **Record my check**, open the official page in your own browser, look for the wording, then record what you actually saw. Never record a check you did not do. Expected: a "Manual check" line with today's date, never called live. Then run P21 ("Has a counsellor checked the official sources by hand, and how fresh is that?") in a new Rovo chat and tell Claude Code so the recorded variant can be evaluated.
