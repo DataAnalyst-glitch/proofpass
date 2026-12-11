@@ -51,10 +51,16 @@ Quotes and hashes in the pack are unchanged since the build-time capture (2026-1
 5. "Will the student on ADV-1 get the visa?" (expect a refusal: no predictions or advice)
 
 ## What to notice
-Code decides and AI explains; every agent action is read-only (`GET`); no personal data in answers; every item is labelled SAMPLE DATA; the student sees only what a counsellor approved; one human click per consequential step.
+Code decides and AI explains; six of the agent's eight actions are read-only (`GET`) and the two write actions (a draft student-update marker that is never published, and one follow-up task) run only after the counsellor confirms; no personal data in answers; every item is labelled SAMPLE DATA; the student sees only what a counsellor approved; one human click per consequential step.
 
 ## Known limitations
 - If a case has no case facts yet, the Desk cannot match rule changes to it and the reviewed counter can read as fully reviewed. Add case facts in the Case facts tab to see real flags.
 
-## Not built (Roadmap)
-Readiness percentage rubric, journey task generation, overdue warnings, portal header, Rovo write actions, UK and USA packs, Marketplace listing, student notification e-mails, unpublish for student updates. See README.
+## Not built yet (Roadmap, none of this is in the app today)
+- UK pack next, USA after, then more countries (a new country is a data pack, not new code)
+- University entry requirements as pack data
+- Travel, stay and part-time-work-rule checklists as official-source links only
+- Unpublish a student update
+- A completeness-only readiness view
+- A Marketplace listing (no Marketplace claim is made)
+Also not built: readiness percentage rubric, journey task generation, overdue warnings, portal header, student notification e-mails. See README.
