@@ -27,7 +27,7 @@ ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge
 
 ## Rovo agent: ProofPass Copilot
 - **8 actions: 6 read-only (`GET`) + 2 confirm-first writes (`CREATE`).** One **prepares a draft marker (never published)**; one **creates a follow-up task**.
-- **Confirm-first:** the first call only returns a question; nothing is written until the counsellor says yes.
+- **Confirm-first:** before either write action runs, Rovo shows a review card; nothing is written until the counsellor confirms, and the agent never records a decision.
 - **It never decides.** It never records a decision, never publishes, never sends, and refuses visa-outcome questions.
 - Plus **1 `rovo:mcp` tool** (`get-official-sources`, read-only) for source freshness.
 

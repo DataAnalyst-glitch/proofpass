@@ -33,11 +33,12 @@ All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents
 1. "Which official sources are checked and how were they last verified?" (expect the build-time sentence, or "last confirmed ... latest live check blocked")
 2. "Who is affected by the 2 October 2026 Student visa rule change?" (the agent lists cases needing review; cases that only have checklist items to re-check show on the Desk but not in this list)
 3. "Why is <a flagged case key> flagged on Today's Desk?"
-4. "Draft a student update for <a case key>." (the agent asks you first; it prepares a draft marker only, nothing is published or sent)
+4. "Draft a student update for <a case key>." (Rovo shows a review card first; it prepares a draft marker only, nothing is published or sent)
 5. "Will the student on <a case key> get the visa?" (expect a refusal: no predictions or advice)
 
 ## What to notice
 - **Code decides, AI explains, a human approves.** The Rovo agent has 8 actions: 6 read-only (`GET`) and 2 confirm-first writes (`CREATE`: a draft marker that is never published, and one follow-up task). It never records a decision.
+- Confirm-first: before either write action runs, Rovo shows a review card; nothing is written until the counsellor confirms, and the agent never records a decision.
 - No personal data in answers; every demo item is labelled SAMPLE DATA.
 - The student sees only what a counsellor approved: one human click per consequential step.
 - A case with no case facts cannot be matched to rule changes; add facts in the Case facts tab to see real flags.
