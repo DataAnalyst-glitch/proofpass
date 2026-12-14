@@ -44,7 +44,7 @@ The install link is in the Devpost form only, not in this repository. All demo d
 Optional: the counsellor records which Group of Eight universities a student is considering or has applied to ([app/src/engine/universities.js](app/src/engine/universities.js)); the case window shows them next to a flag with a link to each official admissions page. Links only: no scores, no rankings.
 
 ## Numbers
-All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 389 tests, 6 read-only + 2 confirm-first write agent actions (draft only, never publishes, never decides), 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
+All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](docs/NUMBERS.md): 396 tests, 6 read-only + 2 confirm-first write agent actions (draft only, never publishes, never decides), 1 MCP tool, 1 external host, 7 scopes, 5 rules in the pack.
 
 ## How the five judging criteria map to what to look at
 | Criterion | Look at |

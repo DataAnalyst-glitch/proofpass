@@ -1,9 +1,10 @@
 # ProofPass changelog (release labels; Forge's own deploy counter is separate)
 
-## 2.16.0 (development, awaiting production deploy) — 2026-12-14
+## 2.16.0 (production) — 2026-12-14
 - First-run guidance only. Setup: a welcome header with the three first steps, "Example:" hints, and a warning when no other Jira project exists for follow-up tasks.
 - Desk: a Getting started card (hidden after the first decision), a "Step 2: click Check sources now" message until a rule change is read, "Not checked yet" instead of "0 of 0", an automatic refresh after Load sample cases, a message in the case window when a case has no case facts, the student-view hint, and a friendly message when the optional Confluence page cannot be written.
 - Rovo note: if Rovo is not on your plan, the demo video shows the agent.
+- Production deploy 2026-12-14 ~17:30 UTC (app version 2.16.0): minor deploy, no new permission or consent, all installs Up-to-date.
 - Unchanged: manifest, scopes, egress, engine, receipts, agent actions, storage. 396 tests pass, 0 fail (7 new, `src/domain/__tests__/first-run.test.js`).
 
 ## 2.15.0 (production) — 2026-12-12 (D-058)
