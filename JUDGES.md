@@ -2,7 +2,7 @@
 
 **Category:** Apps for Specialized Industries (Codegeist 2026) · **Bonus:** Best Agents (Rovo)
 
-**Demo video (4:47, AI voice disclosed):** [watch on YouTube](https://youtu.be/d0AUeNhM-fY) · **Repo:** https://github.com/DataAnalyst-glitch/proofpass
+**Website:** https://dataanalyst-glitch.github.io/proofpass/ · **Demo video (4:47, AI voice disclosed):** [watch on YouTube](https://youtu.be/d0AUeNhM-fY) · **Repo:** https://github.com/DataAnalyst-glitch/proofpass
 
 A Forge app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, ProofPass shows which students' cases are affected and why, records the counsellor's decision, and publishes only counsellor-approved updates to the student.
 

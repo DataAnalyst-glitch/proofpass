@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofPass: every student's case, every rule change, one desk.</title>
+<meta name="description" content="ProofPass is an Atlassian Forge app for study-abroad counsellors. When an official student-visa rule changes, it shows which cases are affected and why, and publishes only counsellor-approved updates.">
+<style>
+:root{--navy:#0b1f3a;--blue:#0c66e4;--blue-d:#0055cc;--ink:#172b4d;--muted:#44546f;--line:#d0d6e0;--bg:#f7f8f9;--card:#fff;--tint:#e9f2ff;--amber:#fff4d6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue-d)}
+a:focus-visible,button:focus-visible,iframe:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:9}
+.skip:focus{left:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--navy);color:#fff;padding:64px 0 56px}
+.eyebrow{color:#f5c26b;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;margin:0 0 8px}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.1;margin:0 0 12px}
+.tag{font-size:clamp(1.1rem,2.6vw,1.5rem);color:#cfe1ff;margin:0 0 28px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:12px 22px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid #fff;color:#fff}
+.btn.primary{background:var(--blue);border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-d)}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.primary:hover{background:var(--blue-d)}
+main section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.7rem;margin:0 0 16px;color:var(--navy)}
+h3{font-size:1.1rem;margin:0 0 6px;color:var(--navy)}
+.lead{font-size:1.15rem;max-width:44em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.card p{margin:0}
+.three .card{border-top:4px solid var(--blue)}
+.video{position:relative;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+figure{margin:20px 0 0}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--tint);color:var(--navy)}
+.table-scroll{overflow-x:auto}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:.9em}
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:20px}
+.stat{background:var(--tint);border-radius:8px;padding:16px;text-align:center}
+.stat b{display:block;font-size:2rem;color:var(--blue-d);line-height:1.1}
+.limit{border-left:5px solid var(--blue)}
+.road{background:var(--amber);border:1px dashed #b38600;border-radius:8px;padding:16px 22px}
+.road li{margin:4px 0}
+footer{background:var(--navy);color:#cfe1ff;padding:32px 0;font-size:.92rem}
+footer a{color:#fff}
+footer p{margin:6px 0}
+@media (max-width:600px){header.hero{padding:44px 0 40px}main section{padding:36px 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Codegeist 2026 · Atlassian Forge · Best Agents (Rovo)</p>
+    <h1>ProofPass</h1>
+    <p class="tag">ProofPass: every student's case, every rule change, one desk.</p>
+    <div class="btns">
+      <a class="btn primary" href="#demo">Watch demo</a>
+      <a class="btn" href="https://github.com/DataAnalyst-glitch/proofpass">View code</a>
+      <a class="btn" href="https://github.com/DataAnalyst-glitch/proofpass/blob/main/docs/submission/JUDGE_GUIDE.md">Judge guide</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section aria-labelledby="problem">
+  <div class="wrap">
+    <h2 id="problem">The problem</h2>
+    <div class="grid three">
+      <div class="card"><h3>The counsellor</h3><p>Looks after dozens of students, each case shaped by personal facts, while the rules change on a government web page.</p></div>
+      <div class="card"><h3>The rule change</h3><p>When an official rule changes, nobody can say quickly which students are affected, so every case gets checked by hand.</p></div>
+      <div class="card"><h3>The student</h3><p>Needs a clear update, and should see only what their counsellor has approved.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <h2 id="demo-h">Demo video (4:47)</h2>
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/d0AUeNhM-fY" title="ProofPass demo video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p><a href="https://youtu.be/d0AUeNhM-fY">Open the video on YouTube</a>. The narration is an AI voice reading a script written by the owner.</p>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <div class="wrap">
+    <h2 id="how">How it works: code decides, AI explains, a human approves</h2>
+    <div class="grid three">
+      <div class="card"><h3>Code decides</h3><p>Rule matching is deterministic code. Each case's recorded facts are matched against the official rule changes.</p></div>
+      <div class="card"><h3>AI explains</h3><p>The Rovo agent reads and explains the same results with the official wording. It never decides a visa outcome.</p></div>
+      <div class="card"><h3>A human approves</h3><p>Nothing reaches a student until a counsellor approves it. Every decision leaves a signed receipt.</p></div>
+    </div>
+    <figure>
+      <img src="ProofPass_architecture.png" width="1600" height="900" loading="lazy" alt="Architecture diagram: an official source is read once a day by a Forge app that matches rules to cases, with a Rovo agent beside it, producing Today's Desk, a customer portal panel and a Confluence dossier page. One external host, no external backend.">
+      <figcaption>Forge-only: one external host (read-only), no external server.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="features">
+  <div class="wrap">
+    <h2 id="features">What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Today's Desk</h3><p>A Jira Service Management queue page that ranks every case by how many unreviewed rule changes match its facts, and says why.</p></div>
+      <div class="card"><h3>Why flagged</h3><p>Plain-language reasons next to the official wording, with a link to the official page.</p></div>
+      <div class="card"><h3>Decision Receipts</h3><p>The counsellor confirms, corrects or rejects each flagged change. ProofPass saves a signed receipt as an internal comment and creates one follow-up task.</p></div>
+      <div class="card"><h3>Student updates</h3><p>A draft in English or Simple English, previewed exactly as the student will see it, approved by the counsellor, then shown in a customer portal panel.</p></div>
+      <div class="card"><h3>Universities</h3><p>Group of Eight universities a student is considering, shown beside a flag with each official admissions link. Links only: no scores, no rankings.</p></div>
+      <div class="card"><h3>Rovo Copilot</h3><p>8 actions: 6 read-only and 2 confirm-first writes. Before either write runs, Rovo shows a review card; nothing is written until the counsellor confirms, and the agent never records a decision.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="atlassian">
+  <div class="wrap">
+    <h2 id="atlassian">Built on Atlassian</h2>
+    <div class="table-scroll">
+    <table>
+      <caption class="sr" style="position:absolute;left:-999px">Atlassian pieces used by ProofPass</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Used for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Jira Service Management queue page</th><td>Today's Desk, inside the queue the team already uses</td></tr>
+        <tr><th scope="row">Customer portal request panel</th><td>"Updates from your counsellor" for the student</td></tr>
+        <tr><th scope="row">Rovo agent (6 read-only + 2 confirm-first actions)</th><td>ProofPass Copilot: finds cases, explains a flag, prepares a draft marker or a follow-up task; never decides</td></tr>
+        <tr><th scope="row">Rovo MCP tool</th><td>One read-only tool, <code>get-official-sources</code></td></tr>
+        <tr><th scope="row">Scheduled trigger (daily)</th><td>Checks the official sources</td></tr>
+        <tr><th scope="row">Forge fetch, one allowed host</th><td><code>immi.homeaffairs.gov.au</code> only</td></tr>
+        <tr><th scope="row">Jira issue properties</th><td>Case facts and decision receipts stay in the customer's Jira</td></tr>
+        <tr><th scope="row">Confluence</th><td>A source dossier page written on request</td></tr>
+        <tr><th scope="row">Forge storage</th><td>Public source status, rule versions and anonymous review counts only</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Everything runs on Forge: no external server, no document upload, no passport, bank or identity data, and no personal data in storage or logs.</p>
+  </div>
+</section>
+
+<section aria-labelledby="trust">
+  <div class="wrap">
+    <h2 id="trust">Trust: two deliberate limits</h2>
+    <div class="grid">
+      <div class="card limit"><h3>Never bypass an official-source block</h3><p>If the official site refuses an automated read (HTTP 403), ProofPass shows the source as blocked and the rules come from a labelled build-time capture (2026-12-08), never called live. Blocked or confirmed are both correct behaviour.</p></div>
+      <div class="card limit"><h3>One country pack, on purpose</h3><p>Australia, Student visa 500. A new country is a data pack, not new code.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="proof">
+  <div class="wrap">
+    <h2 id="proof">Engineering proof</h2>
+    <div class="stats">
+      <div class="stat"><b>389</b>tests pass, 0 fail</div>
+      <div class="stat"><b>6 + 2</b>read-only + confirm-first actions</div>
+      <div class="stat"><b>1</b>MCP tool</div>
+      <div class="stat"><b>1</b>external host</div>
+    </div>
+    <ul>
+      <li>Production release 2.15.0; CI runs tests and lint on every push.</li>
+      <li>Numbered decision records: <a href="https://github.com/DataAnalyst-glitch/proofpass/blob/main/docs/12_RISKS_AND_DECISIONS.md">decisions log</a>. Verified counts: <a href="https://github.com/DataAnalyst-glitch/proofpass/blob/main/docs/NUMBERS.md">NUMBERS.md</a>.</li>
+      <li>Golden-prompt checks: fixed questions the Rovo agent must answer correctly, run by hand in fresh chats.</li>
+    </ul>
+    <figure>
+      <img src="ProofPass_harness.png" width="1920" height="1080" loading="lazy" alt="Slide titled How it was built: an engineering harness, listing six practices: numbered decision records, hard rules, 389 automated tests, golden-prompt checks, continuous integration, and claims verified against the manifest and code.">
+      <figcaption>How it was built: an engineering harness.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="road">
+  <div class="wrap">
+    <h2 id="road">Roadmap (not built yet)</h2>
+    <div class="road">
+      <p><strong>None of this is in the app or the video.</strong></p>
+      <ul>
+        <li>UK pack next, USA after (not built yet)</li>
+        <li>University entry requirements as pack data (not built yet)</li>
+        <li>Official-source checklists for travel, stay and part-time work: links only (not built yet)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>ProofPass</strong> · MIT licence, copyright 2026 Venkat Pathuri · <a href="https://github.com/DataAnalyst-glitch/proofpass">Source code</a> · <a href="https://github.com/DataAnalyst-glitch/proofpass/blob/main/JUDGES.md">JUDGES.md</a></p>
+    <p>All demo cases are fictional and labelled SAMPLE DATA. ProofPass is not legal or migration advice and never predicts or decides a visa outcome.</p>
+    <p>Built with AI assistance; the demo narration is an AI voice.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
 
 [![Watch the 4:47 demo video](docs/submission/ProofPass_devpost_thumbnail.jpg)](https://youtu.be/d0AUeNhM-fY)
 
-**[Watch the demo video (4:47, AI voice disclosed)](https://youtu.be/d0AUeNhM-fY)** · Built for Codegeist 2026 · **Judges: start with [JUDGES.md](JUDGES.md).**
+**Website: https://dataanalyst-glitch.github.io/proofpass/** · **[Watch the demo video (4:47, AI voice disclosed)](https://youtu.be/d0AUeNhM-fY)** · Built for Codegeist 2026 · **Judges: start with [JUDGES.md](JUDGES.md).**
 
 ## What it is
 ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, it **shows which students' cases are affected and why**, quotes the official wording, **records the counsellor's decision as a signed receipt**, and **publishes only counsellor-approved updates** to the student. A Rovo agent, **ProofPass Copilot**, explains the same data in chat.
