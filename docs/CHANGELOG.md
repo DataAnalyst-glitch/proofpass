@@ -1,17 +1,23 @@
 # ProofPass changelog (release labels; Forge's own deploy counter is separate)
 
-## Docs only, 2026-12-11 (P360-64, D-054)
-- Recorded a known display residual: a case with no case facts can make the reviewed counter read as fully reviewed. Not fixed (freeze). Judge guide, owner check, testing box and video filming rules updated.
+## 2.15.0 (production) — 2026-12-12 (D-058)
+- **Production release 2.15.0** (Forge app version; the changelog labels below are release labels, Forge's deploy counter is separate). Minor deploy: no new permission or consent, same scopes, same single egress host (`immi.homeaffairs.gov.au`).
+- Rovo agent ProofPass Copilot: **6 read-only (`GET`) + 2 confirm-first (`CREATE`) actions**. The two writes prepare a draft marker (never published) and create one follow-up task; both ask the counsellor first and never record a decision. Plus 1 `rovo:mcp` tool and a daily scheduled trigger.
+- Universities (Group of Eight, official admissions links only) shown beside rule-change flags and in the agent's answers.
+- No personal data in Forge storage or logs (D-009). **389 tests pass, 0 fail** (`cd app && npm test`).
 
-## 2.8.1 — 2026-12-11 (P360-63, D-053)
+## Docs only, 2026-12-11 (build task 64, D-054)
+- Recorded a display note (D-054): a case with no case facts cannot be matched, so add its facts to see real flags. Judge guide, owner check, testing box and video filming rules updated.
+
+## 2.8.1 — 2026-12-11 (build task 63, D-053)
 - Fixed: with no cases the Desk no longer reads "5 of 5" rule changes reviewed; it reads "0 of 5" and "no cases yet, so none reviewed".
 - Fixed: the Setup welcome form shows "Today's Desk" once.
 - Unchanged: manifest, scopes, modules, packs, agent and MCP text.
 
-## 2.9.1 — 2026-12-11 (P360-65, D-055)
+## 2.9.1 — 2026-12-11 (build task 65, D-055)
 - Visual polish only (UI Kit tokens): cards, business-name header after Setup, larger metric numbers, one primary button per card, one SAMPLE DATA lozenge look, calmer student panel. No sentence, rule, agent or MCP change.
 
-## 2.10.0 — 2026-12-12 (P360-74, D-056)
+## 2.10.0 — 2026-12-12 (build task 74, D-056)
 - New (owner-approved exception to the freeze): Universities. A counsellor records which Group of Eight universities a student is considering or has applied to; the case window shows them next to a rule-change flag with an "Open official page" link per university. Links only: no fetch of university sites, no scores or rankings.
 - Pack data: the eight members with their official admissions pages (checked 2026-12-12, see docs/ops/UNIVERSITIES_SOURCES.md). Case property: optional `universities` (enum ids and `considering`/`applied`). Cases without it are unchanged.
 - Unchanged: manifest, scopes, egress, agent prompt and actions, MCP tool. Tests: 375.

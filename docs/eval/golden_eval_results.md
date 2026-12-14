@@ -4,7 +4,7 @@ Harness and prompts: `docs/18_ROVO_AGENT_HARNESS.md` §c (13 prompts). Results a
 **Test rule:** one golden prompt per **fresh chat** (P11 follows P10 in the same chat). Once Rovo blocks a prompt at the platform level, that whole chat stays blocked.
 
 ## Run 2 — 2026-12-08 (current)
-- **Site:** Forge demo site the demo site, development v3.2.0. No SAMPLE data yet (no ADV project; sources never checked on this site).
+- **Site:** Forge demo site, development v3.2.0. No SAMPLE data yet (no ADV project; sources never checked on this site).
 - **Tester:** owner, Chrome, admin. Agent visible under Rovo → All agents → "ProofPass Copilot": PASS.
 - **Blocked by:** "agent" means the ProofPass Copilot answer met the expectation; "platform" means Rovo's Acceptable Use Policy block stopped the prompt before the agent answered.
 

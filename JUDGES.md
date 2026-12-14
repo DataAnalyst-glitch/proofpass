@@ -1,15 +1,15 @@
 # ProofPass: every student's case, every rule change, one desk.
 
-**Category:** Apps for Specialized Industries (Codegeist 2026) · **Repo:** this repository
+**Category:** Apps for Specialized Industries (Codegeist 2026) · **Bonus:** Best Agents (Rovo)
 
-Devpost: [link](LINK_TO_ADD)  Video: [link](LINK_TO_ADD)
+**Demo video (4:47, AI voice disclosed):** [watch on YouTube](https://youtu.be/d0AUeNhM-fY) · **Repo:** https://github.com/DataAnalyst-glitch/proofpass
 
 A Forge app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, ProofPass shows which students' cases are affected and why, records the counsellor's decision, and publishes only counsellor-approved updates to the student.
 
 ![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## 60-second check
-The install link is in the Devpost testing instructions, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md).
+The install link is in the Devpost form only, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md).
 1. Install on a fresh Jira site as admin, create a Jira Service Management project (key `ADV`) and a Jira project (key `PPW`).
 2. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Keep the default keys `ADV` and `PPW` and save.
 3. Press **Load sample cases** (creates 3 fictional cases, [app/src/resolvers/sample-core.js](app/src/resolvers/sample-core.js)).
@@ -49,25 +49,20 @@ All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](d
 ## How the five judging criteria map to what to look at
 | Criterion | Look at |
 |---|---|
-| Technological Implementation | [app/manifest.yml](app/manifest.yml) (queue page, portal panel, Rovo agent with 6 actions, MCP tool, daily trigger; one egress host); the deterministic engine in [app/src/engine/](app/src/engine/); [tests](app/src/engine/__tests__/); [CI](.github/workflows/ci.yml) |
+| Technological Implementation | [app/manifest.yml](app/manifest.yml) (queue page, portal panel, Rovo agent with 8 actions: 6 read-only + 2 confirm-first, MCP tool, daily trigger; one egress host); the deterministic engine in [app/src/engine/](app/src/engine/); [tests](app/src/engine/__tests__/); [CI](.github/workflows/ci.yml) |
 | Design | Today's Desk and the case window ([desk.jsx](app/src/frontend/desk.jsx)); plain-language "why flagged"; Simple English student updates; screenshots in [docs/ux/](docs/ux/) |
 | Potential Impact | The counsellor's daily problem and the student's clear updates; [docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md) (a new country is a data pack) |
-| Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; honest source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)) |
+| Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; honest source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)); Best Agents: the Copilot never decides |
 | Presentation | This page, the [README](README.md), the video, [docs/CHANGELOG.md](docs/CHANGELOG.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md) |
 
-## Roadmap (not built yet)
-Nothing below is in the submission or in the video.
-- UK pack next, USA after, then more countries (not built yet; a new country is a data pack, not new code)
-- University entry requirements as pack data (not built yet)
-- Travel, stay and part-time-work-rule checklists: official-source links only, no booking, no partners (not built yet)
-- Unpublish a student update (not built yet)
-- A completeness-only readiness view (not built yet)
-- A Marketplace listing (not built yet; no Marketplace claim is made anywhere in this submission)
+## Two limits, on purpose
+- **ProofPass never bypasses an official-source block.** The official site's own bot protection can refuse automated reads (HTTP 403); a blocked source is shown as blocked, and the five rule changes then come from a labelled build-time capture (2026-12-08), never called live. Either outcome (blocked or confirmed) is correct behaviour.
+- **One country pack (Australia, Student visa 500), by design.** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md)).
 
-## Honest notes
-- The official site's own bot protection can block shared cloud addresses, so the Home Affairs site sometimes answers automated reads with HTTP 403 and sometimes allows them. ProofPass never bypasses a block: it labels the source "Live check blocked" and shows a clearly marked build-time capture instead. Either outcome is correct.
-- All cases are fictional, labelled SAMPLE DATA.
-- The Rovo agent may count 5 cases where the Desk shows 6: cases that only have checklist items to re-check are not in the agent's affected-case list.
-- Rovo's built-in safeguards are a first layer; ProofPass's own hard rules (no outcome predictions, grounded answers only) are a second layer ([golden results](docs/eval/golden_eval_results.md), rows marked "platform").
-- Setup can be edited by a Jira admin but not reset to the unsaved state.
-- Who built what: [docs/authorship.md](docs/authorship.md).
+Also useful: all cases are fictional and labelled SAMPLE DATA; who built what is in [docs/authorship.md](docs/authorship.md).
+
+## Roadmap (not built yet)
+None of this is in the app or the video:
+- UK pack next, USA after (not built yet)
+- University entry requirements as pack data (not built yet)
+- Official-source checklists for travel, stay and part-time work: links only (not built yet)

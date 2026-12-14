@@ -1,7 +1,7 @@
 # 06 — Jira operating model
 
 ## Two distinct Jira workspaces
-1. **Build project** (suggested key `P360`): Claude Code engineering backlog, epics, stories, bugs, spikes, release gates. This tracks product development.
+1. **Build project** (suggested key `the build tracker`): Claude Code engineering backlog, epics, stories, bugs, spikes, release gates. This tracks product development.
 2. **Runtime JSM service project** (suggested key `ADV`): one request per student case + linked journey tasks. Never mix build tasks with student work.
 
 ## Build board

@@ -1,21 +1,21 @@
 # Phase 1 Part 2 report — ProofPass (2026-12-08)
 
-**Release:** app version 4.8.0 on the development environment, installed on the demo site (one-atlas-zugj, PRIMARY) and on pvenkat; both are "already at the latest version". The package is 0.5.0.
+**Release:** app version 4.8.0 on the development environment, installed on the demo site (PRIMARY) and on the build site; both are "already at the latest version". The package is 0.5.0.
 **Verdicts:** qa-verifier **READY** (6/6 PASS) · security-reviewer **PASS** (0 CRITICAL/HIGH; 1 MEDIUM fixed; LOWs in D-023).
 **Phase 2 was not started:** no Confirm/Correct/Reject, Decision Receipt, Jira task or student update. No Jira issue is created or edited, except the proofpass.case issue property.
 
 ## 1. What was built
-| P360 | What | Evidence |
+| the build tracker | What | Evidence |
 |---|---|---|
-| P360-17 | Every desk resolver (getDesk, checkNow, saveCaseFacts, saveChecklistItem, writeDossier) checks as the user that the caller is a `SERVICEDESK_AGENT` + `BROWSE_PROJECTS` of the context project, and fails closed. Fixed-window rate limits: 20 case writes/min, 3 dossier writes/min. 6 h cooldown on checks. | `domain/guard.js`, `resolvers/desk-core.js`; tests `guard.test.js`, `desk-core.test.js` |
-| P360-20 / D-019 | Live check: one daily scheduledTrigger, plus Check now for agents only outside the cooldown. One attempt per source with no retry, and the attempt is claimed before fetching. The User-Agent is honest: `ProofPass/0.5.0 (+contact)`. On a 403, challenge or timeout, the last confirmed result is kept and labelled. | `resolvers/live-check.js`; `live-check.test.js`; **live:** a real 403 at 02:47Z → "Last confirmed 2026-12-08 01:56 UTC (by the earlier impact check) · live check failed (blocked by the site, HTTP 403)" |
-| P360-26 / D-020 | `includesFamily` is split into `includesFamilyNow` (R4) and `familyJoinLater` (R5). Legacy values are migrated only through the pack map, never guessed. | pack 1.1.0; seed `--expected` VERIFY OK on the demo site, expected == actual, 0 mismatches (qa) |
-| P360-27 | Evidence checklist: 6 items, each with an S1 verbatim quote. Status is stored in `proofpass.case` (no files, no document contents). `re_verify` is derived. | `engine/checklist.js`; `checklist.test.js` |
-| P360-28 | Today's Desk v1: metrics, a ranked list with why-ranked chips, a case modal (facts form, checklist, impacts with ARCHIVED SNAPSHOT / OFFICIAL SOURCE), a sources panel, and empty/loading/error states. Works with the keyboard. | `frontend/desk.jsx`, `domain/desk-model.js`; checked live in Chrome |
-| P360-29 | Rovo GET actions `get-affected-cases` and `explain-case-impact` (agent-only, no PII). Plain-language prompt. Golden prompts P14–P16. | `actions/action-core.js`; `action-core.test.js`; docs/18 |
-| P360-15 | The Confluence dossier gets a new version only when its content signature changes. It includes the rules table with quotes. | **live:** "Dossier created (version 1)", then "Dossier unchanged (version 1)" |
-| P360-19 | Injected tests for the action wrapper and the desk resolvers. | `action-core.test.js`, `desk-core.test.js` |
-| P360-30 | Release: lint, coverage, deploy, upgrade, docs, this report. | §5–§7 |
+| build task 17 | Every desk resolver (getDesk, checkNow, saveCaseFacts, saveChecklistItem, writeDossier) checks as the user that the caller is a `SERVICEDESK_AGENT` + `BROWSE_PROJECTS` of the context project, and fails closed. Fixed-window rate limits: 20 case writes/min, 3 dossier writes/min. 6 h cooldown on checks. | `domain/guard.js`, `resolvers/desk-core.js`; tests `guard.test.js`, `desk-core.test.js` |
+| build task 20 / D-019 | Live check: one daily scheduledTrigger, plus Check now for agents only outside the cooldown. One attempt per source with no retry, and the attempt is claimed before fetching. The User-Agent is honest: `ProofPass/0.5.0 (+contact)`. On a 403, challenge or timeout, the last confirmed result is kept and labelled. | `resolvers/live-check.js`; `live-check.test.js`; **live:** a real 403 at 02:47Z → "Last confirmed 2026-12-08 01:56 UTC (by the earlier impact check) · live check failed (blocked by the site, HTTP 403)" |
+| build task 26 / D-020 | `includesFamily` is split into `includesFamilyNow` (R4) and `familyJoinLater` (R5). Legacy values are migrated only through the pack map, never guessed. | pack 1.1.0; seed `--expected` VERIFY OK on the demo site, expected == actual, 0 mismatches (qa) |
+| build task 27 | Evidence checklist: 6 items, each with an S1 verbatim quote. Status is stored in `proofpass.case` (no files, no document contents). `re_verify` is derived. | `engine/checklist.js`; `checklist.test.js` |
+| build task 28 | Today's Desk v1: metrics, a ranked list with why-ranked chips, a case modal (facts form, checklist, impacts with ARCHIVED SNAPSHOT / OFFICIAL SOURCE), a sources panel, and empty/loading/error states. Works with the keyboard. | `frontend/desk.jsx`, `domain/desk-model.js`; checked live in Chrome |
+| build task 29 | Rovo GET actions `get-affected-cases` and `explain-case-impact` (agent-only, no PII). Plain-language prompt. Golden prompts P14–P16. | `actions/action-core.js`; `action-core.test.js`; docs/18 |
+| build task 15 | The Confluence dossier gets a new version only when its content signature changes. It includes the rules table with quotes. | **live:** "Dossier created (version 1)", then "Dossier unchanged (version 1)" |
+| build task 19 | Injected tests for the action wrapper and the desk resolvers. | `action-core.test.js`, `desk-core.test.js` |
+| build task 30 | Release: lint, coverage, deploy, upgrade, docs, this report. | §5–§7 |
 
 ## 2. Ranked desk (live, demo site, 4.8.0)
 Metrics: **6** cases at risk · **5** rule changes awaiting review · **5** items to re-verify.
@@ -89,9 +89,9 @@ All were deployed to development. `install --upgrade` on both sites reports the 
 ## 9. Blocked / at risk
 - **Home Affairs returns HTTP 403** to Forge egress, at 02:04Z (Part 1), 02:40Z (scheduled) and 02:47Z (manual). Per the stop rule, the last confirmed result is used and labelled, with no retry. The scheduled trigger will try again daily. **Not blocking** the demo, because the desk and engine use the last confirmed ChangeEvents.
 - `Cases at risk` label: the security reviewer suggests "Cases needing review". **Owner decision.**
-- P360-13 and P360-25 are still In Progress from earlier phases. They need their owner checks.
+- build task 13 and build task 25 are still In Progress from earlier phases. They need their owner checks.
 
 ## 10. Commits
-- `cf57353`: P360-17, 20, 26, 27, 28, 29, 15, 19
-- `0d870f6`: P360-20, 27, 28, 29, 30 (live fixes + docs)
-- One final commit: P360-17, P360-20, P360-30 (security fixes, D-023, this report)
+- `cf57353`: build task 17, 20, 26, 27, 28, 29, 15, 19
+- `0d870f6`: build task 20, 27, 28, 29, 30 (live fixes + docs)
+- One final commit: build task 17, build task 20, build task 30 (security fixes, D-023, this report)

@@ -20,7 +20,7 @@ Complete in order, one step at a time. Nothing is built until Section A and B ar
 |---|---|---|
 | B1 | Claude Code CLI opens in project folder, reads CLAUDE.md | Summary of lock returned |
 | B2 | Forge MCP Server connected to Claude Code | A Forge docs/manifest tool call succeeds |
-| B3 | Atlassian Rovo MCP connected (OAuth) for the build Jira project `P360` | Issue read succeeds |
+| B3 | Atlassian Rovo MCP connected (OAuth) for the build Jira project `the build tracker` | Issue read succeeds |
 | B4 | `.claude/agents` and `.claude/skills` recognised | Agents/skills listed |
 
 ## C. Phase 0 spikes (docs/08 kill-criteria) — Dec 8

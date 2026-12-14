@@ -65,7 +65,7 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 - Claude (desktop chat) may verify work on the owner's computer through the device bridge when a project folder is connected (commands ≤45 s; no `forge login`, no browser logins).
 
 ## D-007 (Dec 7, 2026) — Product name
-- **Decision:** Product renamed from PATHWAY 360 to **ProofPass — Study Abroad Counsellor Desk** (brand + audience descriptor). Rovo agent: **ProofPass Copilot**. Dev site: `proofpass-dev`.
+- **Decision:** Product named **ProofPass — Study Abroad Counsellor Desk** (brand + audience descriptor). Rovo agent: **ProofPass Copilot**. Dev site: `proofpass-dev`.
 - **Rationale:** "Proof" = evidence (core differentiator), "Pass" = boarding pass (journey to departure); descriptor tells judges instantly who it is for.
 - **Check before final:** search Atlassian Marketplace and Devpost for an existing "ProofPass" app; avoid third-party trademarks.
 
@@ -77,7 +77,7 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 
 ## D-010 (Dec 8, 2026) — Build tracking
 - **Owner:** Venkat Pathuri
-- **Decision:** Lightweight Jira project **P360** ("ProofPass Build", company-managed Kanban) driven by Claude Code via REST (`tools/p360.mjs`). No Rovo MCP for tracking.
+- **Decision:** Lightweight Jira project **the build tracker** ("ProofPass Build", company-managed Kanban) driven by Claude Code via REST (`tools/p360.mjs`). No Rovo MCP for tracking.
 - **Note:** the Kanban workflow has Backlog / Selected for Development / In Progress / Done. It has no In Review or Blocked; labels are used until the owner adds statuses.
 
 ## D-011 (Dec 8, 2026) — rovo:mcp and Marketplace deferred
@@ -86,16 +86,16 @@ For each decision record: ID, date, owner, context, options, decision, rationale
 
 ## D-012 (Dec 8, 2026) — Owner decisions after Phase 0 Part 2A
 - **Owner:** Venkat Pathuri
-- **P360 statuses:** keep the Kanban workflow; use labels `in-review` / `blocked` (no workflow change).
-- **ARCHIVED SNAPSHOT (S1):** https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500, subject to a Phase 1 content check against S2 (P360-15 kept).
-- **Rovo:** enabled on pvenkat; owner is site admin with Rovo Studio access.
+- **the build tracker statuses:** keep the Kanban workflow; use labels `in-review` / `blocked` (no workflow change).
+- **ARCHIVED SNAPSHOT (S1):** https://web.archive.org/web/20260915083537/https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500, subject to a Phase 1 content check against S2 (build task 15 kept).
+- **Rovo:** enabled on the build site; owner is site admin with Rovo Studio access.
 - **First Rovo actions (Phase 0):** three GET actions — official sources, case snapshot, student-update draft. "Find priority cases" moves to Phase 1 (needs the engine).
 - **Approvals:** qa-verifier + security-reviewer runs approved; `forge deploy --approve MAJOR_VERSION_RULE` approved for the **development** environment only.
 
 ## D-013 (Dec 8, 2026) — Two sites (CANDIDATE text, superseded by D-013 FINAL below)
 Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 - **Correction to D-012:** the build site is a **Free** plan site. Rovo access is switched on in admin, but Rovo Chat / Browse agents is not available anywhere in the UI. Atlassian lists Rovo for Standard/Premium/Enterprise only, so OWNER CHECK C was BLOCKED there (stop point d).
-- **the build site = dev/build site:** P360 tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
+- **the build site = dev/build site:** the build tracker tracking, ADV + PPDOS spike data, desk/portal spikes. No destructive changes.
 - **the demo site = Rovo testing + judge demo site.** This is a Forge demo site provisioned 2026-12-08 with `forge site provision`. **Expires 2027-03-07.** Docs say it is "a fully featured Atlassian cloud site with realistic seeded data and enterprise editions of Jira, Confluence, Jira Service Management, and Rovo"; it is active for 90 days; there is one per developer; and "the CLI doesn't extend or deactivate sites" (`forge site deactivate` exists in CLI 16.1.0). Source: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ and https://developer.atlassian.com/platform/forge/cli-reference/site-provision/ (accessed 2026-12-08). No cost or billing step was shown; the docs neither state a price nor say it is free. Not documented: inviting extra users/customers, or extension beyond 90 days.
 - App installed there (development env, installation e51131a2-992d-40c4-a93a-6c8ff13a3be5, Jira + Confluence).
 - **Risk:** the 2027-03-07 expiry must be after Codegeist judging. Verify the judging window, and re-provision plus re-seed if needed (all scripted, below).
@@ -104,11 +104,11 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
   2. Two SAMPLE customers (Test Student One and Test Student Two), plus SAMPLE requests ADV-1/ADV-2 raised for them (needs the experimental customer API header).
   3. Confluence space PPDOS.
   4. Run "Check official sources" on Today's Desk (Jira KVS records) and "Write Confluence dossier".
-  5. Optional: queue setup. P360 stays on pvenkat.
+  5. Optional: queue setup. the build tracker stays on the build site.
 
 ## D-013 FINAL (Dec 8, 2026) — Owner approved, with a change
-- **the demo site (Forge demo site) is the PRIMARY site** for building, Rovo testing and judging. Expires **2027-03-07**.
-- **the build site is a fresh-install test site only.** P360 build tracking stays there (`tools/p360.mjs` default), and existing spike data is kept, not deleted.
+- **The demo site (Forge demo site) is the PRIMARY site** for building, Rovo testing and judging. Expires **2027-03-07**.
+- **The build site is a fresh-install test site only.** Build tracking stays there (`tools/p360.mjs` default), and existing spike data is kept, not deleted.
 - **Seed script approved:** `tools/seed-demo.mjs` (idempotent, SAMPLE DATA only, FORGE_EMAIL/FORGE_API_TOKEN from the environment, never printed). Seeded 2026-12-08:
   - JSM project ADV, id 10202, service desk 14, request type 320 "Get IT help" (ITSM template; the general template returned 400).
   - ADV-1 (Test Student One – SAMPLE DATA) and ADV-2 (Test Student Two – SAMPLE DATA).
@@ -116,7 +116,7 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 - **Finding:** on this site the JSM customer-list API does not show the two API-added customers, so membership is proven by the request reporter. Portal access is confirmed live in OWNER CHECK D. JQL search also lags behind new issues, so the seed script reads issue keys directly.
 
 ## D-014 (Dec 8, 2026) — Case facts live in a Jira issue property, never in Forge storage
-- **Owner:** Venkat Pathuri (set by the Phase 1 brief; recorded by Claude Code, P360-21)
+- **Owner:** Venkat Pathuri (set by the Phase 1 brief; recorded by Claude Code, build task 21)
 - **Decision:** Case facts are stored only as the Jira issue entity property `proofpass.case` on the JSM request: `{pack, applicationLocation, currentVisa, includesFamily, intakeMonth, coeStatus, englishTestStatus, label}`. Enums, booleans and YYYY-MM only; unknown keys and personal-data-like keys (name, email, DOB, passport, phone, money, …) are rejected by `app/src/engine/case.js`. Writes go only through the desk resolver `saveCaseFacts` (asUser, explicit counsellor action) or the SAMPLE seed script. Impact results (request key × rule) are computed on demand, returned to the caller and **never persisted or logged** (logs carry counts only). Forge KVS holds only public pack data: `rulever:*` and `change:*` records.
 - **Reversibility:** high (property can be deleted; KVS has no case data).
 
@@ -141,28 +141,28 @@ Numbered D-013 because D-012 is already used (owner decisions after Part 2A).
 ## Phase 1 added risk (Dec 8, 2026)
 | Risk | Severity | Mitigation / trigger |
 |---|---|---|
-| immi.homeaffairs.gov.au returns HTTP 403 to Forge egress after repeated checks (observed 02:02Z and 02:04Z, while local fetch was 200) | High (demo reliability) | Fails closed (check_failed, no change claimed). Part 2: cooldown (P360-17), show last confirmed ChangeEvents with `lastConfirmedAt` when the live check fails (P360-20), and keep demo clicks to one run. See the Phase 1 Part 1 report §12 |
+| immi.homeaffairs.gov.au returns HTTP 403 to Forge egress after repeated checks (observed 02:02Z and 02:04Z, while local fetch was 200) | High (demo reliability) | Fails closed (check_failed, no change claimed). Part 2: cooldown (build task 17), show last confirmed ChangeEvents with `lastConfirmedAt` when the live check fails (build task 20), and keep demo clicks to one run. See the Phase 1 Part 1 report §12 |
 
-## D-019 (Dec 8, 2026) — Source-check resilience (owner decision, Phase 1 Part 2 brief; P360-20, P360-17)
+## D-019 (Dec 8, 2026) — Source-check resilience (owner decision, Phase 1 Part 2 brief; build task 20, build task 17)
 - **Owner:** Venkat Pathuri. **Context:** Home Affairs returned HTTP 403 to Forge egress after repeated checks (Phase 1 Part 1 §12).
 - **Decision:** per-source cooldown **6 h** from the last attempt (success or failure); one `scheduledTrigger` (`interval: day`); manual **Check now** only for agents and only outside the cooldown. On 403/challenge/timeout: one attempt, **no retry loop**, keep the **last confirmed** result and show "Last confirmed <time> · live check failed (<reason>)". Honest User-Agent `ProofPass/<version> (+<contact>)` (contact replaced by the public privacy-policy URL, D-025); never impersonate a browser, never bypass protections. The engine keeps using the last confirmed ChangeEvents.
 - **Implementation:** `app/src/resolvers/live-check.js` (KVS `srcstate:<pack>:<source>` = lastAttemptAt/lastAttempt, lastConfirmedAt/lastConfirmedSha256, fingerprintChangedAt, checklist quote states; public data only). Desk loads never fetch. Migration: if no source state exists yet, "last confirmed" is derived from the Part 1 ChangeEvents (`lastConfirmedAt`) and labelled "(by the earlier impact check)". The contact address in the User-Agent was given by the owner for this purpose and is committed in code.
 - **Reversibility:** high (constants).
 
-## D-020 (Dec 8, 2026) — Split family fact (owner decision; P360-26)
+## D-020 (Dec 8, 2026) — Split family fact (owner decision; build task 26)
 - **Decision:** `includesFamily` → `includesFamilyNow` (bool|null, used by R4) and `familyJoinLater` (bool|null, used by R5). Pack AU-500 v1.1.0. Stored legacy values migrate by a declared pack map, never guessed: `false` → both false; `true`/`null` → both unknown (true cannot say which). SAMPLE facts migrated; ADV-3 is now "join later only" (R5 only), ADV-5 both. Case-level expected results unchanged (5 needing review, 2 cannot tell yet).
 - **Supersedes:** D-018 item 3.
 
 ## D-021 (Dec 8, 2026) — Beta scope `write:issue.property:jira` accepted (owner decision)
-- **Decision:** keep the granular Beta scope (least privilege) from D-015. P360-17 adds **no** new scope: `GET /rest/api/3/mypermissions` and JSM queue reads are covered by `read:jira-work` (checked with Forge MCP `get-api-required-scopes`, 2026-12-08).
+- **Decision:** keep the granular Beta scope (least privilege) from D-015. build task 17 adds **no** new scope: `GET /rest/api/3/mypermissions` and JSM queue reads are covered by `read:jira-work` (checked with Forge MCP `get-api-required-scopes`, 2026-12-08).
 
 ## D-022 (Dec 8, 2026) — Phase 1 Part 2 implementation choices (Claude Code; product-owner review requested)
-1. **Agent check (P360-17):** every desk resolver and the two impact Rovo actions require the caller's `SERVICEDESK_AGENT` **and** `BROWSE_PROJECTS` permission on the project (from `context.extension.project.key`; `ADV` for actions), via `mypermissions` as the user. Any error → refused. Probed live on both sites (admin: both true).
+1. **Agent check (build task 17):** every desk resolver and the two impact Rovo actions require the caller's `SERVICEDESK_AGENT` **and** `BROWSE_PROJECTS` permission on the project (from `context.extension.project.key`; `ADV` for actions), via `mypermissions` as the user. Any error → refused. Probed live on both sites (admin: both true).
 2. **Rate limits:** case writes (facts + checklist) 20/min per installation; dossier writes 3/min. One KVS counter per action name, no account ids or case keys (D-009). Best effort (no atomic increment).
-3. **Checklist (P360-27):** 6 items from S1 live text (CoE, English test, financial capacity, OSHC, Genuine Student, health exams), each with a verbatim quote verified by build-pack. Statuses `not_started|collected|verified_by_counsellor` + server-time `verifiedAt` in `proofpass.case.checklist`. **Re-verify is derived, never written:** a verified item shows `re_verify` when (a) a confirmed rule change on its source took effect after the verified **date**, (b) a later successful live check saw the page fingerprint change after `verifiedAt`, or (c) its own quote was missing at the last successful check. The first successful Forge check is the fingerprint baseline (no change is claimed against the local pack snapshot).
-4. **Ranking (P360-28):** count of matched unreviewed changes desc → re_verify count desc → intake soonest (not recorded last) → missing facts desc → key. "Cases at risk" = affected by a change OR has a re-verify item. Phase 1 has no review flow, so every confirmed change is "awaiting review".
+3. **Checklist (build task 27):** 6 items from S1 live text (CoE, English test, financial capacity, OSHC, Genuine Student, health exams), each with a verbatim quote verified by build-pack. Statuses `not_started|collected|verified_by_counsellor` + server-time `verifiedAt` in `proofpass.case.checklist`. **Re-verify is derived, never written:** a verified item shows `re_verify` when (a) a confirmed rule change on its source took effect after the verified **date**, (b) a later successful live check saw the page fingerprint change after `verifiedAt`, or (c) its own quote was missing at the last successful check. The first successful Forge check is the fingerprint baseline (no change is claimed against the local pack snapshot).
+4. **Ranking (build task 28):** count of matched unreviewed changes desc → re_verify count desc → intake soonest (not recorded last) → missing facts desc → key. "Cases at risk" = affected by a change OR has a re-verify item. Phase 1 has no review flow, so every confirmed change is "awaiting review".
 5. **"Needs counsellor confirmation" chip** only when a **matched** rule carries it; an unknown result already shows "Cannot tell yet" (detail view still shows the flag).
-6. **Dossier (P360-15):** a content signature (pack version, source fingerprint + status, change evidence states) is written into the page; a new version is created only when it changes.
+6. **Dossier (build task 15):** a content signature (pack version, source fingerprint + status, change evidence states) is written into the page; a new version is created only when it changes.
 7. **Phase 0 `checkSources`/`getSources`/`getRecentRequests`/`runImpactCheck` resolvers removed** with the PHASE 0/1 views; old `source:*` KVS records are left in place, unused.
 
 ## D-023 — Phase 1 Part 2 security review outcomes (2026-12-08, v4.8.0)
@@ -192,7 +192,7 @@ LOW-1, 2, 4, 6, 7 (now resolved by D-025), 9 and the informational note are acce
 ## D-027 — New scope `write:jira-work` (owner approved, 2026-12-08, Phase 2 Part 1)
 - **Why:** an explicit Confirm creates ONE follow-up work item in project PPW (POST /rest/api/3/issue), links it to the request (POST /rest/api/3/issueLink), and every decision adds ONE INTERNAL comment (POST /rest/api/3/issue/{key}/comment with `sd.public.comment {internal:true}`). Forge MCP `get-api-required-scopes` (2026-12-08) lists `write:jira-work` as the required classic scope for all three; the JSM comment API would need `write:servicedesk-request` instead, which was **not** added.
 - **Not added:** manage:jira-*, write:servicedesk-request or any other scope. `write:issue.property:jira` (D-021) is now technically covered by `write:jira-work` and could be dropped later (would be another scope change; not done now).
-- **Effect:** major version 5.0.0; `forge install --upgrade --confirm-scopes` on the demo site and pvenkat. The PPW project exists on the **demo site only** (owner instruction).
+- **Effect:** major version 5.0.0; `forge install --upgrade --confirm-scopes` on the demo site and the build site. The PPW project exists on the **demo site only** (owner instruction).
 
 ## D-028 — Phase 2 Part 1 implementation choices (2026-12-08)
 1. **"No Jira write before Confirm"** is read as: no Jira *work item*, link or student-visible change before an explicit Confirm. Correct and Reject still store their Decision Receipt (issue property) and ONE internal comment, because the brief requires a receipt for every decision. A `fact_wrong` correction also updates `proofpass.case`. **Owner to confirm.**
@@ -212,7 +212,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **M4:** the record is capped at 28 KB, and the latest receipt for every rule is always kept. Task entries are kept only for retained rule versions, and the size is checked **before** any task is created.
 - **L4:** note screening also refuses spaced digit groups and dates. **L5:** `--reset-review --apply` runs on the demo site only. A comment is deleted only if its receipt belongs to that case's SAMPLE receipts and its text is that receipt; a task only if its `ppkey-` label equals the hash of its own idempotency key; `deleteSubtasks=false`.
 - **Accepted (LOW):** L1 (a failed internal comment is not retried on a repeat click; the UI shows a warning), L3 (the aggregate read-then-write can lose a count under concurrency; metrics only), L7 (the redundant `write:issue.property:jira` scope; drop it at the next scope change).
-- Receipts written by v5.0.0 are unsigned and would now be refused. None remain: the demo was reset before 5.1.0, and pvenkat never had any.
+- Receipts written by v5.0.0 are unsigned and would now be refused. None remain: the demo was reset before 5.1.0, and the build site never had any.
 - **Security re-review of v5.1.0: PASS** (H1, M1, M3, M4, L4, L5 fixed; M2 partial). New LOW items, handled in **v5.2.0**:
   - N1: a reused task key must be a PPW issue whose `proofpass.task.idempotencyKey` equals this key, so a `tasks` map pointed at another issue is ignored.
   - N3: a stale lock can be taken over by exactly one caller (an atomic `<lock>:takeover:<token>` marker), and a lock is released only by its holder.
@@ -257,7 +257,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **"Site admin" wording:** the server check is the global Jira `ADMINISTER` permission, so the UI says "Jira admin". D-031 used "site admin" informally; the intent (admin-only) is met.
 
 ## D-033 — Single bonus prize: Best Agents; Best MCP skipped (owner, 2026-12-08)
-- **Decision:** enter **Best Agents** as the one bonus prize. Do not build `rovo:mcp` and do not enter "Best app with Atlassian MCP". This closes D-011 and the optional MCP item in Phase 5 (P360-7).
+- **Decision:** enter **Best Agents** as the one bonus prize. Do not build `rovo:mcp` and do not enter "Best app with Atlassian MCP". This closes D-011 and the optional MCP item in Phase 5 (build task 7).
 - **Reasons:**
   1. **Only one bonus prize per submission.** Rules: "The same Submission can win up to one Grand Prize and one Bonus Prize." MCP would compete with Best Agents, not add to it. ProofPass already qualifies for Best Agents: a `rovo:agent` with 6 reusable actions, live-verified.
   2. **`rovo:mcp` is Preview.** Outside access is off by default and must be switched on per site by an admin, which is an extra setup step for judges. From 2027-01-05, deploys also need `app.rovo` metadata.
@@ -278,7 +278,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Tagline (exact):** "ProofPass: every student's case, every rule change, one desk."
 - **Subline:** "Counsellors track each student's case day to day and see who is affected when visa rules change. Students see only what their counsellor has approved."
 - **Name kept: ProofPass.** Reason: a rename would force redoing the Marketplace listing, the docs and the video.
-- **No team graph view.** Not built. Teamwork Graph stays out of scope (see docs/01).
+- **No team graph view.** Not built. Cross-product graph integrations stay out of scope (see docs/01).
 - **Multi-consultancy story:** each consultancy installs ProofPass on its own Atlassian site. Data is isolated per site by Forge. D-009 is unchanged: no personal data outside Jira.
 - **Wording rule:** positioning text describes ProofPass as a Forge app that matches official rule changes to cases, and does not describe it as a profile store or a relationship-management product.
 - **Where applied:** Today's Desk header (UI text only, app 5.7.0 on development, no manifest change), README first line, docs/submission/JUDGE_GUIDE.md, the video shot list (internal note, not included in this repository; first slide).
@@ -289,7 +289,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Supersedes the reasoning of D-033 (reason 1).** D-033 said only one bonus prize per submission. The 2026 rules (https://codegeist2026.devpost.com/rules, read 2026-12-09 in a browser) say: "Select the Category and Bonus Prizes the Project is submitted into." (plural) and "The same Submission can win up to one Grand Prize and one Bonus Prize." So a submission may be entered in more than one bonus prize but can win at most one. D-033 reasons 2-4 are unchanged but Option A removes the effort objection (small: one module). The Devpost submission form itself was not visible (login-gated), so whether it allows ticking several bonus prizes was not checked.
 - **app.rovo metadata:** required for `rovo:mcp` from 2027-01-05 (Forge manifest reference). Added now: tag `ppass` (max 8 chars), description (max 100), keywords. No consent-screen change.
 - **Exposure:** read-only, public official-source status only. Case tools stay Rovo-agent-only (D-009).
-- **Admin note:** enabling "Expose tools to MCP-compatible apps" on one-atlas-zugj was done 2026-12-09. Atlassian's page warns it permits "any action the app is capable of" (the `tools` list limits what is exposed).
+- **Admin note:** enabling "Expose tools to MCP-compatible apps" on the demo site was done 2026-12-09. Atlassian's page warns it permits "any action the app is capable of" (the `tools` list limits what is exposed).
 - **Runs on Atlassian:** the 2026 rules do not mention it (no prize, bonus or requirement). Forge docs: eligibility needs no external egress except analytics; the badge is automatic and only labels the Marketplace listing. Not changed.
 - **Kill criteria (any one stops MCP and reverts the manifest):** deploy rejected; new scope needed; more than 3 h total; existing tests break; external client cannot connect and call the tool after the admin switch. None triggered; the live client proof passed (development 2026-12-09, production 2026-12-10; see docs/mcp/MCP_SETUP.md).
 
@@ -328,7 +328,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Rules verified** in Chrome (https://codegeist2026.devpost.com/rules, read 2026-12-10): (internal note, not included in this repository). Key quotes: install link required ("The Project must be capable of being successfully installed in a judge's test environment via an installation link"); video under 5 minutes, public on YouTube; English; no repo requirement and no test-account requirement found; no AI-tool rule found; Judging Period 2027-01-05 to 2027-02-03. The submission **form was not read**: the only entry is "Create project", which saves a project (rule: save nothing). Whether several bonus prizes can be ticked was not checked. **This supersedes D-040's "rules page 403" discrepancy.**
 - **Consequence for the repo decision:** since no rule requires a repo, the fresh-history public repo is optional. Decision for Part 2.
 - **Honesty clean-up (docs only):** items promised but not built are marked "Roadmap, not built" or struck through in docs 01, 02, 03, 04, 07, 08, 10, 13, 15, README, JUDGE_GUIDE, the video shot list (internal note, not included in this repository): readiness percentage rubric, journey task generation from a pack template, TASK_OVERDUE / REQUIRED_EVIDENCE_MISSING / VISA_PREP_GAP warnings and Overdue count, portal header/subheader, Rovo write actions and the original Rovo action list (replaced by the six real ones), intake request type, automatic dossier update, UK pack, Marketplace, old metric names, checklist status names (docs/05).
-- **First-run guard (P360-54, app 5.18.0 on development):** `domain/setup.js`, `getDesk` returns `{setup}` when the Desk is opened outside project ADV (blocking: one UI Kit message with the steps) and a non-blocking warning when PPW is missing; the five case Rovo actions answer "The demo project ADV is not found on this site…" (`refused`, `setup: true`) instead of an error; `get-official-sources` is unchanged. A failed project lookup never blocks. Confirm without PPW was already refused with a clear message (review-core). No new scope (GET /rest/api/3/project/{key} is covered by `read:jira-work`, same as other reads: not re-checked with the Forge MCP in this part). Keys stay fixed. 9 new tests; live check: Desk opened from project CLSD on the demo site shows the message. The missing-ADV and missing-PPW variants are unit-tested only.
+- **First-run guard (build task 54, app 5.18.0 on development):** `domain/setup.js`, `getDesk` returns `{setup}` when the Desk is opened outside project ADV (blocking: one UI Kit message with the steps) and a non-blocking warning when PPW is missing; the five case Rovo actions answer "The demo project ADV is not found on this site…" (`refused`, `setup: true`) instead of an error; `get-official-sources` is unchanged. A failed project lookup never blocks. Confirm without PPW was already refused with a clear message (review-core). No new scope (GET /rest/api/3/project/{key} is covered by `read:jira-work`, same as other reads: not re-checked with the Forge MCP in this part). Keys stay fixed. 9 new tests; live check: Desk opened from project CLSD on the demo site shows the message. The missing-ADV and missing-PPW variants are unit-tested only.
 - **Plans (not executed):** a production plan and a feasibility note (internal note, not included in this repository). UK recommendation SKIP (17-20 h; the Graduate duration rule is expressible with zero engine changes, but there is no archived wording to detect a change, and a new egress host is a major upgrade); Marketplace SKIP (a submitted app cannot be shared by install link).
 - **New risk R1:** all five rules use source S1; an installation whose S1 live check is blocked confirms no rule change and flags no cases. Decision proposed for Part 2: seed ChangeEvents from the build-time verified capture, labelled as such, or accept.
 - **New risk R3:** receipts and student updates are signed per installation; switching to a production install requires `--reset-review --apply` first.
@@ -336,7 +336,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 ## D-042 — R1 fallback: labelled build-time capture; Beta scope removed (2026-12-10, owner brief Part 2A)
 - **R1 analysis (3a/3b):** live S2 has no verbatim text for any of the five S1 rules (docs/ops/R1_BUILD_TIME_FALLBACK.md). Re-basing evidence on S2 was NOT done (pack bump and weaker wording; owner: quotes, hashes and pack evidence stay).
 - **Decision implemented (3c, approved fix):** for a source never confirmed live and whose latest live check failed or was blocked, `loadEngineState` derives the rule changes in memory from the pack evidence, basis "build-time capture", no confirmation time, nothing stored. Label everywhere: "Verified from the official page at build time on <date>; the live check is blocked by the site". Engine change: one regex in `screenStudentText` (backwards compatible). No pack change, no pack version bump, no new scope. Security review fix: Confluence dossier and Desk summary strings no longer say "live" for these changes.
-- **Scope:** `write:issue.property:jira` (D-015/D-021) REMOVED from the manifest; `write:jira-work` covers issue-property writes (live proof on SAMPLE ADV-2 on the development install: Confirm saved receipt rcpt-57fae883f4ae6753 + task PPW-5, student update published; then restored with `--reset-review --apply`, 0/0/0/0). Forge treats removal as a major version: development is 6.x; the demo-site install was upgraded with `--confirm-scopes`. The pvenkat install stays on major 5 (untouched). The scope list is now 7 scopes.
+- **Scope:** `write:issue.property:jira` (D-015/D-021) REMOVED from the manifest; `write:jira-work` covers issue-property writes (live proof on SAMPLE ADV-2 on the development install: Confirm saved receipt rcpt-57fae883f4ae6753 + task PPW-5, student update published; then restored with `--reset-review --apply`, 0/0/0/0). Forge treats removal as a major version: development is 6.x; the demo-site install was upgraded with `--confirm-scopes`. The the build site install stays on major 5 (untouched). The scope list is now 7 scopes.
 - **Known gap found by the second-pack proof (D-043):** see below.
 
 ## D-043 — Second-pack proof (test only) and judge fresh-install analysis (2026-12-10)
@@ -345,33 +345,33 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - Devpost: one bonus prize only (single-choice dropdown).
 
 ## D-044 — Part 2B: production deploy and install on the demo site (2026-12-10, owner approvals)
-- **Done:** production deployed (2.0.0, then 2.1.0) and installed on one-atlas-zugj for Jira and Confluence; MCP tools enabled for the production install; development install on the demo site and pvenkat untouched; Distribution was already Sharing.
+- **Done:** production deployed (2.0.0, then 2.1.0) and installed on the demo site for Jira and Confluence; MCP tools enabled for the production install; development install on the demo site and the build site untouched; Distribution was already Sharing.
 - **Found and fixed:** the Rovo agent said "Last confirmed on <capture date>" for a build-time capture (prompt rule 9 assumed a live confirmation). Added an explicit prompt rule (agent/copilot-prompt.txt) and verified on production: "Verified from the official page at build time on 2026-12-08; the live check is blocked by the site. ... This is not a live check."
 - **New fact:** the changes page (S2) also returned HTTP 403 to the production install on 2026-12-09, so a fresh install has NO live-confirmed source today. The judge guide says so.
 - **Two-installs behaviour recorded** in a production plan (internal note, not included in this repository). Owner items at that time: copy the install link into the submission notes; Terms of Service is "Not provided" in the console (owner decides). The production MCP proof passed on 2026-12-10 and the development install was then removed from the demo site.
 
-## D-045 — statusSentence: code writes the freshness wording, the agent repeats it (2026-12-10, P360-57, owner brief Part 2C)
+## D-045 — statusSentence: code writes the freshness wording, the agent repeats it (2026-12-10, build task 57, owner brief Part 2C)
 - **Why:** the build-time wording depended on a best-effort prompt rule. **Now:** `get-official-sources` (Rovo action and MCP tool, same function) returns a ready-made `statusSentence` per source, built by `domain/status-sentence.js` for: live confirmed, build-time capture with the live check blocked, blocked and never captured (no capture), check failed (not blocked), plus blocked-after-earlier-confirmation, older than 7 days, and never checked. Only "live"/"succeeded" appears when the latest live check succeeded; a build-time capture is never "last confirmed".
 - Prompt rule 9 now says: repeat `statusSentence` VERBATIM; never compose freshness wording; never state a date, time or HTTP code that is not in it. Unit tests: `status-sentence.test.js` (all states) and a prompt test.
 - **Proof on production 2.2.0+ (2026-12-10):** P1 and P3, three fresh Rovo chats each, 6/6 PASS, sentences repeated word for word (`docs/eval/GOLDEN_P1_P3_RELEASE_2C.md`). One wording found during the proof and fixed before the counted runs: S2 "not captured" was misleading (S2 has no pack rules, so no build-time capture is used); now "ProofPass has no confirmed result or build-time capture for this source".
 - MCP: same field in the same output; production MCP call passed on 2026-12-10 (docs/phase2/RELEASE_PART2B_REPORT.md, row 8).
 
-## D-046 — "Load sample cases" first-run button (2026-12-10, P360-57, owner decision (b))
+## D-046 — "Load sample cases" first-run button (2026-12-10, build task 57, owner decision (b))
 - **What:** on an ADV Desk with no cases a card offers **Load sample cases**: 3 fictional SAMPLE DATA requests (Task type, labels `proofpass-sample`, `proofpass-sample-N`, `SAMPLE_DATA`, issue property `proofpass.case` with label SAMPLE DATA) with facts chosen so that all five rule changes match at least one case. **Remove sample cases** (Demo tools) deletes exactly those. Existing scopes only (`read:jira-work`, `write:jira-work`); manifest unchanged (tested).
 - **Safety:** agents only (SERVICEDESK_AGENT), rate limited, KVS lock; at most 3; idempotent; removal requires label AND summary prefix AND property label. `getDesk` returns only a count.
 - **Found by the live test on a throwaway JSM project (PPZT, created and deleted on the demo site; ADV and PPW untouched):** Jira's search index lagged (0 results after 6 s), so a search-only idempotency check created 3 more on the second click. Fixed: the install remembers the created issue keys (KVS, keys only) and reads them back directly; `getDesk` also merges them by direct read. Re-run: second click created nothing; direct reads showed Task, SAMPLE DATA summary, labels and property; removal deleted 3; project deleted (HTTP 204).
 - **Limits (honest):** the issues are not raised through the customer portal (no request type), so the student portal panel has nothing for them; the Rovo actions search with the same index and may lag a short while after loading. The pack has **five** rule changes (R1 to R5), not six.
 - **Not tested in the real app UI:** the Desk only opens in a project with the key ADV, which exists on the demo site, so the button itself was not clicked in a clean ADV (a clean ADV can only be tested on a second site). Core logic ran live against Jira; the UI path is covered by unit tests and a read-only smoke check. Owner/second-site test recommended (Part 2C report).
 
-## D-047 — Development install removed from the demo site; blocked-source Desk wording (2026-12-10, P360-57)
-- Dev S2 evidence saved first (`docs/submission/evidence/DEV_S2_LIVE_EVIDENCE.md`, screenshot gitignored). Then `forge uninstall` of the development installation e51131a2… on one-atlas-zugj only (Jira + Confluence). `forge install list`: production on the demo site (v2, up to date) and development on pvenkat (v5, unchanged).
+## D-047 — Development install removed from the demo site; blocked-source Desk wording (2026-12-10, build task 57)
+- Dev S2 evidence saved first (`docs/submission/evidence/DEV_S2_LIVE_EVIDENCE.md`, screenshot gitignored). Then `forge uninstall` of the development installation e51131a2… on the demo site only (Jira + Confluence). `forge install list`: production on the demo site (v2, up to date) and development on the build site (v5, unchanged).
 - Desk, blocked source: one calm sentence ("The official site blocks automated checks from this cloud...") and an **Open official page** link in every blocked row; grammar "was blocked". No retries, no bypass, "Check sources now" not pressed on production.
 - **Terms of Service (task 6):** not required for Sharing with an installation link (docs list none; console shows ToS "Not provided" while Distribution is "Sharing with anyone" and the link exists). Nothing written or invented. See the rules audit (internal note, not included in this repository), section D.
 
 ## D-048 — Owner approvals before submission (2026-12-10)
 - Contact address for the judge guide and Devpost testing box filled in (CONTACT_EMAIL replaced).
 - Video shot 9 shows only the admin Tools page: no terminal, no third-party branding.
-- Development install of ProofPass uninstalled from pvenkat only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s the build site -e development`). `forge install list` afterwards shows only production on one-atlas-zugj (v2, Up-to-date). The demo site was not touched. pvenkat now has no ProofPass install; the second-site test starts from the install link.
+- Development install of ProofPass uninstalled from the build site only (installation 22d0ac73…, Jira and Confluence, `forge uninstall -i … -s the build site -e development`). `forge install list` afterwards shows only production on the demo site (v2, Up-to-date). The demo site was not touched. the build site now has no ProofPass install; the second-site test starts from the install link.
 - No public repository; the "Try it out" field stays empty.
 
 ## D-049 — ProofPass Setup: configurable project names (2026-12-11)
@@ -408,8 +408,8 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Fix 2:** our own heading is shown only once Setup is saved; the configured state is unchanged.
 - **Scope:** no manifest, scope, module, pack or copy change elsewhere. Tests: `app/src/domain/__tests__/desk-display.test.js`. Forge counter 2.9.0 on production; "2.8.1" is the ProofPass release label.
 
-## D-054 — Known display residual: cases without case facts can read as fully reviewed (2026-12-11)
-- **Seen:** on the pvenkat test site (Forge 2.9.0) a real portal request (ADVX-4) with NO case facts showed "Cannot tell yet / No case facts yet", while the Desk footer and the "Rule changes reviewed" tile read "5 of 5" and "5 fully reviewed by counsellors", with no counsellor decision recorded.
+## D-054 — Display note: cases without case facts can read as fully reviewed (2026-12-11)
+- **Seen:** on the the build site test site (Forge 2.9.0) a real portal request (ADVX-4) with NO case facts showed "Cannot tell yet / No case facts yet", while the Desk footer and the "Rule changes reviewed" tile read "5 of 5" and "5 fully reviewed by counsellors", with no counsellor decision recorded.
 - **Cause:** `reviewedChanges` in `desk-model.js` counts a rule change as reviewed when no case view has an impact that still needs a decision. A case with no facts has no matching impacts, so it never blocks "reviewed". This is the same vacuous logic as the zero-case fix of D-053, which only covers the case where there are no case views at all.
 - **Not fixed now:** feature freeze, and `changes[].reviewState` is read by the agent and MCP text (`domain/copilot.js`), so a correct fix (for example, not counting a change reviewed unless a decision or a matched case exists) would change agent output and need an eval re-run.
 - **Who can see it:** only a project in which no case has case facts that match a rule, for example one or more real requests with no facts yet. As soon as one case has facts that match a rule change and still needs a decision, that change is no longer counted as reviewed.
@@ -421,7 +421,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Changed (display only):** business name from Setup is the main heading, "Today's Desk" a quieter line under it, tagline smaller (without a saved name the header is as before); one card style (raised surface, border, radius, soft shadow) around the Setup form, Setup checklist, ranked cases and Official sources; larger Start-here padding and shadow; metric tiles equal size with a larger number and shadow; "Check sources now" is the primary button of the sources card; every SAMPLE DATA lozenge uses one appearance (information); wider spacing between cards; student portal updates in a bordered card.
 - **Not changed:** every sentence, status, freshness label, disclaimer, counter and receipt (docs, testing box and video script stay valid); lozenge text and their mapping for needs review / confirmed / blocked; disabled states; manifest, scopes, modules, packs, agent, MCP, rules. Evals were not re-run because no agent text changed.
 - **Limits of UI Kit:** no gradients, blur, custom fonts or colours; `xcss` only on Box and Pressable; the tiles' width is fixed (300px) so the three tiles stay equal but do not stretch to the page width; the business-name header appears only after Setup is saved, so the unsaved demo site still shows the welcome header.
-- **Tests:** none added (no logic touched); 360 pass.
+- **Tests:** none added (no logic touched); all pass (current count: docs/NUMBERS.md).
 
 ## D-056 — 2.10.0: Universities (Group of Eight links on case facts), exception to the feature freeze (2026-12-12)
 - **Decision:** the owner approved one small new feature on 2026-12-12 as an exception to the freeze. The counsellor records which Group of Eight universities a student is considering or has applied to; ProofPass shows them next to a rule-change flag with the official admissions link. **Links only.**
@@ -442,7 +442,7 @@ The security review of v5.0.0 returned **FAIL**: 1 HIGH (H1) and 4 MEDIUM (M1–
 - **Not changed:** manifest (7 scopes, one egress host, 6 GET actions, 1 MCP tool), data model, Desk UI. The MCP tool still exposes no case data.
 - **Production (2026-12-12):** `forge deploy -e production` deployed app version 2.13.0. Minor deploy, no new permission or consent, no `--upgrade` needed. Both installs (demo site and build site, Jira and Confluence) stayed major version 2, Up-to-date. No data written.
 - **Incident and fix (2026-12-12, app version 2.14.0):** 2.13.0 named the field `name`, and the output PII guard blocks every object key called `name`. Both actions therefore answered "Output blocked by ProofPass privacy guard." for every question (production logs: `output blocked by PII guard`), so the agent said it could not access the cases. Found in the production logs, not by the tests, because the new tests called the output builders and not the real handlers. Fix: the key is now `university` (`[{ university, status, officialPageUrl }]`). Regression test runs the real handlers with universities recorded and fails on the 2.13.0 code. Manifest and prompt were not the cause (no manifest difference since 2.10.0). Production redeployed as 2.14.0, minor, no consent; both installs Up-to-date. Tests: 382.
-- **Tests:** 381 pass (6 added in `copilot-universities.test.js`: both outputs with and without the field, https on each university's own domain, forbidden-word scan of the new prompt sentences, snapshot unchanged, manifest counts); eslint and forge lint clean.
+- **Tests:** all pass (6 added in `copilot-universities.test.js`: both outputs with and without the field, https on each university's own domain, forbidden-word scan of the new prompt sentences, snapshot unchanged, manifest counts); eslint and forge lint clean.
 - **Rollback:** redeploy the previous code (`forge deploy -e production` from the 2.10.0 commit). The output field and the prompt addition disappear; stored data is untouched.
 
 ## D-058 — 2.12.0: two confirm-first write actions for the agent (2026-12-12)

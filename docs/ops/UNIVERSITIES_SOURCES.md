@@ -31,7 +31,7 @@ How each URL was found: from a link on the university's own home page (anu.edu.a
 monash.edu, uwa.edu.au, adelaide.edu.au) or, for Melbourne, from its own "How to apply" section. Guessed addresses that
 returned 404 were discarded.
 
-## Known limitation
+## Scope note
 
 The University of Melbourne publishes one "How to apply" page for all applicants and no separate international page that
 could be found from its own site. The link is the official admissions page; it is not specific to international students.

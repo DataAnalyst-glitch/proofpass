@@ -1,4 +1,4 @@
-# Release Part 2B report (P360-56), 2026-12-10
+# Release Part 2B report (build task 56), 2026-12-10
 
 ## Golden path on PRODUCTION (SAMPLE ADV-2 only)
 | # | Item | Result | Evidence |
@@ -15,7 +15,7 @@
 | 10 | Restore | PASS | `--reset-review --apply` removed 1/1/1/1; dry run 0/0/0/0; Desk metrics reset ("Based on 0 decisions") |
 
 ## Not done (by rule)
-CORRECTION 2026-12-10: the development install on the demo site is no longer present (see `forge install list` below; the removal was recorded in the P360-57 work). The earlier text here, "Development install NOT uninstalled", is out of date. Install link not copied (browser tool blocks reading it). Devpost draft untouched.
+CORRECTION 2026-12-10: the development install on the demo site is no longer present (see `forge install list` below; the removal was recorded in the build task 57 work). The earlier text here, "Development install NOT uninstalled", is out of date. Install link not copied (browser tool blocks reading it). Devpost draft untouched.
 
 ## forge install list (read only, 2026-12-10, run from `app/`)
 | Environment | Site | Products | Version | Status |
@@ -23,4 +23,4 @@ CORRECTION 2026-12-10: the development install on the demo site is no longer pre
 | development | the build site | Jira, Confluence | 5 | Outdated app |
 | production | the demo site | Jira, Confluence | 2 | Up-to-date |
 
-Result: the demo site one-atlas-zugj has ONLY the production install. pvenkat has only the development install at major 5, as expected for the fresh-install test site. Nothing was changed by this command. (Run from the repo root it fails with `manifest-file-required`; it must be run in `app/`.)
+Result: the demo site has ONLY the production install. the build site has only the development install at major 5, as expected for the fresh-install test site. Nothing was changed by this command. (Run from the repo root it fails with `manifest-file-required`; it must be run in `app/`.)

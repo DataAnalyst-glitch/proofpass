@@ -1,6 +1,6 @@
 # Phase 0 Part 2B report — Rovo agent + actions, demo site, reviews
 
-**Jira:** P360-13 (In Progress, label `in-review`) under epic P360-1. **Date:** 2026-12-08.
+**Jira:** build task 13 (In Progress, label `in-review`) under epic build task 1. **Date:** 2026-12-08.
 **Status:** The spike is technically complete. Closing it waits on OWNER CHECK D (P3 re-test and P6, P10, P11 on seeded data).
 
 ## 1. What was built
@@ -16,7 +16,7 @@
 ## 2. Rovo docs findings (checked 2026-12-08)
 - Manifest schemas: https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/ and …/rovo-action/. Agent name ≤ 30 characters. Not on those pages but enforced by `forge lint`: function key ≤ 23 characters, descriptions ≤ 255 characters.
 - Action handlers receive `(payload, context)`. The docs warn: "never rely on values passed as inputs … for authorization", so we use `asUser` reads.
-- Rovo is available on Standard/Premium/Enterprise plans. pvenkat is a **Free** site with no Rovo Chat, which led to the switch to the Forge demo site (D-013). Demo site: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ (enterprise Jira/Confluence/JSM/Rovo, 90 days).
+- Rovo is available on Standard/Premium/Enterprise plans. the build site is a **Free** site with no Rovo Chat, which led to the switch to the Forge demo site (D-013). Demo site: https://developer.atlassian.com/platform/forge/provision-a-demo-development-site/ (enterprise Jira/Confluence/JSM/Rovo, 90 days).
 - **Not tested in this phase:** the confirmation UI for non-GET actions (moot, since all actions are GET); whether JSM portal customers can use Forge agents (the design assumes **no**: students only see counsellor-approved output in the portal panel); inviting judges to a demo site.
 
 ## 3. Demo site and seed (D-013 FINAL)
@@ -61,13 +61,13 @@ Live findings: (a) a platform-blocked prompt taints the whole chat, so use one p
 **Open, with plan (Phase 1, tracked):**
 | Sev | Finding | Plan |
 |---|---|---|
-| MED (Sec M1) | Desk resolvers have no server-side agent/project check; no cooldown on checkSources | **P360-17** |
-| MED (Sec M2, rest) | the privacy note (internal note, not included in this repository) / docs/05 wording conflicts with D-009 | **P360-18** (locked docs: owner approval + republish gist) |
-| MED (QA 3) | No tests for the action wrapper or the resolvers; UI hangs if invoke rejects (QA 11) | **P360-19** |
-| MED (QA 4) | Dossier noop never seen live; `fetchedAt` causes churn | **P360-15** (existing) |
-| LOW (QA 9/10, Sec L3) | Challenge-marker false positives; failed check overwrites last good hash; no body size cap | **P360-20** |
+| MED (Sec M1) | Desk resolvers have no server-side agent/project check; no cooldown on checkSources | **build task 17** |
+| MED (Sec M2, rest) | the privacy note (internal note, not included in this repository) / docs/05 wording conflicts with D-009 | **build task 18** (locked docs: owner approval + republish gist) |
+| MED (QA 3) | No tests for the action wrapper or the resolvers; UI hangs if invoke rejects (QA 11) | **build task 19** |
+| MED (QA 4) | Dossier noop never seen live; `fetchedAt` causes churn | **build task 15** (existing) |
+| LOW (QA 9/10, Sec L3) | Challenge-marker false positives; failed check overwrites last good hash; no body size cap | **build task 20** |
 | LOW (QA 6) | Seed: 3-miss stop and add-customer re-POST edge cases | Accept for dev tooling; revisit if the site is re-seeded |
-| LOW (Sec L4, QA 12/13) | Dossier matched by title (stored page id unused); `pack` input ignored; SAMPLE DATA label taken from the summary | Fold into P360-15 / Phase 1 case model |
+| LOW (Sec L4, QA 12/13) | Dossier matched by title (stored page id unused); `pack` input ignored; SAMPLE DATA label taken from the summary | Fold into build task 15 / Phase 1 case model |
 
 ## 6. Tests and checks (final)
 `npm test`: **60/60 pass** (access 7, case-view 5, copilot 25, desk 6, dossier 9, sources 8). `eslint`: clean. `forge lint`: no issues. `node tools/seed-demo.mjs --verify`: VERIFY OK, 0 created.

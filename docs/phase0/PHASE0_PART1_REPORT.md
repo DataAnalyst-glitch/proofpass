@@ -67,7 +67,7 @@ No write scopes. No `permissions.external.fetch` (no egress). No storage scope.
 - `forge create ProofPass --template jira-service-management-queue-page-ui-kit -d app --developer-space-id 4f8e81e8-… --accept-terms --non-interactive` → "✔ Created ProofPass … 3 environments … production, staging, development."
 - `forge lint` → "No issues found." (exit 0)
 - `forge deploy -e development --non-interactive` → "✔ Deployed … Deployed ProofPass to the development environment." (exit 0)
-- `forge install --site the build site --product jira -e development --confirm-scopes --non-interactive` → scopes `read:jira-work`, `read:servicedesk-request`; "WARNING: You are about to install a development app to a production site…"; "✔ Install in Jira complete!" (exit 0)
+- `forge install --the build site --product jira -e development --confirm-scopes --non-interactive` → scopes `read:jira-work`, `read:servicedesk-request`; "WARNING: You are about to install a development app to a production site…"; "✔ Install in Jira complete!" (exit 0)
 - Test request: `POST /rest/servicedeskapi/request` (serviceDeskId 1, requestTypeId 1 "Submit a request or incident", `raiseOnBehalfOf` = ADV customer A (SAMPLE)) → **HTTP 201, ADV-1**, issueId 10000, status "To Do", reporter = customer A, portal link the build site/servicedesk/customer/portal/1/ADV-1. Two earlier curl attempts returned HTTP 400 "There was an error parsing JSON" because Git Bash mangled the argument; the third attempt used Node `fetch` with a duplicate-summary check first. No duplicate was created.
 
 ## 8. Git
@@ -79,7 +79,7 @@ All Forge CLI 16.1.0 commands ran on Node v26.14.0 and printed only "Warning: Fo
 
 ## 10. Gaps, risks and notes
 - **Non-participant negative test:** Not tested live in this phase (deferred to Phase 1, needs a second test customer).
-- **Build-tracking Jira (P360) and the Atlassian Rovo MCP for Claude Code (preflight B3)** are not set up; this Part 1 work has no Jira issues. CLAUDE.md requires them. Tracked here as a local record only.
+- **Build-tracking Jira (the build tracker) and the Atlassian Rovo MCP for Claude Code (preflight B3)** are not set up; this Part 1 work has no Jira issues. CLAUDE.md requires them. Tracked here as a local record only.
 - **qa-verifier / security-reviewer subagents not run** for this part.
 - **Official-source URLs/access date** are in §11 rather than docs/12, because lock docs were not to be modified in this task.
 - **Credentials:** login and REST calls used `FORGE_EMAIL`/`FORGE_API_TOKEN` user environment variables set by the owner. The token was never printed, logged or committed; curl received it via stdin config and Node read it from the environment.

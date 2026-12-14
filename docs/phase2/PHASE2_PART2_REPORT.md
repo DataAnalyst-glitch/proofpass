@@ -1,5 +1,5 @@
 # Phase 2 Part 2 — Human-approved student updates, metrics polish, D-031 reset (report)
-Date 2026-12-08 · App v5.6.0 (Forge development) · Demo site the demo site · P360-39 … P360-47
+Date 2026-12-08 · App v5.6.0 (Forge development) · Demo the demo site · build task 39 … build task 47
 
 ## 1. What was built
 | Task | Result | Where |
@@ -38,7 +38,7 @@ The source line is shown as a link, and only exact citation URLs can be links. S
 ## 3. Live run (demo site)
 | Step | Result |
 |---|---|
-| Deploy | 5.3.0 → 5.4.0 (draft reload, tile width) → 5.5.0 (security fixes) → 5.6.0 (uncontrolled inputs). No scope change. Installs on one-atlas-zugj and pvenkat: **Up-to-date** (`forge install list`), so `--upgrade` was not needed |
+| Deploy | 5.3.0 → 5.4.0 (draft reload, tile width) → 5.5.0 (security fixes) → 5.6.0 (uncontrolled inputs). No scope change. Installs on the demo site and the build site: **Up-to-date** (`forge install list`), so `--upgrade` was not needed |
 | Desk header | Three metrics with explanations; "Reset demo metrics (Jira admin)" |
 | Confirm ADV-2 × lodgement rule | Receipt rcpt-994a58bed6cab280, internal note, PPW-4 |
 | Student update tab | English draft labelled; Simple English switch |

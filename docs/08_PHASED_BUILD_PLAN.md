@@ -13,7 +13,7 @@ Deadline: Dec 22, 2026, 12:00 PM Pacific = **Dec 23, 1:30 AM IST**. Internal sub
 | Dec 17–18 | Student portal panel, Rovo agent + actions, Confluence dossiers, metrics | Student sees approved step; Rovo answers with citations |
 | Dec 18 (stretch) | ~~UK pack as data only~~ **Not built; skipped (D-040/D-041)** | — |
 | Dec 19 | Optional `rovo:mcp`; security/access tests; **feature freeze** | Critical invariants pass |
-| Dec 20 | Judge install link + test site, README (Marketplace not pursued) | Fresh install works on a second site |
+| Dec 20 | Judge install link + test site, README | Fresh install works on a second site |
 | Dec 21 | Video (under 5 min), Devpost text | Video public on YouTube |
 | Dec 22 | Buffer, final checks, submit by 8 PM IST | Submitted |
 

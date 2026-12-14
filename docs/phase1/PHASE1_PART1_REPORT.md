@@ -1,7 +1,7 @@
 # Phase 1 Part 1 report — case model, AU-500 pack, engine, PHASE 1 PREVIEW
 
-**Date:** 2026-12-08. **App:** development v4.3.0 (major 4: new scope). **Sites:** demo one-atlas-zugj (primary, installation e51131a2…) and pvenkat (fresh-install test, 22d0ac73…), both Up-to-date.
-**P360:** P360-21 case model · P360-22 pack · P360-23 engine · P360-24 seed + expected vs actual · P360-25 preview view + deploy (epics P360-2 / P360-3).
+**Date:** 2026-12-08. **App:** development v4.3.0 (major 4: new scope). **Sites:** the demo site (primary, installation e51131a2…) and the build site (fresh-install test, 22d0ac73…), both Up-to-date.
+**the build tracker:** build task 21 case model · build task 22 pack · build task 23 engine · build task 24 seed + expected vs actual · build task 25 preview view + deploy (epics build task 2 / build task 3).
 **Principle:** code decides, AI explains. No AI is used anywhere in this part.
 
 ## 1. What was built
@@ -85,8 +85,8 @@ No new egress: runtime fetch remains immi.homeaffairs.gov.au only.
 - D-009 holds. KVS gets only public `rulever:*` / `change:*` records (unit test asserts no ADV key, facts or SAMPLE label in KVS). Logs carry counts only. Summaries are never returned by the impact check.
 - Case facts reject personal-data keys and unknown keys, and accept enums only.
 
-## 9. Known limits / follow-ups
-- `saveCaseFacts` has no UI yet (Part 2). It is reachable only from the agent-only queue page, and P360-17 (server-side agent check) is still open.
+## 9. Follow-ups
+- `saveCaseFacts` has no UI yet (Part 2). It is reachable only from the agent-only queue page, and build task 17 (server-side agent check) is still open.
 - R5 fires whenever R4 does (`includesFamily` merges "now" and "later"); splitting the fact is an owner decision (D-018).
 - JQL search lag on the demo site may hide brand-new requests for a short time (the D-013 finding).
 - `granular write:issue.property:jira` is Beta (D-015).
@@ -102,7 +102,7 @@ No new egress: runtime fetch remains immi.homeaffairs.gov.au only.
 | # | Sev | Finding | Status |
 |---|---|---|---|
 | M1 | MEDIUM | Quadratic regex time on untrusted HTML in `engine/text.js` (5 s on 175 KB pathological input); no body size cap; body read outside the timeout | **Fixed in 4.2.0:** linear `indexOf` scanners (output byte-identical on all 3 real pages, so hashes are unchanged); `MAX_HTML_CHARS` 3,000,000 refused before parsing; timeout now covers the body read; regression test (1 MB of each pathological pattern takes < 1 s) |
-| M2 | MEDIUM | P360-17 (server-side agent check plus cooldown) now guards a write path (`saveCaseFacts`) | **Open, P360-17, Part 2.** It **must ship before** any Part 2 UI calls `saveCaseFacts`. Current mitigations: asUser PUT (Jira enforces Edit Issues), project key from context, key bound to the project, allowlist validation, agent-only queue page |
+| M2 | MEDIUM | build task 17 (server-side agent check plus cooldown) now guards a write path (`saveCaseFacts`) | **Open, build task 17, Part 2.** It **must ship before** any Part 2 UI calls `saveCaseFacts`. Current mitigations: asUser PUT (Jira enforces Edit Issues), project key from context, key bound to the project, allowlist validation, agent-only queue page |
 | L1 | LOW | Invalid-property error text echoed key names to the UI | Fixed: only `errorCount` is returned |
 | L2 | LOW | `key in facts` accepted inherited names | Fixed: `Object.hasOwn` (+ test) |
 | L3 | LOW | Size cap was applied after validation | Fixed: 2 KB and 32-key caps are checked first (+ test) |
@@ -114,4 +114,4 @@ No new egress: runtime fetch remains immi.homeaffairs.gov.au only.
 - **Behaviour:** correct and fail-closed. No change is claimed, no case is matched, and every rule is shown as `check_failed`.
 - **Not done (per stop rule):** no retries and no workaround (for example a different User-Agent or proxy).
 - **Owner:** product owner (decision) / Claude Code (implementation).
-- **Next action:** wait for the block to clear, then run OWNER CHECK step 2 once. For demo reliability, decide whether Part 2 should show the **last confirmed** ChangeEvents from KVS (they carry `lastConfirmedAt`) when the live check fails, labelled "last confirmed <time>; live check failed" (relates to P360-20, lastSuccessful vs lastAttempt), and should add the cooldown (P360-17).
+- **Next action:** wait for the block to clear, then run OWNER CHECK step 2 once. For demo reliability, decide whether Part 2 should show the **last confirmed** ChangeEvents from KVS (they carry `lastConfirmedAt`) when the live check fails, labelled "last confirmed <time>; live check failed" (relates to build task 20, lastSuccessful vs lastAttempt), and should add the cooldown (build task 17).

@@ -38,7 +38,7 @@ A counsellor handles dozens of student cases. Each depends on documents, deadlin
 ## 5. Conditional (only if Phase 0 proves it cheaply; never at the cost of core)
 - `rovo:mcp` exposing the same actions as tools → Best App with Atlassian MCP bonus.
 - Marketplace listing submission → Best Marketplace published app bonus. **Not pursued** (D-011, D-040).
-- Teamwork Graph: only if a genuinely useful, working integration exists. Default: not built.
+- Cross-product graph integrations: not built.
 
 ## 6. DO NOT BUILD (this hackathon)
 USA/Canada packs; more than two country packs; 30-university catalogue; programme discovery; document upload/storage; visa or admission success prediction; flights, accommodation, part-time work guidance; community (ProofPass Connect); budget estimator; HR/Tax/Export modules (pitch only); any separate web portal, external database or backend server.

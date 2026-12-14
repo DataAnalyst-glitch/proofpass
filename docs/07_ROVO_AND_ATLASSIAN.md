@@ -1,4 +1,4 @@
-# 07 — Atlassian, Forge, Rovo, MCP, Teamwork Graph (v3)
+# 07 — Atlassian, Forge, Rovo, MCP (v3)
 
 > **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
 
@@ -26,7 +26,6 @@ Rovo write actions are **Roadmap, not built**: the follow-up task is created onl
 - Best Agents: real `rovo:agent` + reusable actions invoked in the demo site.
 - Best MCP (optional): `rovo:mcp` tools invoked from Rovo Studio agent or an MCP client.
 - Marketplace (optional): listing link or review ticket.
-- Teamwork Graph: not targeted unless a useful integration works.
 
 ## MCP distinction (kept from v2)
 Claude Code's hosted Atlassian Rovo MCP is a developer tool for the build Jira. The app's `rovo:mcp` module is a product runtime capability. Separate setup, permissions and documentation.

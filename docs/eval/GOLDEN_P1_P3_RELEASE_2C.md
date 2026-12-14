@@ -1,4 +1,4 @@
-# Golden prompts P1 and P3, six fresh Rovo chats on PRODUCTION (P360-57), 2026-12-10
+# Golden prompts P1 and P3, six fresh Rovo chats on PRODUCTION (build task 57), 2026-12-10
 
 Production 2.2.0 with `statusSentence` built by code (D-045). Agent: ProofPass Copilot (only agent on the demo site after the dev uninstall). Each run in a new chat (new-chat button). Both sources blocked (HTTP 403) for Forge egress. A pre-reword attempt (S2 sentence "has not been captured or confirmed yet", judged misleading because S2 has no build-time capture) was discarded and the sentence was reworded before the six counted runs.
 

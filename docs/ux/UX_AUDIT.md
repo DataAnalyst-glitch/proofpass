@@ -1,6 +1,6 @@
 # Today's Desk UX audit (Part 1: Desk and navigation)
 
-Scope: `app/src/frontend/desk.jsx`, UI Kit only, app 5.8.0 (before) and 5.9.0 on development (after). Site: one-atlas-zugj (SAMPLE DATA).
+Scope: `app/src/frontend/desk.jsx`, UI Kit only, app 5.8.0 (before) and 5.9.0 on development (after). Site: the demo site (SAMPLE DATA).
 Screenshots: `docs/ux/before/` and `docs/ux/after/` (taken in Chrome on the deployed Desk).
 "Clicks" = clicks from the Today's Desk entry in the project sidebar. "Live" = I did it in the browser. "Code" = read from the code only.
 

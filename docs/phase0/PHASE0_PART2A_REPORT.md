@@ -1,14 +1,14 @@
-# Phase 0 — Part 2A Report (P360 tracking, negative portal test, official-source fetch, Confluence write)
+# Phase 0 — Part 2A Report (the build tracker tracking, negative portal test, official-source fetch, Confluence write)
 
 **Date:** 2026-12-08 · **Author:** Claude Code (Opus 5.5); owner checks by Venkat Pathuri
 **Site:** the build site · **App:** `ari:cloud:ecosystem::app/d6096dee-2356-4cb9-8dd5-cf091e5756f5` · **Env:** development · **Version:** 3.0.0
-**P360:** P360-12 (Part 2A), P360-14 (negative portal test). Part 2B (rovo:agent/action) not started; rovo:mcp deferred (D-011).
+**the build tracker:** build task 12 (Part 2A), build task 14 (negative portal test). Part 2B (rovo:agent/action) not started; rovo:mcp deferred (D-011).
 
 ## 1. Kill-criteria table
 
 | Spike | Result | Evidence | docs/08 fallback if FAIL |
 |---|---|---|---|
-| P360 build tracking live | **PASS** | Project P360 "ProofPass Build" (id 10002, company-managed Kanban, board 2) created via REST. Epics P360-1..10 (one per docs/08 phase), tasks P360-11..14. `tools/p360.mjs` list/create/transition/comment used for every write. | n/a (would have been a manual click path) |
+| the build tracker build tracking live | **PASS** | Project the build tracker "ProofPass Build" (id 10002, company-managed Kanban, board 2) created via REST. Epics build task 1..10 (one per docs/08 phase), tasks build task 11..14. `tools/p360.mjs` list/create/transition/comment used for every write. | n/a (would have been a manual click path) |
 | Negative portal test (non-participant sees nothing) | **PASS** (defense in depth) | Layer 1, live, Owner Check A (Edge InPrivate as student2): ADV-2 shows panel "… — ADV-2", Requests count 1; ADV-1 URL → JSM "No Access — You do not have permission to view this request."; panel never loads. Layer 2, unit test `non-participant (student2) on ADV-1 gets nothing` → response is only `{visible:false}`. | Public JSM comment |
 | Forge fetch of official page + stable hash | **PASS** | Owner Check B: S1 and S2 HTTP 200; click 2 → same hashes, "yes". Forge logs: two invocations (`8f228279…`, `e63152d5…`) with identical hash prefixes. | Manual "check now" with pasted archived snapshot |
 | Confluence page write by the app | **PASS** | Owner Check B: click 1 "Dossier create — page 491521, version 1"; click 2 "Dossier update — page 491521, version 2". REST read: PPDOS contains exactly one dossier page (491521) plus the auto-created space home page. | Static dossier page created once, linked from app |
@@ -65,8 +65,8 @@ Confluence writes use **asUser** (the counsellor who clicks is the author of rec
 - `forge deploy -e development --non-interactive` (v2.1.0, portal refactor) → "✔ Deployed".
 - `forge deploy -e development --non-interactive` (v3) → failed: "The deploy failed due to 1 approval requested. Run forge deploy --approve MAJOR_VERSION_RULE".
 - `forge deploy -e development --approve MAJOR_VERSION_RULE --non-interactive` → "✔ Deployed … with 1 approval acknowledged." Version 3.0.0 is "not eligible for the Runs on Atlassian program" (expected with external egress).
-- `forge install --upgrade --site the build site --product jira -e development --confirm-scopes --non-interactive` → additional scopes storage:app, read:space:confluence, read:page:confluence, write:page:confluence; egress immi.homeaffairs.gov.au; "✔ Upgrade complete!"
-- `forge install --site the build site --product confluence -e development --confirm-scopes --non-interactive` → "✔ Install in Confluence complete!"
+- `forge install --upgrade --the build site --product jira -e development --confirm-scopes --non-interactive` → additional scopes storage:app, read:space:confluence, read:page:confluence, write:page:confluence; egress immi.homeaffairs.gov.au; "✔ Upgrade complete!"
+- `forge install --the build site --product confluence -e development --confirm-scopes --non-interactive` → "✔ Install in Confluence complete!"
 - `forge install list` → installation `22d0ac73-…`, development, Jira (required) + Confluence, version 3, Up-to-date.
 
 ## 7. Test data created (all SAMPLE DATA)
@@ -76,9 +76,9 @@ Confluence writes use **asUser** (the counsellor who clicks is the author of rec
 - Confluence page 491521 "SAMPLE DATA – Source dossier: AU Student visa 500".
 
 ## 8. Findings for Phase 1 (recorded, not fixed)
-1. **Dossier version churn (owner finding):** version 2 was created only because `fetchedAt` changed. Phase 1 rule: create a new Confluence version only when a source hash or status changes; otherwise noop. Keep "last checked" in Forge storage, not in the page body. Tracked as a P360 issue under P360-2.
+1. **Dossier version churn (owner finding):** version 2 was created only because `fetchedAt` changed. Phase 1 rule: create a new Confluence version only when a source hash or status changes; otherwise noop. Keep "last checked" in Forge storage, not in the page body. Tracked as a the build tracker issue under build task 2.
 2. **Archived snapshot timezone:** use 20260915083537 (see §2) after verifying its content.
-3. **P360 workflow** lacks In Review / Blocked statuses (labels used meanwhile; D-010).
+3. **the build tracker workflow** lacks In Review / Blocked statuses (labels used meanwhile; D-010).
 4. **Wayback/robots:** the S1 page is ~160–240 KB of HTML; extraction keeps hashes stable across fetches today, but the parser version must be bumped if extraction changes.
 
 ## 9. Security / privacy
@@ -88,7 +88,7 @@ Confluence writes use **asUser** (the counsellor who clicks is the author of rec
 - qa-verifier / security-reviewer subagents not run (Part 2B scope per owner).
 
 ## 10. Commits
-`04ccd56` P360 tracking + CLAUDE.md + D-009..D-011 · `5e46fa0` portal case-view refactor + negative unit test · `35e4edd` fetch/hash + Confluence dossier spikes · (this report commit).
+`04ccd56` the build tracker tracking + CLAUDE.md + D-009..D-011 · `5e46fa0` portal case-view refactor + negative unit test · `35e4edd` fetch/hash + Confluence dossier spikes · (this report commit).
 
 ## 11. Official sources consulted (2026-12-08)
 - https://developer.atlassian.com/platform/forge/manifest-reference/permissions/

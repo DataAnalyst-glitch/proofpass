@@ -1,7 +1,7 @@
 # ADV / PPW touch-points (Phase 0 gate, 2026-12-11)
 
 Scope of grep: `app/src`, `app/manifest.yml`, `app/agent`, `app/packs`, `tools/`, tests.
-Method: `grep -nE "\b(ADV|PPW)\b|P360"`; P360 hits are only Jira keys in comments (not a project assumption in code).
+Method: `grep -nE "\b(ADV|PPW)\b|the build tracker"`; the build tracker hits are only Jira keys in comments (not a project assumption in code).
 
 ## Production code that must read the config (`app/src`)
 | # | File:line | Purpose today | How it reads config |

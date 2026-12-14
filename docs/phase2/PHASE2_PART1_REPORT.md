@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-08
 - **App:** ProofPass Forge app, development environment, **version 5.2.0** (5.0.0 = scope change, 5.1.0 = security fixes, 5.2.0 = re-review LOW fixes)
-- **Sites:** demo site one-atlas-zugj (PPW project + live run); pvenkat (install upgrade only; nothing created or posted)
-- **Jira:** P360-31 … P360-38 (parent P360-4)
+- **Sites:** demo site (PPW project + live run); the build site (install upgrade only; nothing created or posted)
+- **Jira:** build task 31 … build task 38 (parent build task 4)
 
 ## 1. What was built
 | Task | Result | Where |
@@ -88,7 +88,7 @@ ProofPass records counsellor decisions. It never decides outcomes.
 | REST verify | 3 receipts (signed), 3 comments all internal, PPW total 1 |
 | `--reset-review` dry run | Listed exactly 3 receipt properties, 3 comments, PPW-2 |
 | `--reset-review --apply` | Removed those 7 items and restored ADV-10's facts; a second dry run finds 0; `--verify` → VERIFY OK |
-| `--apply` against pvenkat | Refused: "allowed only on the demo site" |
+| `--apply` against the build site | Refused: "allowed only on the demo site" |
 
 ## 8. Tests and coverage
 - `cd app && npm test`: **269 / 269 pass**.
@@ -108,7 +108,7 @@ ProofPass records counsellor decisions. It never decides outcomes.
 - **security re-review** (v5.1.0): **PASS**. New LOW items N1, N3 and the L-gap were fixed in 5.2.0. N2 is accepted as residual (D-029).
 - **Live 5.2.0 smoke test:** Confirm ADV-2 → PPW-3; the stale marker pointing at deleted PPW-2 was rejected; a double-click was refused once; PPW total 1. Then the reset ran (dry run lists 3 items, apply, then 0) and VERIFY OK.
 
-## 10. Known limits
+## 10. Follow-ups
 - KVS aggregates (median review time) include the test decisions made today. Seed tooling cannot reach Forge storage, so `--reset-review` does not reset them (D-028.7).
 - Git history still contains the old contact email (D-025). Rewriting history was not requested.
 - Rovo P17/P18 were verified by unit tests only; the live agent run is an owner check.
