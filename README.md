@@ -39,7 +39,7 @@ The **install link is in the Devpost form only** (not in this repository).
 2. Open **Queues > Today's Desk > Set up ProofPass**, save, and press **Load sample cases** (three fictional cases, SAMPLE DATA).
 3. **Review** the top flagged case, **Confirm**, and see the receipt and follow-up task. Then try **Ask Rovo > ProofPass Copilot**.
 
-Full path, under 15 minutes: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md).
+Full path, under 15 minutes: [judge guide](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md).
 
 ## What it does
 - **Today's Desk** ranks every case by how many unreviewed rule changes match its recorded facts, and says why, with the official wording and a link to the official page.

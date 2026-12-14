@@ -9,7 +9,7 @@ A Forge app for study-abroad counsellors working in Jira Service Management. Whe
 ![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## 60-second check
-The install link is in the Devpost form only, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md).
+The install link is in the Devpost form only, not in this repository. All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [docs/submission/JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md).
 1. Install on a fresh Jira site as admin, create a Jira Service Management project (key `ADV`) and a Jira project (key `PPW`).
 2. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Keep the default keys `ADV` and `PPW` and save.
 3. Press **Load sample cases** (creates 3 fictional cases, [app/src/resolvers/sample-core.js](app/src/resolvers/sample-core.js)).

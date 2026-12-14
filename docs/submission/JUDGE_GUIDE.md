@@ -4,6 +4,8 @@
 
 All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents, no passport, bank or identity data, and no personal data in Forge storage (D-009). The only external call is to `immi.homeaffairs.gov.au`.
 
+**Copy-paste test data and expected results for every step: [JUDGE_TEST_DATA.md](JUDGE_TEST_DATA.md).**
+
 ## Choose a path
 | Path | What you need | Time |
 |---|---|---|
@@ -14,9 +16,9 @@ All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents
 1. Open the **installation link** from the Devpost submission as a site admin. Install on **Jira**, and also connect **Confluence** if offered.
 2. Create a **Jira Service Management project** and a **normal Jira project**, with any names and keys. You do not need to add requests.
 3. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Enter a business name (a business, never a person), pick the service project as the **case project** and the other as the **task project**, then **Save** (site admin only).
-4. With no cases, press **Load sample cases**. It creates three fictional requests labelled **SAMPLE DATA** with case facts filled in (they can take about 10 seconds to appear). **Remove sample cases** deletes exactly those again. Sample requests are not raised through the customer portal, so the student portal panel has nothing to show for them; to see the student view, raise a request in your case project's portal from a second login and add case facts (Review > Case facts).
-5. **Optional, Confluence button:** create a Confluence space; "Update Confluence page" writes the source dossier to the space named in Setup.
-6. **Official sources:** the official site's own bot protection may refuse automated reads, so a source shows either **Live check blocked** (HTTP 403) or **Confirmed**. **Either is correct behaviour:** ProofPass never bypasses a block and never calls a blocked check live. If blocked, the five rule changes are shown from a clearly labelled **build-time capture** (2026-12-08), and flagging, Why flagged, Confirm, student update and the dossier all still work. Do not press Check sources now.
+4. With no cases, press **Load sample cases**. It creates three fictional requests labelled **SAMPLE DATA** with case facts filled in (they can take about 10 seconds to appear). **Remove sample cases** deletes exactly those again. Sample requests are not raised through the customer portal. To see the student view: open your customer portal, raise a request yourself, add case facts to it here, publish an update, then open that request in the portal.
+5. **Optional, Confluence button:** create a Confluence space with the key `PPDOS` (any name); "Update Confluence page" writes the source dossier there. If the space or Confluence is missing, the Desk says so in plain words.
+6. **Official sources:** the official site's own bot protection may refuse automated reads, so a source shows either **Live check blocked** (HTTP 403) or **Confirmed**. **Either is correct behaviour:** ProofPass never bypasses a block and never calls a blocked check live. If blocked, the five rule changes are shown from a clearly labelled **build-time capture** (2026-12-08), and flagging, Why flagged, Confirm, student update and the dossier all still work. On a new install press **Check sources now** once (step 2 of the Getting started card); it reads the official pages once and never retries around a block.
 7. **Rovo agent:** Ask Rovo > agent picker > **ProofPass Copilot**. Start a new chat per question.
 8. **MCP (optional extra):** admin.atlassian.com > your organization > Apps > Sites > the site > **Connected apps** > ProofPass > **Tools** > **Enable tools**. The only tool is the read-only `get-official-sources` (docs/mcp/MCP_SETUP.md).
 

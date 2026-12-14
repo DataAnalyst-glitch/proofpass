@@ -1,5 +1,11 @@
 # ProofPass changelog (release labels; Forge's own deploy counter is separate)
 
+## 2.16.0 (development, awaiting production deploy) — 2026-12-14
+- First-run guidance only. Setup: a welcome header with the three first steps, "Example:" hints, and a warning when no other Jira project exists for follow-up tasks.
+- Desk: a Getting started card (hidden after the first decision), a "Step 2: click Check sources now" message until a rule change is read, "Not checked yet" instead of "0 of 0", an automatic refresh after Load sample cases, a message in the case window when a case has no case facts, the student-view hint, and a friendly message when the optional Confluence page cannot be written.
+- Rovo note: if Rovo is not on your plan, the demo video shows the agent.
+- Unchanged: manifest, scopes, egress, engine, receipts, agent actions, storage. 396 tests pass, 0 fail (7 new, `src/domain/__tests__/first-run.test.js`).
+
 ## 2.15.0 (production) — 2026-12-12 (D-058)
 - **Production release 2.15.0** (Forge app version; the changelog labels below are release labels, Forge's deploy counter is separate). Minor deploy: no new permission or consent, same scopes, same single egress host (`immi.homeaffairs.gov.au`).
 - Rovo agent ProofPass Copilot: **6 read-only (`GET`) + 2 confirm-first (`CREATE`) actions**. The two writes prepare a draft marker (never published) and create one follow-up task; both ask the counsellor first and never record a decision. Plus 1 `rovo:mcp` tool and a daily scheduled trigger.
