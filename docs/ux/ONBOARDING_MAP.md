@@ -17,7 +17,7 @@ Status: written from the code (2026-12-11). Production smoke of this path: see d
 | 10 | Counsellor previews and approves a student update ("Approve & publish"). Students see only approved updates, with the consultancy name in the text. | Counsellor | Manual approval (a human approves every student-visible change) |
 | 11 | Optional: open Rovo Chat and choose "ProofPass Copilot". Needs a Rovo-enabled plan. | Counsellor | Manual; ProofPass cannot check the plan or the agent list |
 
-## Not built (v2 cut)
+## Beyond this release
 - A custom document checklist per consultancy (D-052 describes the design). Today every consultancy uses the pack's checklist items.
 
 ## What stays manual
@@ -33,5 +33,5 @@ Status: written from the code (2026-12-11). Production smoke of this path: see d
 Option: store the follow-up on the case itself (issue property) instead of a Jira task.
 - Gains: one project less to create; no cross-project permission failure (the 400/404 path in `ensureFollowUpTask`); simpler onboarding.
 - Loses: the task is a real Jira work item with an assignee, due date, board and notifications; counsellors expect to track it there. An issue property is invisible in Jira boards and JQL for users. Idempotency is already solved for tasks; a property would need a new "to do / done" UI inside ProofPass, which is new scope.
-- Middle path (not built): allow the task project to be the SAME project as the case project (a sub-task or task in the service project). Needs an issue type check and a decision about queue clutter.
+- Middle path (option): allow the task project to be the SAME project as the case project (a sub-task or task in the service project). Needs an issue type check and a decision about queue clutter.
 - Recommendation: keep the task project (now configurable) for this submission. Revisit "tasks on the case" after judging as a product decision for the owner, because it changes what a Confirm produces.

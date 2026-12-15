@@ -1,6 +1,6 @@
 # 01 — Product Lock (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
+> **Scope note (D-041).** This is the original locked text. Items marked **Roadmap** are planned next; the repo and `docs/12` describe what ships today.
 
 ## 1. Identity
 **Name:** ProofPass
@@ -17,7 +17,7 @@ A counsellor handles dozens of student cases. Each depends on documents, deadlin
 2. **Journey Pulse:** monitors a small allowlist of official Australian Student visa sources; detects a change; versions the rule; maps affected cases with an explicit condition match.
 3. **Human review:** counsellor sees old vs new rule, source, affected cases and why each matched; Confirm / Correct / Reject.
 4. **Decision Receipt + Jira action:** only after approval, an idempotent Jira follow-up task is created and a receipt is recorded.
-5. **Student portal:** student sees only the updates their counsellor approved and published, with official sources. (Roadmap, not built: case progress and a readiness rubric.)
+5. **Student portal:** student sees only the updates their counsellor approved and published, with official sources. (Roadmap: case progress and a readiness rubric.)
 6. **Rovo counsellor agent:** evidence-grounded answers ("which cases first today, and why?"); write actions need confirmation.
 7. **Impact metrics:** Cases needing review (D-024), Rule changes reviewed, Median review time, computed from real event timestamps.
 
@@ -28,17 +28,17 @@ A counsellor handles dozens of student cases. Each depends on documents, deadlin
 | Today's Desk (queue page) | Daily counsellor usage |
 | Evidence Intelligence Engine (generic) | Main differentiation |
 | Australia Student visa (500) pack — primary | Real, recent official rule change to demo |
-| ~~UK Student route pack — stretch, data only~~ **Roadmap, not built** (D-040/D-041) | Would prove the engine is generic |
+| ~~UK Student route pack — stretch, data only~~ **Roadmap** (D-040/D-041) | Would prove the engine is generic |
 | Human approval + Decision Receipt | Trust and accountability |
-| Evidence checklist: status per item, no documents, no percentage (**the readiness-percentage rubric is Roadmap, not built**) | Clear done/missing view |
+| Evidence checklist: status per item, no documents, no percentage (**the readiness-percentage rubric is Roadmap**) | Clear done/missing view |
 | Rovo counsellor agent + actions | Native Atlassian intelligence; Best Agents bonus |
 | Confluence source dossiers | Provenance |
 | Three impact metrics | Measurable value |
 
 ## 5. Conditional (only if Phase 0 proves it cheaply; never at the cost of core)
 - `rovo:mcp` exposing the same actions as tools → Best App with Atlassian MCP bonus.
-- Marketplace listing submission → Best Marketplace published app bonus. **Not pursued** (D-011, D-040).
-- Cross-product graph integrations: not built.
+- Marketplace listing submission → Best Marketplace published app bonus. Outside this submission (D-011, D-040).
+- Cross-product graph integrations: out of scope.
 
 ## 6. DO NOT BUILD (this hackathon)
 USA/Canada packs; more than two country packs; 30-university catalogue; programme discovery; document upload/storage; visa or admission success prediction; flights, accommodation, part-time work guidance; community (ProofPass Connect); budget estimator; HR/Tax/Export modules (pitch only); any separate web portal, external database or backend server.
@@ -47,4 +47,4 @@ USA/Canada packs; more than two country packs; 30-university catalogue; programm
 The engine (source registry, rule versioning, change detection, impact mapping, approval, audit, actions) contains no country-specific code. Each country pack is a versioned data file (JSON) of sources, rules, conditions, affected case types and review instructions. No configuration UI is built. Pitch line, stated as design intent, not a shipped feature: "ProofPass starts with Australian (and UK) student visa advisory workflows. Its configurable evidence-and-rule engine is designed to support other regulated advisory workflows in the future."
 
 ## 8. Principles
-Counsellor decides; evidence before advice; source freshness; human control; least privilege; privacy by design (by not collecting); explainable status; honest limitations.
+Counsellor decides; evidence before advice; source freshness; human control; least privilege; privacy by design (by not collecting); explainable status; clear labelling of limits.

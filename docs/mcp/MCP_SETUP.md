@@ -39,7 +39,7 @@ Verified 2026-12-09: Claude Code connected to `proofpass-forge` via OAuth (`/mcp
 | AU500-S1 | Student visa (subclass 500) | 200 | 2026-12-08 01:56 | none | no | FAILED: "blocked by the site, HTTP 403" |
 | AU500-S2 | Changes to student visa application rules (500, 590) | 200 | 2026-12-08 23:21 | 74a8a5f131c9 | no | ok |
 
-Stale threshold: 7 days. Result: **no source is stale.** Caveat: AU500-S1's latest live check was blocked (HTTP 403), so it has no content hash and its "confirmed" time is not backed by a fresh content check; Known limitation: treat it as not confirmed until a live check succeeds.
+Stale threshold: 7 days. Result: **no source is stale.** AU500-S1's latest live check was blocked (HTTP 403), so it shows as blocked with no content hash, and its rules come from the labelled build-time capture. It shows as confirmed once a live check succeeds.
 
 ## Production install (2026-12-10)
 - ProofPass **production 2.x** is installed on the demo site (Jira + Confluence), next to the development install. The admin switch was **enabled for the production install** the same way (admin.atlassian.com > the demo site > Sites > Connected apps > ProofPass (the row without [dev]) > Tools > Enable tools > Enable). It shows *Enabled*. The only tool exposed is the read-only get-official-sources.

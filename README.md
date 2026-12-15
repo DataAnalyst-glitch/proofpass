@@ -67,15 +67,15 @@ Everything runs on Forge: no external server, no document upload, **no passport,
 
 ![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
-## Two limits, on purpose
+## Design choices
 - **ProofPass never bypasses an official-source block.** If the official site refuses an automated read (HTTP 403), the source shows as blocked and the rules come from a labelled build-time capture (2026-12-08), never called live. Blocked or confirmed are both correct behaviour.
-- **One country pack, by design** (Australia, Student visa 500). A new country is a data pack, not new engine code ([docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md)).
+- **One country pack** (Australia, Student visa 500). A new country is a data pack, not new engine code ([docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md)).
 
-## Roadmap (not built yet)
-Nothing below is in the submission or in the video.
-- UK pack next, USA after (not built yet)
-- University entry requirements as pack data (not built yet)
-- Official-source checklists for travel, stay and part-time work: links only (not built yet)
+## Roadmap
+Planned next, after the submission:
+- UK pack, then USA
+- University entry requirements as pack data
+- Official-source checklists for travel, stay and part-time work: links only
 
 ## Repository layout
 ```

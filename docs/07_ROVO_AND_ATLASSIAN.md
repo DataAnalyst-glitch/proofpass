@@ -1,6 +1,6 @@
 # 07 — Atlassian, Forge, Rovo, MCP (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
+> **Scope note (D-041).** This is the original locked text. Items marked **Roadmap** are planned next; the repo and `docs/12` describe what ships today.
 
 ## Products and their real role
 - **JSM:** case intake, customer portal (student), queue page (counsellor).
@@ -12,7 +12,7 @@
 ## Modules to verify in Phase 0 (official docs, current dates)
 - `jiraServiceManagement:queuePage` — agent-only page under Queues → Apps.
 - `jiraServiceManagement:portalRequestDetailPanel` (or `portalRequestDetail`) with `unlicensedAccess: [customer]`.
-- `jiraServiceManagement:portalHeader` / `portalSubheader`: **not built** (Roadmap).
+- `jiraServiceManagement:portalHeader` / `portalSubheader`: Roadmap.
 - `rovo:agent` + `action` modules; app compatibility configured so the agent can reach Jira and Confluence data it needs.
 - `rovo:mcp` (Preview): actions referenced become tools; external exposure is off by default and needs admin enablement. Optional.
 - `scheduledTrigger`, Forge storage, `permissions.external.fetch` for the pack's official hosts.
@@ -20,7 +20,7 @@
 
 ## Rovo actions (bounded)
 As built (D-058), 6 read-only actions + 2 confirm-first write actions (draft only, never publishes, never decides). The read-only actions: get official sources, get case snapshot, draft student update, get affected cases, explain case impact, get case decision receipts.
-Rovo write actions are **Roadmap, not built**: the follow-up task is created only from Today's Desk after an explicit Confirm.
+Rovo write actions are **Roadmap**: the follow-up task is created only from Today's Desk after an explicit Confirm.
 
 ## Bonus prize evidence (must be real, shown in video)
 - Best Agents: real `rovo:agent` + reusable actions invoked in the demo site.

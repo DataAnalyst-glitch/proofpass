@@ -1,6 +1,6 @@
 # 03 — Evidence Intelligence Engine (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
+> **Scope note (D-041).** This is the original locked text. Items marked **Roadmap** are planned next; the repo and `docs/12` describe what ships today.
 
 Kept from v2: collect → normalise → detect → validate → review → execute → expose → audit. v3 moves it inside Forge and splits engine from pack.
 
@@ -16,13 +16,13 @@ Kept from v2: collect → normalise → detect → validate → review → execu
 
 ## Country packs
 - **Primary: Australia Student visa (subclass 500)** — `packs/au-student-500.json`.
-- **UK Student route: Roadmap, not built** (D-041). The engine (`app/src/engine/`) is pack-driven, but the app wiring outside it still assumes one pack, so a second pack is not data-only today.
+- **UK Student route: Roadmap** (D-041). The engine (`app/src/engine/`) is pack-driven, but the app wiring outside it still assumes one pack, so a second pack is not data-only today.
 
 Each pack contains:
 - `sources[]`: 3–5 official pages (URL, title, selector/section, owner). AU: Home Affairs subclass 500 page, "Changes to Student visa application rules (500 & 590)" page, Home Affairs fees page, Study Australia update page. Verify URLs live before use.
 - `rules[]`: id, title, source ref, extraction hint.
 - `conditions[]`: id, rule ref, case-field predicates, explanation template.
-- `checklist[]`: evidence items with build-verified quotes (as built). **Roadmap, not built:** `taskTemplate[]` task generation.
+- `checklist[]`: evidence items with build-verified quotes (as built). **Roadmap:** `taskTemplate[]` task generation.
 - `reviewInstructions`: what a counsellor should check.
 - Pack has a version; engine loads it at runtime. No config UI.
 

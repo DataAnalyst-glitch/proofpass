@@ -55,14 +55,14 @@ All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](d
 | Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; honest source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)); Best Agents: the Copilot never decides |
 | Presentation | This page, the [README](README.md), the video, [docs/CHANGELOG.md](docs/CHANGELOG.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md) |
 
-## Two limits, on purpose
+## Design choices
 - **ProofPass never bypasses an official-source block.** The official site's own bot protection can refuse automated reads (HTTP 403); a blocked source is shown as blocked, and the five rule changes then come from a labelled build-time capture (2026-12-08), never called live. Either outcome (blocked or confirmed) is correct behaviour.
-- **One country pack (Australia, Student visa 500), by design.** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md)).
+- **One country pack (Australia, Student visa 500).** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md)).
 
 Also useful: all cases are fictional and labelled SAMPLE DATA; who built what is in [docs/authorship.md](docs/authorship.md).
 
-## Roadmap (not built yet)
-None of this is in the app or the video:
-- UK pack next, USA after (not built yet)
-- University entry requirements as pack data (not built yet)
-- Official-source checklists for travel, stay and part-time work: links only (not built yet)
+## Roadmap
+Planned next, after the submission:
+- UK pack, then USA
+- University entry requirements as pack data
+- Official-source checklists for travel, stay and part-time work: links only

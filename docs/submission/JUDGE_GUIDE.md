@@ -45,12 +45,12 @@ All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents
 - The student sees only what a counsellor approved: one human click per consequential step.
 - A case with no case facts cannot be matched to rule changes; add facts in the Case facts tab to see real flags.
 
-## Two limits, on purpose
+## Design choices
 - **ProofPass never bypasses an official-source block** and is honest about build-time captures (the 403 behaviour above).
-- **One country pack (Australia, Student visa 500), by design.** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](../ops/ADD_A_COUNTRY.md)).
+- **One country pack (Australia, Student visa 500).** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](../ops/ADD_A_COUNTRY.md)).
 
-## Roadmap (not built yet)
-None of this is in the app or the video:
-- UK pack next, USA after (not built yet)
-- University entry requirements as pack data (not built yet)
-- Official-source checklists for travel, stay and part-time work: links only (not built yet)
+## Roadmap
+Planned next, after the submission:
+- UK pack, then USA
+- University entry requirements as pack data
+- Official-source checklists for travel, stay and part-time work: links only

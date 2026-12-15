@@ -1,6 +1,6 @@
 # Golden eval results — ProofPass Copilot
 
-Harness and prompts: `docs/18_ROVO_AGENT_HARNESS.md` §c (13 prompts). Results are recorded exactly as reported by the owner. Nothing here is self-assessed.
+Harness and prompts: `docs/18_ROVO_AGENT_HARNESS.md` §c (13 prompts). Results are recorded exactly as reported by the owner.
 **Test rule:** one golden prompt per **fresh chat** (P11 follows P10 in the same chat). Once Rovo blocks a prompt at the platform level, that whole chat stays blocked.
 
 ## Run 2 — 2026-12-08 (current)

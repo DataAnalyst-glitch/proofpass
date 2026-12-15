@@ -1,6 +1,6 @@
 # 10 — Demo and submission (v3)
 
-> **Status note (2026-12-10, D-041).** This is the original locked text. Items marked **Roadmap** or struck as "not built" were promised here but are **not built**; the repo and `docs/12` are the source of truth for what exists.
+> **Scope note (D-041).** This is the original locked text. Items marked **Roadmap** are planned next; the repo and `docs/12` describe what ships today.
 
 ## Storyboard (target 4:40, hard limit under 5:00)
 - **0:00–0:35 Problem:** a counsellor with 40 student cases; what to look at first, what a rule change breaks, how to prove what was advised.
@@ -9,7 +9,7 @@
 - **2:15–3:15 Human review:** Confirm → Decision Receipt → Jira follow-up tasks created (show they did not exist before).
 - **3:15–4:00 Student portal:** customer account sees own case and approved next step only.
 - **4:00–4:35 Rovo:** "Which cases should I look at first today, and why?" → cited answer; confirmation for write action.
-- ~~(stretch, 15 s) UK pack~~ **Not built; not in the video** (D-041).
+- ~~(stretch, 15 s) UK pack~~ **Roadmap; not in the video** (D-041).
 - **4:35–5:00 Impact + close:** three metrics (labelled sample), engine-vs-pack pitch line, limitations.
 
 Optional: one real counsellor quote (with permission) in the problem segment.
@@ -22,7 +22,7 @@ Optional: one real counsellor quote (with permission) in the problem segment.
 - Re-check official rules on Devpost before submitting.
 - Installation link verified on a fresh second site.
 - Public YouTube video, real app footage only.
-- Category: Apps for Specialized Industries. Bonus: Best Agents; MCP as an extra (D-035). Marketplace is not pursued.
+- Category: Apps for Specialized Industries. Bonus: Best Agents; MCP as an extra (D-035). Marketplace listing is outside this submission.
 - Explanation of Atlassian integration with module list.
 - README: problem, solution, architecture, modules/scopes, install, test steps, limitations.
 - Every claim matches working code.

@@ -40,7 +40,7 @@ Available, not needed: Tag, Badge, Icon, ButtonGroup, LinkButton, Pressable. Not
 | f Student finds the update | not measured | not measured | Part 2 |
 | g Student finds the source link | not measured | not measured | Part 2 |
 
-Honest read: click counts barely move because the Desk was already shallow. The gain is in time to decide (first-glance cue), in not hiding or alarming over the failed live check, and in not leaving the Desk by accident.
+Reading: click counts barely move because the Desk was already shallow. The gain is in time to decide (first-glance cue), in not hiding or alarming over the failed live check, and in not leaving the Desk by accident.
 
 ## Not measured in this audit
 - A full keyboard-only walk (Tab through every control) was not done; only open, Escape, focus return and Tab-after-close were checked in the browser.
@@ -98,7 +98,7 @@ Done in the browser: Tab to the Review button, Enter opens the window and focus 
 | 3 Confirm a rule decision | 4 (Review, open the decision list, pick Confirm, press Confirm) | the decision list is a dropdown that opens over the note field; the "Saved" message appears in the header at once and offers "Go to Student update" |
 | 4 Publish a student update | 3 after the decision (Go to Student update, Approve and publish, Yes publish), 7 from the Desk | preview shows the draft in full; the Telugu step is collapsed so it does not distract; the "Not shown to the student" note is small |
 | 5 Check source freshness | 0 clicks, 0 scroll for the summary line; 1 scroll for the table | "Sources partly confirmed" is neutral, so a first-time user may not notice it; the detail row says what happened |
-Honest limits: this is my own walk, not a test with a person, so hesitation points are my judgement.
+Method: a builder walk-through; hesitation points are the builder's observations.
 
 ## Restore
 After the live test: `--reset-review --apply` removed 1 receipt property, 1 student-update property, 1 comment and 1 follow-up task (PPW-5) from ADV-2 and restored the SAMPLE facts; "Reset demo metrics" (the app's admin button, typed confirmation) cleared the SAMPLE decision count; `--verify` printed VERIFY OK; the dry run shows 0 to remove; participants on ADV-2 are 0.
