@@ -18,7 +18,7 @@ ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge
 ## Why judges should care
 | Criterion | What to look at |
 |---|---|
-| **Technological Implementation** | Forge-only: queue page, portal panel, Rovo agent, MCP tool, daily trigger, **one egress host**, no external server. **396 tests pass**; CI runs tests and lint. |
+| **Technological Implementation** | Forge-only: queue page, portal panel, Rovo agent, MCP tool, daily trigger, **one egress host**, no external server. **389 tests pass**; CI runs tests and lint. |
 | **Design** | **Today's Desk** ranks every case and says why. Plain-language "Why this case is flagged", Simple English student updates, **SAMPLE DATA** always labelled. |
 | **Potential Impact** | One counsellor looks after dozens of students; a rule change used to mean checking each case by hand. **Universities** (Group of Eight, official admissions links only) sit beside each flag. A new country is a **data pack**, not new code. |
 | **Innovation** | **Decision Receipts**, honest source freshness (a blocked check is never called live), and **no personal data in storage or logs** (D-009). |
@@ -32,7 +32,7 @@ ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge
 - Plus **1 `rovo:mcp` tool** (`get-official-sources`, read-only) for source freshness.
 
 ![How it was built: an engineering harness](docs/submission/ProofPass_harness.png)
-*Slide as recorded: 389 tests at recording time; 396 now.*
+*How it was built: an engineering harness (389 tests).*
 
 ## Try it in 3 steps
 The **install link is in the Devpost form only** (not in this repository).
@@ -104,7 +104,7 @@ Requires Node.js 22 or 24.
 ```
 cd app
 npm install
-npm test          # pack check plus the unit tests: 396 pass, 0 fail
+npm test          # pack check plus the unit tests: 389 pass, 0 fail
 npm run lint      # eslint
 forge lint        # Forge manifest and code checks (needs the Forge CLI)
 ```

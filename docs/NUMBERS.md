@@ -4,7 +4,7 @@ Every figure below was counted from this repository. Run the command from the re
 
 | What | Value | Command |
 |---|---|---|
-| Unit tests passing | 396 (0 failing) | `cd app && npm test` (look for `pass 396`, `fail 0`) |
+| Unit tests passing | 389 (0 failing) | `cd app && npm test` (look for `pass 389`, `fail 0`) |
 | Rovo agent actions: read-only (`GET`) | 6 | `grep -c "actionVerb: GET" app/manifest.yml` |
 | Rovo agent actions: confirm-first write (`CREATE`, draft only, never publishes, never decides) | 2 | `grep -c "actionVerb: CREATE" app/manifest.yml` |
 | Rovo MCP tools | 1 (`get-official-sources`) | `grep -A3 "tools:" app/manifest.yml` (the `rovo:mcp` module) |
