@@ -2,6 +2,22 @@
 
 **ProofPass: every student's case, every rule change, one desk.**
 
+## Install (one click)
+
+Install ProofPass on a Jira Cloud site in one click, no configuration needed: [Install ProofPass](https://developer.atlassian.com/console/install/d6096dee-2356-4cb9-8dd5-cf091e5756f5?signature=AYABeIBJ5DDJ2HZbwcfimA77PBoAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBgleVS59AAadLF9mlIauysgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDONlQZ8iLN7nqOM%2FCAIBEIA7N0%2Fuc0DA0Xf9NN5BGcNGH%2FxWcLfHhxGJPg9i%2BABR51qqmZ4zB3EXFFEjDegjjV%2FZURBKcmaKI624eKwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFLTzZWjgAwRjw%2F2yDASM6%2FAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMZWqjVkKgPHnu94xIAgEQgDueQxyR%2FyWbyIiSi%2FQyQ27VE%2B5VR6wTMLqzqjTbPg%2FZfwsCR1HChcWxPlcdGNEov6tL6stuTFsSIAL93wAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAf1HnqwgZsWhSpVW1RjcuJ0AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxaGseZCc9UXma6XIkCARCAOyqNnt47T7roP6J%2F5wMO7MOW4Cdh318tAf%2B3hhYJGonlWMRbpgoZxC%2Bo5APfdFE08%2F6xTsnI2nd0QGhAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJzOMQDqsHi%2F3jAmK5ajN8%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIOR0JtDc87V%2Fs5mPkObmvoUD11tFf%2FX5AW1P6j7EmIIklprdb8HM%2FO4002wmD9iyPW2xw%2Bgk8bpuj6P5XWh%2BpHGJo%3D&product=jira&product=confluence)
+
+The first install asks you to approve the app's scopes.
+
+## Architecture
+
+![ProofPass architecture](docs/img/architecture.png)
+
+One Forge app with one egress host: a daily source check feeds a rules engine in code, the counsellor decides, and the Rovo agent only explains and drafts.
+
+## 5-minute judge path
+
+Start with [JUDGES.md](JUDGES.md). Step by step: the [judge guide](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md). The short version is [Try it in 3 steps](#try-it-in-3-steps) below.
+
 [![CI](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml/badge.svg)](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml)
 
 [![Watch the 4:47 demo video](docs/submission/ProofPass_devpost_thumbnail.jpg)](https://youtu.be/d0AUeNhM-fY)
@@ -35,8 +51,8 @@ ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge
 *How it was built: an engineering harness (389 tests).*
 
 ## Try it in 3 steps
-The **install link is in the Devpost form only** (not in this repository).
-1. **Install** it on your own Jira site as admin, then create a Jira Service Management project and a Jira project (any keys).
+Use the [Install (one click)](#install-one-click) link at the top.
+1. **Install** it on your own Jira site as admin (link above), then create a Jira Service Management project and a Jira project (any keys).
 2. Open **Queues > Today's Desk > Set up ProofPass**, save, and press **Load sample cases** (three fictional cases, SAMPLE DATA).
 3. **Review** the top flagged case, **Confirm**, and see the receipt and follow-up task. Then try **Ask Rovo > ProofPass Copilot**.
 
@@ -57,15 +73,13 @@ Full path, under 15 minutes: [judge guide](docs/submission/JUDGE_GUIDE.md). Copy
 | Customer portal request panel (`jiraServiceManagement:portalRequestDetailPanel`) | "Updates from your counsellor" for the student |
 | Rovo agent (`rovo:agent`), 6 read-only (`GET`) + 2 confirm-first (`CREATE`) actions | ProofPass Copilot: finds cases, explains a flag, prepares a draft marker or a follow-up task after the counsellor says yes; never decides |
 | Rovo MCP tool (`rovo:mcp`) | One read-only tool, `get-official-sources` |
-| Scheduled trigger (daily) | Checks the official sources |
+| Scheduled trigger (daily) | Checks the official sources; when the official quote appears it also updates the evidence state of the rule change automatically, but it never records a counsellor decision |
 | Forge fetch to one allowed host | `immi.homeaffairs.gov.au` only |
 | Jira issue properties | Case facts and decision receipts stay in the customer's Jira |
 | Confluence | A source dossier page written on request |
 | Forge storage | Public source status, rule versions and anonymous review counts only |
 
 Everything runs on Forge: no external server, no document upload, **no passport, bank or identity data**. See [docs/04_ARCHITECTURE.md](docs/04_ARCHITECTURE.md) and [docs/05_DATA_AND_PRIVACY.md](docs/05_DATA_AND_PRIVACY.md).
-
-![ProofPass architecture](docs/submission/ProofPass_architecture.png)
 
 ## Design choices
 - **ProofPass never bypasses an official-source block.** If the official site refuses an automated read (HTTP 403), the source shows as blocked and the rules come from a labelled build-time capture (2026-12-08), never called live. Blocked or confirmed are both correct behaviour.

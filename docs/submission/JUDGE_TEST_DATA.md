@@ -1,6 +1,6 @@
 # ProofPass: judge test data (copy and paste)
 
-Everything below is fictional **SAMPLE DATA**. Use no real names, documents or identity data. The install link is in the Devpost form, not in this file. Overall path: [JUDGE_GUIDE.md](JUDGE_GUIDE.md) (and JUDGES.md in the public repository).
+Everything below is fictional **SAMPLE DATA**. Use no real names, documents or identity data. The one-click install link is at the top of the [README](../../README.md#install-one-click). Overall path: [JUDGE_GUIDE.md](JUDGE_GUIDE.md) (and JUDGES.md in the public repository).
 
 ## 1. Setup values
 Open your service project > Queues > **Today's Desk**. A Jira admin sees "Welcome to ProofPass".

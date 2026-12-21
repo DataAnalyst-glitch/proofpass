@@ -1,4 +1,4 @@
-# ProofPass: judge guide (the install link is in the Devpost form, not in this file)
+# ProofPass: judge guide (install with the one-click link at the top of the README)
 
 **ProofPass: every student's case, every rule change, one desk.** A Forge app for study-abroad counsellors working in Jira Service Management. It shows which students' cases are affected when official visa rules change, lets a counsellor confirm or reject each change with a signed receipt, and publishes counsellor-approved updates to the student. **Code decides, AI explains, a human approves.**
 
@@ -13,7 +13,7 @@ All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents
 | **(c) Prepared demo site** | write to the contact listed in the Devpost submission | depends on a reply |
 
 ## Path (a): install on your own site
-1. Open the **installation link** from the Devpost submission as a site admin. Install on **Jira**, and also connect **Confluence** if offered.
+1. Open the one-click **install link** in the [README](../../README.md#install-one-click) as a site admin. Install on **Jira**, and also connect **Confluence** if offered.
 2. Create a **Jira Service Management project** and a **normal Jira project**, with any names and keys. You do not need to add requests.
 3. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Enter a business name (a business, never a person), pick the service project as the **case project** and the other as the **task project**, then **Save** (site admin only).
 4. With no cases, press **Load sample cases**. It creates three fictional requests labelled **SAMPLE DATA** with case facts filled in (they can take about 10 seconds to appear). **Remove sample cases** deletes exactly those again. Sample requests are not raised through the customer portal. To see the student view: open your customer portal, raise a request yourself, add case facts to it here, publish an update, then open that request in the portal.
