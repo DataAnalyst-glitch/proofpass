@@ -6,8 +6,8 @@
   "private": true,
   "scripts": {
     "lint": "eslint src/**/*",
-    "test": "node ../tools/build-pack.mjs packs/au-500.json --check && node --test src/domain/__tests__/ src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/ src/actions/__tests__/",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/engine/*.js --test-coverage-include=src/resolvers/impact-core.js --test-coverage-include=src/resolvers/live-check.js --test-coverage-include=src/resolvers/desk-core.js --test-coverage-include=src/resolvers/review-core.js --test-coverage-include=src/resolvers/student-core.js --test-coverage-include=src/domain/*.js --test-coverage-include=src/actions/action-core.js src/domain/__tests__/ src/engine/__tests__/ src/packs/__tests__/ src/resolvers/__tests__/ src/actions/__tests__/"
+    "test": "node ../tools/build-pack.mjs packs/au-500.json --check && node --test src/domain/__tests__/*.test.js src/engine/__tests__/*.test.js src/packs/__tests__/*.test.js src/resolvers/__tests__/*.test.js src/actions/__tests__/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/engine/*.js --test-coverage-include=src/resolvers/impact-core.js --test-coverage-include=src/resolvers/live-check.js --test-coverage-include=src/resolvers/desk-core.js --test-coverage-include=src/resolvers/review-core.js --test-coverage-include=src/resolvers/student-core.js --test-coverage-include=src/domain/*.js --test-coverage-include=src/actions/action-core.js src/domain/__tests__/*.test.js src/engine/__tests__/*.test.js src/packs/__tests__/*.test.js src/resolvers/__tests__/*.test.js src/actions/__tests__/*.test.js"
   },
   "devDependencies": {
     "eslint": "^8.56.0",
