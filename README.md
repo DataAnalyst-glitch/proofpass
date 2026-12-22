@@ -1,12 +1,31 @@
 # ProofPass
 
-**ProofPass: every student's case, every rule change, one desk.**
+**Every student's case, every rule change, one desk.**
+
+ProofPass is an Atlassian Forge app for study-abroad counsellors. When an official visa rule changes, it shows which students' cases are affected and why. The counsellor makes every decision.
+
+[![CI](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml/badge.svg)](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml)
+
+[![Watch the 4:47 demo video](docs/submission/ProofPass_devpost_thumbnail.jpg)](https://youtu.be/d0AUeNhM-fY)
+
+**Website: https://dataanalyst-glitch.github.io/proofpass/** · **[Watch the demo video (4:47, AI voice disclosed)](https://youtu.be/d0AUeNhM-fY)** · Built for Codegeist 2026 · **Judges: start with [JUDGES.md](JUDGES.md).**
 
 ## Install (one click)
 
 Install ProofPass on a Jira Cloud site in one click: [Install ProofPass](https://developer.atlassian.com/console/install/d6096dee-2356-4cb9-8dd5-cf091e5756f5?signature=AYABeIBJ5DDJ2HZbwcfimA77PBoAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBgleVS59AAadLF9mlIauysgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDONlQZ8iLN7nqOM%2FCAIBEIA7N0%2Fuc0DA0Xf9NN5BGcNGH%2FxWcLfHhxGJPg9i%2BABR51qqmZ4zB3EXFFEjDegjjV%2FZURBKcmaKI624eKwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFLTzZWjgAwRjw%2F2yDASM6%2FAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMZWqjVkKgPHnu94xIAgEQgDueQxyR%2FyWbyIiSi%2FQyQ27VE%2B5VR6wTMLqzqjTbPg%2FZfwsCR1HChcWxPlcdGNEov6tL6stuTFsSIAL93wAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAf1HnqwgZsWhSpVW1RjcuJ0AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxaGseZCc9UXma6XIkCARCAOyqNnt47T7roP6J%2F5wMO7MOW4Cdh318tAf%2B3hhYJGonlWMRbpgoZxC%2Bo5APfdFE08%2F6xTsnI2nd0QGhAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJzOMQDqsHi%2F3jAmK5ajN8%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIOR0JtDc87V%2Fs5mPkObmvoUD11tFf%2FX5AW1P6j7EmIIklprdb8HM%2FO4002wmD9iyPW2xw%2Bgk8bpuj6P5XWh%2BpHGJo%3D&product=jira&product=confluence)
 
 The first install asks you to approve the app's scopes. After that, a short guided setup asks for a business name, the case project and the task project.
+
+## The problem
+
+Student-visa rules change while applications are already in progress. A counsellor then has to open case after case to find who is affected, check the official page, and explain the change to each student. If one case is missed, the student may prepare the wrong documents.
+
+## What it is
+ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, it **shows which students' cases are affected and why**, quotes the official wording, **records the counsellor's decision as a signed receipt**, and **publishes only counsellor-approved updates** to the student. A Rovo agent, **ProofPass Copilot**, explains the same data in chat.
+
+> **Code decides, AI explains, a human approves.** Rule matching is deterministic code. ProofPass never predicts or decides a visa outcome.
+
+![ProofPass animated preview](docs/submission/ProofPass_demo.gif)
 
 ## Architecture
 
@@ -18,25 +37,12 @@ One Forge app with one egress host: a daily source check feeds a rules engine in
 
 Start with [JUDGES.md](JUDGES.md). Step by step: the [judge guide](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md). The short version is [Try it in 3 steps](#try-it-in-3-steps) below.
 
-[![CI](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml/badge.svg)](https://github.com/DataAnalyst-glitch/proofpass/actions/workflows/ci.yml)
-
-[![Watch the 4:47 demo video](docs/submission/ProofPass_devpost_thumbnail.jpg)](https://youtu.be/d0AUeNhM-fY)
-
-**Website: https://dataanalyst-glitch.github.io/proofpass/** · **[Watch the demo video (4:47, AI voice disclosed)](https://youtu.be/d0AUeNhM-fY)** · Built for Codegeist 2026 · **Judges: start with [JUDGES.md](JUDGES.md).**
-
-## What it is
-ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge/) app for study-abroad counsellors working in Jira Service Management. When an official student-visa rule changes, it **shows which students' cases are affected and why**, quotes the official wording, **records the counsellor's decision as a signed receipt**, and **publishes only counsellor-approved updates** to the student. A Rovo agent, **ProofPass Copilot**, explains the same data in chat.
-
-> **Code decides, AI explains, a human approves.** Rule matching is deterministic code. ProofPass never predicts or decides a visa outcome.
-
-![ProofPass animated preview](docs/submission/ProofPass_demo.gif)
-
 ## Why judges should care
 | Criterion | What to look at |
 |---|---|
 | **Technological Implementation** | Forge-only: queue page, portal panel, Rovo agent, MCP tool, daily trigger, **one egress host**, no external server. **389 tests pass**; CI runs tests and lint. |
 | **Design** | **Today's Desk** ranks every case and says why. Plain-language "Why this case is flagged", Simple English student updates, **SAMPLE DATA** always labelled. |
-| **Potential Impact** | One counsellor looks after dozens of students; a rule change used to mean checking each case by hand. **Universities** (Group of Eight, official admissions links only) sit beside each flag. A new country is a **data pack**, not new code. |
+| **Potential Impact** | Without it, a rule change means checking each case by hand. **Universities** (Group of Eight, official admissions links only) sit beside each flag. A new country is a **data pack**, not new code. |
 | **Innovation** | **Decision Receipts**, honest source freshness (a blocked check is never called live), and **no personal data in storage or logs** (D-009). |
 | **Presentation** | This page, the video, [JUDGES.md](JUDGES.md), the [judge guide](docs/submission/JUDGE_GUIDE.md), [verified numbers](docs/NUMBERS.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md). |
 | **Best Agents (Rovo)** | See the next section. |
