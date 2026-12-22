@@ -46,7 +46,7 @@ All demo data is labelled **SAMPLE DATA**. ProofPass stores no student documents
 - A case with no case facts cannot be matched to rule changes; add facts in the Case facts tab to see real flags.
 
 ## Design choices
-- **ProofPass never bypasses an official-source block** and is honest about build-time captures (the 403 behaviour above).
+- **ProofPass never bypasses an official-source block** and labels build-time captures as such (the 403 behaviour above).
 - **One country pack (Australia, Student visa 500).** A new country is a data pack, not new code ([docs/ops/ADD_A_COUNTRY.md](../ops/ADD_A_COUNTRY.md)).
 
 ## Roadmap
