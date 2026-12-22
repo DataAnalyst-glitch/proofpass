@@ -43,7 +43,7 @@ Start with [JUDGES.md](JUDGES.md). Step by step: the [judge guide](docs/submissi
 | **Technological Implementation** | Forge-only: queue page, portal panel, Rovo agent, MCP tool, daily trigger, **one egress host**, no external server. **389 tests pass**; CI runs tests and lint. |
 | **Design** | **Today's Desk** ranks every case and says why. Plain-language "Why this case is flagged", Simple English student updates, **SAMPLE DATA** always labelled. |
 | **Potential Impact** | Without it, a rule change means checking each case by hand. **Universities** (Group of Eight, official admissions links only) sit beside each flag. A new country is a **data pack**, not new code. |
-| **Innovation** | **Decision Receipts**, honest source freshness (a blocked check is never called live), and **no personal data in storage or logs** (D-009). |
+| **Innovation** | **Decision Receipts**, clear source freshness (a blocked check is never called live), and **no personal data in storage or logs** (D-009). |
 | **Presentation** | This page, the video, [JUDGES.md](JUDGES.md), the [judge guide](docs/submission/JUDGE_GUIDE.md), [verified numbers](docs/NUMBERS.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md). |
 | **Best Agents (Rovo)** | See the next section. |
 
@@ -68,7 +68,7 @@ Full path, under 15 minutes: [judge guide](docs/submission/JUDGE_GUIDE.md). Copy
 - **Today's Desk** ranks every case by how many unreviewed rule changes match its recorded facts, and says why, with the official wording and a link to the official page.
 - **Decision Receipts:** the counsellor confirms, corrects or rejects each flagged change. ProofPass saves a signed receipt as an internal comment and creates one follow-up task.
 - **Student updates:** a draft in English or Simple English, previewed exactly as the student will see it, approved by the counsellor, then shown in a customer portal panel.
-- **Honest source freshness:** every official source shows whether the latest check succeeded; a build-time capture is never called live.
+- **Clear source freshness:** every official source shows whether the latest check succeeded; a build-time capture is never called live.
 - **Universities:** the counsellor records which Group of Eight universities a student is considering; the case window shows them next to a flag with each official admissions link. Links only: no scores, no rankings.
 - **Setup:** a Jira admin saves the business name, the case project, the task project and the country pack. No code change needed.
 

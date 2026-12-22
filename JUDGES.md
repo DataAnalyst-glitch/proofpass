@@ -23,7 +23,7 @@ The one-click install link is at the top of the [README](README.md#install-one-c
 | Jira Service Management queue page | Today's Desk | The counsellor's daily work queue already lives here | [app/src/frontend/desk.jsx](app/src/frontend/desk.jsx) |
 | Customer portal request panel | "Updates from your counsellor" for the student | Students already use the portal; they see only approved updates | [app/src/frontend/portal.jsx](app/src/frontend/portal.jsx) |
 | Rovo agent, 6 read-only actions (`GET`) + 2 confirm-first write actions (`CREATE`) | ProofPass Copilot finds cases, explains a flag, prepares a draft or a follow-up task after the counsellor says yes | Natural-language access that cannot decide, and writes only after the counsellor confirms | [app/agent/copilot-prompt.txt](app/agent/copilot-prompt.txt), [app/src/actions/](app/src/actions/) |
-| Rovo MCP tool | `get-official-sources`: source freshness, read-only | Lets other tools ask the same honest status | [docs/mcp/MCP_SETUP.md](docs/mcp/MCP_SETUP.md) |
+| Rovo MCP tool | `get-official-sources`: source freshness, read-only | Lets other tools read the same source status | [docs/mcp/MCP_SETUP.md](docs/mcp/MCP_SETUP.md) |
 | Scheduled trigger (daily) | Checks the official sources | Same code path as the manual check | [app/src/resolvers/live-check.js](app/src/resolvers/live-check.js) |
 | Forge fetch, one host | Reads `immi.homeaffairs.gov.au` only | Narrowest possible egress | `remotes:` in [app/manifest.yml](app/manifest.yml) |
 | Jira issue properties | Case facts and decision receipts | Personal case data stays in the customer's own Jira | [app/src/domain/receipts.js](app/src/domain/receipts.js) |
@@ -31,7 +31,7 @@ The one-click install link is at the top of the [README](README.md#install-one-c
 
 ## Why it fits the theme
 - **Build with context:** each flag combines the case's recorded facts, the official wording of the rule, and the source's freshness, so the counsellor sees why, not just that.
-- **Ship with confidence:** a human approves every consequential step; each decision leaves a receipt; labels stay honest (blocked checks, build-time captures and SAMPLE DATA are all marked).
+- **Ship with confidence:** a human approves every consequential step; each decision leaves a receipt; every source and sample is labelled (blocked checks, build-time captures and SAMPLE DATA are all marked).
 
 ## The main flow
 1. A rule change is detected from the official source ([app/packs/au-500.json](app/packs/au-500.json), [engine](app/src/engine/changes.js)).
@@ -52,7 +52,7 @@ All counts, each with the command that reproduces it, are in [docs/NUMBERS.md](d
 | Technological Implementation | [app/manifest.yml](app/manifest.yml) (queue page, portal panel, Rovo agent with 8 actions: 6 read-only + 2 confirm-first, MCP tool, daily trigger; one egress host); the deterministic engine in [app/src/engine/](app/src/engine/); [tests](app/src/engine/__tests__/); [CI](.github/workflows/ci.yml) |
 | Design | Today's Desk and the case window ([desk.jsx](app/src/frontend/desk.jsx)); plain-language "why flagged"; Simple English student updates; screenshots in [docs/ux/](docs/ux/) |
 | Potential Impact | The counsellor's daily problem and the student's clear updates; [docs/ops/ADD_A_COUNTRY.md](docs/ops/ADD_A_COUNTRY.md) (a new country is a data pack) |
-| Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; honest source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)); Best Agents: the Copilot never decides |
+| Innovation / Idea | "Code decides, AI explains, a human approves"; receipts; clear source freshness ([docs/13_OFFICIAL_SOURCE_POLICY.md](docs/13_OFFICIAL_SOURCE_POLICY.md)); Best Agents: the Copilot never decides |
 | Presentation | This page, the [README](README.md), the video, [docs/CHANGELOG.md](docs/CHANGELOG.md) and the [decisions log](docs/12_RISKS_AND_DECISIONS.md) |
 
 ## Design choices
