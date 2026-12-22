@@ -53,7 +53,7 @@ ProofPass is an [Atlassian Forge](https://developer.atlassian.com/platform/forge
 ## Try it in 3 steps
 Use the [Install (one click)](#install-one-click) link at the top.
 1. **Install** it on your own Jira site as admin (link above), then create a Jira Service Management project and a Jira project (any keys).
-2. Open **Queues > Today's Desk > Set up ProofPass**, save, and press **Load sample cases** (three fictional cases, SAMPLE DATA).
+2. Open **Queues > Today's Desk > Set up ProofPass**, save, and press **Load sample cases** (three fictional cases, SAMPLE DATA). Then press **Check sources now** once: on a new install no case is flagged until this first check.
 3. **Review** the top flagged case, **Confirm**, and see the receipt and follow-up task. Then try **Ask Rovo > ProofPass Copilot**.
 
 Full path, under 15 minutes: [judge guide](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md).

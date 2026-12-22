@@ -12,7 +12,7 @@ A Forge app for study-abroad counsellors working in Jira Service Management. Whe
 The one-click install link is at the top of the [README](README.md#install-one-click). All demo data is SAMPLE DATA. Full path: [docs/submission/JUDGE_GUIDE.md](docs/submission/JUDGE_GUIDE.md). Copy-paste test data with expected results: [docs/submission/JUDGE_TEST_DATA.md](docs/submission/JUDGE_TEST_DATA.md).
 1. Install on a fresh Jira site as admin, create a Jira Service Management project (key `ADV`) and a Jira project (key `PPW`).
 2. Open the service project > Queues > **Today's Desk** > **Set up ProofPass**. Keep the default keys `ADV` and `PPW` and save.
-3. Press **Load sample cases** (creates 3 fictional cases, [app/src/resolvers/sample-core.js](app/src/resolvers/sample-core.js)).
+3. Press **Load sample cases** (creates 3 fictional cases, [app/src/resolvers/sample-core.js](app/src/resolvers/sample-core.js)). Then press **Check sources now** once: on a new install no case is flagged until this first check. A source may show **Confirmed** or **Live check blocked**; both are correct.
 4. Read **Today's Desk**: the Start here card names the most urgent case, and each row says why it is ranked.
 5. **Review** the top flagged case, read the official wording, **Confirm**, and see the receipt comment and follow-up task.
 
@@ -22,7 +22,7 @@ The one-click install link is at the top of the [README](README.md#install-one-c
 | Forge | The whole app; no external server | Runs inside the customer's site, no separate hosting or login | [app/manifest.yml](app/manifest.yml) |
 | Jira Service Management queue page | Today's Desk | The counsellor's daily work queue already lives here | [app/src/frontend/desk.jsx](app/src/frontend/desk.jsx) |
 | Customer portal request panel | "Updates from your counsellor" for the student | Students already use the portal; they see only approved updates | [app/src/frontend/portal.jsx](app/src/frontend/portal.jsx) |
-| Rovo agent, 6 read-only actions (`GET`) + 2 confirm-first write actions (`CREATE`) | ProofPass Copilot finds cases, explains a flag, prepares a draft or a follow-up task after the counsellor says yes | Natural-language access with no ability to write or decide | [app/agent/copilot-prompt.txt](app/agent/copilot-prompt.txt), [app/src/actions/](app/src/actions/) |
+| Rovo agent, 6 read-only actions (`GET`) + 2 confirm-first write actions (`CREATE`) | ProofPass Copilot finds cases, explains a flag, prepares a draft or a follow-up task after the counsellor says yes | Natural-language access that cannot decide, and writes only after the counsellor confirms | [app/agent/copilot-prompt.txt](app/agent/copilot-prompt.txt), [app/src/actions/](app/src/actions/) |
 | Rovo MCP tool | `get-official-sources`: source freshness, read-only | Lets other tools ask the same honest status | [docs/mcp/MCP_SETUP.md](docs/mcp/MCP_SETUP.md) |
 | Scheduled trigger (daily) | Checks the official sources | Same code path as the manual check | [app/src/resolvers/live-check.js](app/src/resolvers/live-check.js) |
 | Forge fetch, one host | Reads `immi.homeaffairs.gov.au` only | Narrowest possible egress | `remotes:` in [app/manifest.yml](app/manifest.yml) |
